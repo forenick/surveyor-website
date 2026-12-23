@@ -20,8 +20,6 @@ import progression from "@/assets/mod/progression.webp";
 import card from "@/assets/docs/card.webp";
 
 const release = `${site.code}/releases/tag/v${site.version}`;
-// from the release after 0.30.0-beta.4 on both jars are in one release, then this is the same address
-const release263 = `${release}%2B26.3`;
 
 const from = (gem: string) => rows.find((r) => r.name === gem)!.mineFrom;
 if (from("Jade") !== "2 Lapis" || from("Opal") !== "Skip") throw new Error("the Calculator text names Jade from 2 Lapis and Opal never");
@@ -54,7 +52,7 @@ if (from("Jade") !== "2 Lapis" || from("Opal") !== "Skip") throw new Error("the 
 						<Button href={release}><Logo of="github" /> Download for Minecraft 26.2</Button>
 						<Button href={site.discord} variant="second"><Logo of="discord" /> Join the Discord</Button>
 					</p>
-					<p class="other">On Minecraft 26.3? <a href={release263}>Get that version</a></p>
+					<p class="other">On Minecraft 26.3? <a href={release}>Get that version</a></p>
 				</div>
 				<img class="hero-hud" src={hudShaft.src} width={hudShaft.width} height={hudShaft.height} alt="The HUD in a Jade shaft: time inside, freeze timer, shaft gain, campfire, keys, coins and efficiency" />
 			</div>
@@ -139,7 +137,7 @@ if (from("Jade") !== "2 Lapis" || from("Opal") !== "Skip") throw new Error("the 
 			</ol>
 			<p class="get">
 				<Button href={release}><Logo of="github" /> Download for Minecraft 26.2</Button>
-				<Button href={release263} variant="second"><Logo of="github" /> Download for 26.3</Button>
+				<Button href={release} variant="second"><Logo of="github" /> Download for 26.3</Button>
 			</p>
 			<p class="fine">{site.version}, {site.released}. It's a beta, so things can break. Tell me on the <a href={site.discord}>Discord</a> when they do.</p>
 		</section>
