@@ -8,8 +8,10 @@ interface Props {
 	title: string;
 	description: string;
 	noindex?: boolean;
+	// the page starts with a picture that goes on under the header
+	overPicture?: boolean;
 }
-const { title, description, noindex = false } = Astro.props;
+const { title, description, noindex = false, overPicture = false } = Astro.props;
 const url = new URL(Astro.url.pathname, Astro.site);
 // tells search engines that the name of the site is Surveyor
 const named = Astro.url.pathname === "/" && JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: "Surveyor", alternateName: ["Surveyor Mod", "surveyormod.com"], url });
@@ -41,7 +43,7 @@ const named = Astro.url.pathname === "/" && JSON.stringify({ "@context": "https:
 	</head>
 	<body>
 		<a class="bg-foreground text-background fixed -top-24 left-6 z-50 rounded-md px-4 py-2.5 focus:top-3 print:hidden" href="#main">Skip to the page</a>
-		<Header />
+		<Header {overPicture} />
 		<slot />
 		<Footer />
 	</body>

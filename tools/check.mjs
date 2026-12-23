@@ -1,6 +1,6 @@
 // checks the built site in headless Edge: links, sideways scroll, errors, the shaft to try, the HUD boxes, the menu, search and the docs menu
 // "outside" looks at what changes without us: the newest release, the Discord invite and, with SITE, the headers
-// run: npm run build && npm run check [-- <part> [folder for pictures]], parts: pages, try, hud, search, docs, outside
+// run: npm run build && npm run check [-- <part> [folder for pictures]], parts: pages, picture, try, hud, search, docs, outside
 // SITE=https://... checks that address instead of the local build
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -131,6 +131,52 @@ async function look(page, width) {
 	await tab.close();
 }
 
+// the header and the title lie on the first picture, so their contrast is measured on the pixels behind the letters
+async function overPicture() {
+	const light = (r, g, b) => { const [x, y, z] = [r, g, b].map((v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * x + 0.7152 * y + 0.0722 * z + 0.05; };
+	const lowest = {};
+	const sizes = [[1001, 700], [1024, 768], [1280, 720], [1366, 768], [1440, 900], [1536, 730], [1920, 950], [1920, 1200], [2560, 1300], [3440, 1300]];
+	await Promise.all(sizes.map(async ([width, height]) => {
+		const tab = await open("/", width, height);
+		const texts = await tab.run(`(() => {
+			const found = [];
+			for (const part of document.querySelectorAll("[data-header], .hero-copy")) {
+				const walk = document.createTreeWalker(part, NodeFilter.SHOW_TEXT);
+				for (let node; (node = walk.nextNode()); ) {
+					const at = node.parentElement, range = document.createRange();
+					// buttons and the Beta label have their own background
+					if (!node.data.trim() || !at.checkVisibility() || at.closest("[data-slot=button], .beta span")) continue;
+					range.selectNodeContents(node);
+					const color = getComputedStyle(at).color.match(/[\\d.]+/g).map(Number);
+					for (const r of range.getClientRects()) if (r.width > 4) found.push({ text: node.data.trim().slice(0, 30), color, x: r.x, y: r.y, w: r.width, h: r.height });
+				}
+			}
+			// the site's security policy blocks a <style>, not this
+			const sheet = new CSSStyleSheet();
+			sheet.replaceSync("* { animation: none !important; transition: none !important; } :is([data-header], .hero-copy) * { color: transparent !important; text-decoration: none !important; } [data-header] :is(img, svg) { opacity: 0; }");
+			document.adoptedStyleSheets.push(sheet);
+			return found;
+		})()`);
+		for (const torches of [1, 0]) {
+			await tab.run(`document.querySelector(".torches").style.opacity = ${torches}; new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))`);
+			const { data } = await tab.send("Page.captureScreenshot", { format: "png" });
+			const { data: px, info } = await sharp(Buffer.from(data, "base64")).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+			for (const { text, color, x, y, w, h } of texts) {
+				const lights = [];
+				for (let v = Math.max(0, Math.floor(y)); v < Math.min(info.height, y + h); v++) for (let u = Math.max(0, Math.floor(x)); u < Math.min(info.width, x + w); u++) { const at = (v * info.width + u) * 3; lights.push(light(px[at], px[at + 1], px[at + 2])); }
+				if (!lights.length) continue;
+				// the brightest twentieth of what's behind it
+				const contrast = light(...color) / lights.sort((a, b) => a - b)[Math.floor(lights.length * 0.95)];
+				if (!(lowest[text]?.contrast < contrast)) lowest[text] = { contrast, width, height };
+			}
+		}
+		await tab.close();
+	}));
+	for (const [text, { contrast, width, height }] of Object.entries(lowest)) expect(`"${text}" on the first picture at ${width} by ${height}`, contrast >= 4.5, `has a contrast of ${contrast.toFixed(1)}`);
+	const worst = Object.entries(lowest).sort((a, b) => a[1].contrast - b[1].contrast)[0];
+	return `lowest contrast ${worst[1].contrast.toFixed(1)}, "${worst[0]}" at ${worst[1].width} by ${worst[1].height}`;
+}
+
 async function tryShaft() {
 	const { rows } = JSON.parse(fs.readFileSync("src/data/calculator.json", "utf8"));
 	const words = { MINE: "Mine", CLOSE: "Your call", SKIP: "Skip" };
@@ -176,6 +222,18 @@ async function hudAndMenu() {
 	await tab.key("ArrowLeft");
 	expect("HUD box moves by key", Math.round((await at())[0]) === Math.round(moved[0]) - 10);
 	await tab.close();
+
+	const bar = async (page, width, y) => {
+		const top = await open(page, width, 900);
+		await top.run(`scrollTo({ top: ${y}, behavior: "instant" })`);
+		await wait(400);
+		const color = await top.run(`getComputedStyle(document.querySelector("body > header")).backgroundColor`);
+		await top.close();
+		return color;
+	};
+	const [clear, solid, back, docs] = await Promise.all([bar("/", 1440, 0), bar("/", 1440, 300), bar("/#journal", 1440, 600), bar("/docs/install/", 1440, 0)]);
+	expect("the header is clear at the top of the front page", clear === "rgba(0, 0, 0, 0)", clear);
+	for (const [where, color] of Object.entries({ "after a scroll": solid, "after a link to a part": back, "in the docs": docs })) expect(`the header is solid ${where}`, /^rgb\(/.test(color), color);
 
 	const phone = await open("/", 375, 812);
 	await phone.run(`document.querySelector("[data-menu] summary").click()`);
@@ -270,7 +328,7 @@ try {
 		const lane = async () => { for (let v; (v = views.shift()); ) await v(); };
 		await Promise.all([lane(), lane(), lane(), lane()]);
 		return `${pages.length} pages at 5 widths`;
-	}, try: async () => `${await tryShaft()} corpse clicks`, hud: hudAndMenu, search, docs: docsMenu, outside };
+	}, picture: overPicture, try: async () => `${await tryShaft()} corpse clicks`, hud: hudAndMenu, search, docs: docsMenu, outside };
 	await Promise.all(Object.entries(parts).filter(([name]) => !only || only === name).map(async ([name, run]) => {
 		const start = Date.now();
 		try { console.log(name, (await run()) ?? "", `${((Date.now() - start) / 1000).toFixed(1)} s`); } catch (e) { problems.push(`${name} stopped, ${e.message}`); }
