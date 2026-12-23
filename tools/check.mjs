@@ -79,7 +79,8 @@ async function open(url, width, height) {
 	await send("Log.enable");
 	await send("Emulation.setFocusEmulationEnabled", { enabled: true });
 	await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 600 });
-	await send("Page.navigate", { url: base + url });
+	const { errorText } = await send("Page.navigate", { url: base + url });
+	if (errorText) throw new Error(`${base + url} doesn't load, ${errorText}`);
 	for (let i = 0; i < 50 && !(await run("document.readyState === 'complete' && location.href !== 'about:blank'")); i++) await wait(100);
 	await wait(150);
 	const key = async (k, extra = {}) => {
