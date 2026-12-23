@@ -6,7 +6,7 @@
 /* the shaft: the torches light up once, then only flicker */
 .hero{position:relative;min-height:min(100svh,1040px);display:flex;overflow:hidden;isolation:isolate}
 .hero-scene{position:absolute;inset:0;z-index:-1}
-.hero-scene img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:58% 40%}
+.hero-scene :is(picture,img){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:58% 40%}
 .hero-scene::after{content:"";position:absolute;inset:0;background:
 	linear-gradient(90deg,rgb(var(--dark-rgb)/.82) 0,rgb(var(--dark-rgb)/.6) 30%,rgb(var(--dark-rgb)/.22) 56%,rgb(var(--dark-rgb)/0) 72%),
 	radial-gradient(62% 46% at 26% 74%,rgb(var(--dark-rgb)/.62) 0,rgb(var(--dark-rgb)/.5) 55%,rgb(var(--dark-rgb)/0) 100%),
@@ -19,7 +19,9 @@
 .hero-copy .get span{color:#C0CBD1}
 .hero-hud{position:absolute;right:0;bottom:clamp(56px,9vh,96px)}
 @media (prefers-reduced-motion:no-preference){
-	.hero-scene .lit{animation:light 1.5s .35s cubic-bezier(.3,0,.2,1) backwards,flicker 5.3s 2s infinite}
+	/* on two elements: both on one keeps the processor busy all the time */
+	.hero-scene .lit{animation:light 1.5s .35s cubic-bezier(.3,0,.2,1) backwards}
+	.torches{animation:flicker 5.3s 2s infinite}
 	@keyframes light{0%{opacity:0}18%{opacity:.5}26%{opacity:.28}60%{opacity:.85}100%{opacity:1}}
 	@keyframes flicker{0%,100%{opacity:1}13%{opacity:.93}21%{opacity:.98}38%{opacity:.9}47%{opacity:.97}66%{opacity:1}79%{opacity:.92}88%{opacity:.98}}
 }

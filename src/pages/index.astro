@@ -8,6 +8,8 @@ import site from "@/data/site.json";
 import { rows } from "@/lib/shafts";
 import hero from "@/assets/home/hero.webp";
 import heroDim from "@/assets/home/hero-dim.webp";
+import heroPhone from "@/assets/home/hero-phone.webp";
+import heroDimPhone from "@/assets/home/hero-dim-phone.webp";
 import hudShaft from "@/assets/mod/hud-shaft.webp";
 import calculator from "@/assets/mod/calculator.webp";
 import calculatorSmall from "@/assets/mod/calculator-small.webp";
@@ -29,8 +31,14 @@ if (from("Jade") !== "2 Lapis" || from("Opal") !== "Skip") throw new Error("the 
 	<main id="main">
 		<section class="hero">
 			<div class="hero-scene" aria-hidden="true">
-				<img src={heroDim.src} alt="" width="1600" height="850" />
-				<img class="lit" src={hero.src} alt="" width="2560" height="1360" fetchpriority="high" />
+				<picture>
+					<source srcset={heroDimPhone.src} media="(max-width: 480px)" />
+					<img src={heroDim.src} alt="" width="1600" height="850" fetchpriority="high" />
+				</picture>
+				<picture class="torches">
+					<source srcset={heroPhone.src} media="(max-width: 480px)" />
+					<img class="lit" src={hero.src} alt="" width="2560" height="1360" fetchpriority="high" />
+				</picture>
 			</div>
 			<div class="wrap hero-in">
 				<div class="hero-copy">
