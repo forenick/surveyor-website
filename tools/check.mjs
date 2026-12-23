@@ -1,5 +1,6 @@
 // checks the built site in headless Edge: links, sideways scroll, errors, the shaft to try, the HUD boxes, the menu and search
 // run: npm run build && npm run check [-- <part> [folder for pictures]], parts: pages, try, hud, search
+// SITE=https://... checks that address instead of the local build
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import http from "node:http";
@@ -23,7 +24,7 @@ const server = http.createServer((req, res) => {
 	res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] ?? "application/octet-stream" }).end(fs.readFileSync(file));
 });
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
-const base = `http://127.0.0.1:${server.address().port}`;
+const base = process.env.SITE ?? `http://127.0.0.1:${server.address().port}`;
 
 // links and texts, straight from the files
 const pages = ["/", "/privacy/", ...fs.readdirSync("dist/docs").filter((d) => fs.existsSync(`dist/docs/${d}/index.html`)).map((d) => `/docs/${d}/`)];
@@ -127,8 +128,9 @@ async function tryShaft() {
 			const want = [`${/^[AEIOU]/.test(rows[gem].name) ? "An" : "A"} ${rows[gem].name} shaft with ${lapis} Lapis ${lapis === 1 ? "corpse" : "corpses"}.`, words[cell.state]];
 			expect("shaft to try", got.startsWith(want.join("|")) && got.includes(` ${cell.gain.slice(1)} more`) && got.endsWith(`|${lapis}`), `${want.join(" ")} got ${got}`);
 		}
-		await wait(120);
-		expect("shaft picture", (await tab.run(`[...document.querySelectorAll(".try-pics img")].map((p, i) => (p.classList.contains("on") ? i : "")).join("")`)) === String(gem), rows[gem].name);
+		const shown = () => tab.run(`[...document.querySelectorAll(".try-pics img")].map((p, i) => (p.classList.contains("on") ? i : "")).join("")`);
+		for (let i = 0; i < 40 && (await shown()) !== String(gem); i++) await wait(50);
+		expect("shaft picture", (await shown()) === String(gem), rows[gem].name);
 	}
 	expect("shaft to try errors", !tab.errors.length, tab.errors.join());
 	await tab.close();
