@@ -5,19 +5,19 @@ import spawn from "@/assets/mod/hud-spawn.webp";
 import consumables from "@/assets/mod/hud-consumables.webp";
 ---
 
-<section class="hud" id="hud" data-hud>
-	<img class="hud-scene" src={scene.src} alt="" width="1920" height="1000" loading="lazy" />
-	<header class="wrap">
-		<h2>Build your own HUD</h2>
-		<p>Spawn timer, time until you freeze, session profit, shaft pity, consumables, ping and a lot more. Drag these boxes around, it works like this in the game too.</p>
-	</header>
+<section class="hud scene" id="hud" data-hud>
+	<div class="scene-pic"><img src={scene.src} alt="" width="1920" height="1000" loading="lazy" /></div>
+	<div class="wrap" data-head><header>
+		<h2>HUD editor</h2>
+		<p>Drag these boxes around. It works the same in the game, where you also pick which lines are in them.</p>
+	</header></div>
 	<button type="button" class="box desk" data-at="left bottom" aria-label="Session profit, move with the arrow keys"><img src={money.src} width="360" height="258" alt="" draggable="false" /></button>
-	<button type="button" class="box" data-at="right top" data-at-small="left 330" aria-label="Spawn timer, move with the arrow keys"><img src={spawn.src} width="160" height="104" alt="" draggable="false" /></button>
+	<button type="button" class="box" data-at="right top" data-at-small="left middle" aria-label="Spawn timer, move with the arrow keys"><img src={spawn.src} width="160" height="104" alt="" draggable="false" /></button>
 	<button type="button" class="box" data-at="right bottom" aria-label="Active consumables, move with the arrow keys"><img src={consumables.src} width="218" height="110" alt="" draggable="false" /></button>
 </section>
 
 <script>
-	const EDGE = 24, SNAP = 8, STEP = 10;
+	const EDGE = 16, SNAP = 8, STEP = 10;
 	const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-STEP, 0], ArrowRight: [STEP, 0], ArrowUp: [0, -STEP], ArrowDown: [0, STEP] };
 	const stage = document.querySelector<HTMLElement>("[data-hud]")!;
 	const boxes = [...stage.querySelectorAll<HTMLElement>(".box")].map((el) => ({ el, x: 0, y: 0, moved: false, grab: null as null | [number, number] }));
@@ -34,11 +34,20 @@ import consumables from "@/assets/mod/hud-consumables.webp";
 		for (const side of sides) for (const at of [side, side - size]) if (Math.abs(v - at) < SNAP) return at;
 		return v;
 	}
+	// the boxes start in line with the text, not at the side of the screen
+	const head = stage.querySelector<HTMLElement>("[data-head]")!;
+	function start(b: Box): [number, number] {
+		const [side, height] = ((stage.clientWidth <= 760 && b.el.dataset.atSmall) || b.el.dataset.at!).split(" ");
+		const bottom = stage.clientHeight - parseFloat(getComputedStyle(stage).paddingBottom) - b.el.offsetHeight;
+		return [
+			side === "left" ? head.offsetLeft : head.offsetLeft + head.offsetWidth - b.el.offsetWidth,
+			height === "top" ? head.offsetTop : height === "bottom" ? bottom : (head.offsetTop + head.offsetHeight + bottom) / 2 - b.el.offsetHeight / 2,
+		];
+	}
 	function layout() {
 		for (const b of boxes) {
-			const [side, height] = ((stage.clientWidth <= 760 && b.el.dataset.atSmall) || b.el.dataset.at!).split(" ");
 			if (b.moved) place(b, b.x, b.y);
-			else place(b, side === "left" ? 0 : 1e4, height === "top" ? 0 : Number(height) || 1e4);
+			else place(b, ...start(b));
 		}
 	}
 	for (const b of boxes) {

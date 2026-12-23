@@ -8,7 +8,7 @@ const [front, run, editor] = process.argv.slice(2);
 const shots = fs.readdirSync(run);
 const save = (img, out) => img.webp({ lossless: true, effort: 6 }).toFile(`src/assets/${out}.webp`);
 
-const FRONT = { "a-calc": "mod/calculator", "a-journal": "mod/journal", "b-prog": "mod/progression", "p-calc": "mod/calculator-small", "p-journal": "mod/session",
+const FRONT = { "a-calc": "mod/calculator", "a-journal": "mod/journal", "a-prog": "mod/progression", "p-calc": "mod/calculator-small", "p-journal": "mod/session",
 	"p-prog": "mod/upgrade", "hud-shaft": "mod/hud-shaft", "hud-money": "mod/hud-money", "hud-spawn": "mod/hud-spawn", "hud-consumables": "mod/hud-consumables" };
 for (const [from, to] of Object.entries(FRONT)) await save(sharp(path.join(front, from + ".png")), to);
 

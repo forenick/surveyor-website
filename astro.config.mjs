@@ -6,6 +6,8 @@ export default defineConfig({
 	site: "https://surveyormod.com",
 	trailingSlash: "always",
 	integrations: [mdx()],
+	// the pages outside the docs have straight quotes too
+	markdown: { smartypants: false },
 	devToolbar: { enabled: false },
 	vite: { plugins: [tailwindcss()] },
 	security: {
@@ -14,7 +16,7 @@ export default defineConfig({
 			directives: ["default-src 'none'", "img-src 'self'", "font-src 'self'", "connect-src 'self'", "worker-src 'self'", "base-uri 'none'", "form-action 'none'"],
 			// search is WebAssembly
 			scriptDirective: { resources: ["'self'", "'wasm-unsafe-eval'"] },
-			// the gem colours and the journal's picture are in style attributes
+			// the gem colours are in style attributes
 			styleDirective: { resources: ["'self'", { resource: "'unsafe-inline'", kind: "attribute" }] },
 		},
 	},

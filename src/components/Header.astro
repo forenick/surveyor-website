@@ -7,7 +7,7 @@ interface Props {
 }
 const { overPicture = false } = Astro.props;
 const LINKS = [
-	{ href: "/#calculator", text: "Features" },
+	{ href: "/#journal", text: "Features" },
 	{ href: "/#safe", text: "Is it safe?" },
 	{ href: "/docs/install/", text: "Docs" },
 ];
@@ -20,7 +20,7 @@ const link = "text-foreground flex items-center gap-2 py-2 decoration-transparen
 		<a class="text-foreground flex items-center gap-2.5 text-lg font-semibold tracking-[-0.015em] no-underline" href="/">
 			<img src="/icon.png" alt="" width="28" height="28" />Surveyor
 		</a>
-		<ul class="flex gap-[30px] text-base font-medium max-[761px]:hidden">
+		<ul class="flex gap-8 text-base font-medium max-[761px]:hidden">
 			{LINKS.map((l) => <li><a class={link} href={l.href} aria-current={inDocs && l.text === "Docs" ? "true" : undefined}>{l.text}</a></li>)}
 			<li><a class={link} href={site.discord}><Logo of="discord" /> Discord</a></li>
 			<li><a class={link} href={site.code}><Logo of="github" /> GitHub</a></li>
@@ -30,7 +30,7 @@ const link = "text-foreground flex items-center gap-2 py-2 decoration-transparen
 			<a class="text-foreground p-3 text-[19px]" href={site.code} aria-label="GitHub"><Logo of="github" /></a>
 			<details class="relative ml-1.5" data-menu>
 				<summary class="text-foreground cursor-pointer list-none py-2.5 font-semibold [&::-webkit-details-marker]:hidden">Menu</summary>
-				<div class="bg-muted absolute top-12 right-0 min-w-[220px] rounded-md py-2 shadow-[0_20px_50px_rgb(0_0_0/.6)]">
+				<div class="bg-muted absolute top-12 right-0 min-w-56 rounded-md py-2 shadow-[0_20px_50px_rgb(0_0_0/.6)]">
 					{LINKS.map((l) => <a class="text-foreground block px-5 py-3 font-medium no-underline" href={l.href}>{l.text}</a>)}
 				</div>
 			</details>

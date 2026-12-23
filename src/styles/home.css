@@ -1,162 +1,117 @@
 /* same order as Tailwind, or its reset wins when this file loads first */
 @layer theme, base, components, utilities;
 
-/* the front page only. sizes and colours that more pages use are in starwind.css */
-@layer components{
-/* the shaft: the torches light up once, then only flicker */
-.hero{position:relative;min-height:min(100svh,1040px);display:flex;overflow:hidden;isolation:isolate}
-.hero-scene{position:absolute;inset:0;z-index:-1}
-.hero-scene :is(picture,img){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:58% 40%}
-.hero-scene::after{content:"";position:absolute;inset:0;background:
-	linear-gradient(90deg,rgb(var(--dark-rgb)/.82) 0,rgb(var(--dark-rgb)/.6) 30%,rgb(var(--dark-rgb)/.22) 56%,rgb(var(--dark-rgb)/0) 72%),
-	radial-gradient(62% 46% at 26% 74%,rgb(var(--dark-rgb)/.62) 0,rgb(var(--dark-rgb)/.5) 55%,rgb(var(--dark-rgb)/0) 100%),
-	linear-gradient(0deg,var(--dark) 0,rgb(var(--dark-rgb)/.5) 14%,rgb(var(--dark-rgb)/0) 36%),
-	linear-gradient(180deg,rgb(var(--dark-rgb)/.6) 0,rgb(var(--dark-rgb)/0) 18%)}
-.hero-in{position:relative;display:flex;align-items:flex-end;padding-block:120px clamp(56px,9vh,96px)}
-.hero-copy{max-width:min(860px,100% - 315px)}
-.hero-copy .lead{margin-top:22px;max-width:27em;color:#DCE4E8}
-.hero-copy .get{margin-top:34px}
-.hero-copy .get span{color:#C0CBD1}
-.hero-hud{position:absolute;right:0;bottom:clamp(56px,9vh,96px)}
-@media (prefers-reduced-motion:no-preference){
-	/* on two elements: both on one keeps the processor busy all the time */
-	.hero-scene .lit{animation:light 1.5s .35s cubic-bezier(.3,0,.2,1) backwards}
-	.torches{animation:flicker 5.3s 2s infinite}
-	@keyframes light{0%{opacity:0}18%{opacity:.5}26%{opacity:.28}60%{opacity:.85}100%{opacity:1}}
-	@keyframes flicker{0%,100%{opacity:1}13%{opacity:.93}21%{opacity:.98}38%{opacity:.9}47%{opacity:.97}66%{opacity:1}79%{opacity:.92}88%{opacity:.98}}
-}
+/* the front page only. sizes, colours and the gradient over pictures are in starwind.css */
+@layer components {
+	/* every heading is one --gap away from what's above it, also when that's a picture with its own room below */
+	main > section { padding-top: var(--gap); }
+	main > .scene { padding-bottom: var(--gap); }
+	/* Astro leaves a section's script right behind it */
+	main > :is(.scene, .scene + script) + section { padding-top: 0; }
+	section header { max-width: 40em; }
+	section header p { margin-top: 16px; text-wrap: pretty; }
 
-/* the shaft to try: you walk on into it, so it starts right under the first one */
-.try{position:relative;isolation:isolate;overflow:hidden}
-.try-pics,.try-pics img{position:absolute;inset:0;width:100%;height:100%}
-.try-pics{z-index:-1}
-.try-pics img{object-fit:cover;object-position:60% 50%;filter:brightness(1.18);opacity:0;transition:opacity .5s var(--ease)}
-.try-pics img.on{opacity:1}
-.try-pics::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgb(var(--dark-rgb)/.9) 0,rgb(var(--dark-rgb)/.82) 26%,rgb(var(--dark-rgb)/.62) 38%,rgb(var(--dark-rgb)/0) 57%),linear-gradient(0deg,var(--dark) 0,rgb(var(--dark-rgb)/.7) 90px,rgb(var(--dark-rgb)/0) 240px),linear-gradient(180deg,var(--dark) 0,rgb(var(--dark-rgb)/0) 110px)}
-.try-in{display:flex;flex-direction:column;min-height:clamp(900px,64vw,1040px);padding-block:clamp(88px,8vw,128px) 28px}
-.try header{max-width:560px;color:#DCE4E8;margin-bottom:clamp(36px,4vw,56px)}
-.try-ask{color:var(--snow);font-size:clamp(24px,2.2vw,31px);font-weight:500;letter-spacing:-.018em;line-height:1.2;text-wrap:balance}
-.try-verdict{font-size:clamp(64px,7.6vw,112px);font-weight:600;letter-spacing:-.04em;line-height:1;margin:6px 0 16px -.04em}
-.try-why{color:#DCE4E8;font-size:19px;max-width:23em;text-wrap:pretty}
-.corpses{margin-top:clamp(28px,4vw,56px)}
-.corpses legend{color:#DCE4E8;margin-bottom:12px}
-.corpses div{display:flex;gap:6px;margin-left:-10px}
-.corpse{position:relative;width:112px;aspect-ratio:26/42;cursor:pointer}
-.corpse img{position:absolute;inset:0;width:100%;height:100%;transition:opacity .18s}
-.corpse .on{opacity:0}
-.corpse[aria-pressed=true] .on{opacity:1}
-.corpse[aria-pressed=true]::before{content:"";position:absolute;left:50%;top:18%;width:190%;aspect-ratio:1;translate:-50% -50%;background:radial-gradient(rgb(190 240 255/.3),rgb(150 215 255/.1) 38%,transparent 66%);pointer-events:none}
-.corpse:hover .off{filter:brightness(1.7)}
-.gems{margin-top:auto;padding-top:40px}
-.gem-row{display:grid;grid-template-columns:repeat(12,1fr);gap:8px}
-.gem-row label{position:relative;cursor:pointer;min-width:0}
-.gem-row input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
-.gem-row span{display:block;font-size:14px;font-weight:500;color:var(--gem)}
-.gem-row img{border-radius:8px;width:100%;height:100px;object-fit:cover;margin-bottom:12px;transition:filter .15s}
-.gem-row label:hover img{filter:brightness(1.25)}
-.gem-row input:checked+span img{box-shadow:0 0 0 2px var(--dark),0 0 0 4px var(--gem)}
-.gem-row input:checked+span{font-weight:700}
-@media (forced-colors:active){.gem-row input:checked+span img{outline:3px solid Highlight}}
-.gem-row input:focus-visible+span{outline:2px solid var(--focus);outline-offset:3px}
+	/* the first shaft: the torches light up once, then only flicker */
+	.hero { --top: rgb(var(--dark-rgb) / 0.55); display: grid; align-items: center; min-height: min(88svh, 860px); }
+	main > .hero { padding-block: 112px 96px; }
+	.hero-scene img { object-position: 58% 40%; }
+	.hero-copy { max-width: 700px; }
+	.hero-copy .lead { margin-top: 24px; max-width: 28em; }
+	.hero-copy .get { margin-top: 32px; }
+	/* in the corner like in the game, but in line with the page */
+	.hero-hud { position: absolute; right: max(var(--pad), 50% - 600px); bottom: 64px; }
+	@media (prefers-reduced-motion: no-preference) {
+		/* on two elements: both on one keeps the processor busy all the time */
+		.hero-scene .lit { animation: light 1.5s 0.35s cubic-bezier(0.3, 0, 0.2, 1) backwards; }
+		.torches { animation: flicker 5.3s 2s infinite; }
+		@keyframes light { 0% { opacity: 0; } 18% { opacity: 0.5; } 26% { opacity: 0.28; } 60% { opacity: 0.85; } 100% { opacity: 1; } }
+		@keyframes flicker { 0%, 100% { opacity: 1; } 13% { opacity: 0.93; } 21% { opacity: 0.98; } 38% { opacity: 0.9; } 47% { opacity: 0.97; } 66% { opacity: 1; } 79% { opacity: 0.92; } 88% { opacity: 0.98; } }
+	}
 
-/* the mod's own windows, at their own size */
-.shot{max-width:none}
-.small{display:none}
-.calc{padding-top:clamp(72px,7vw,104px)}
-.calc header{max-width:660px;margin-bottom:36px}
-header h2+p{margin-top:14px}
-header p+p{margin-top:12px}
-header p{max-width:36em;text-wrap:pretty}
-.calc .fine{margin-top:14px;max-width:60em}
+	/* the shaft to try */
+	.try-pics img { object-position: 60% 50%; opacity: 0; transition: opacity 0.5s var(--ease); }
+	.try-pics img.on { opacity: 1; }
+	.try-say { margin-top: var(--head); }
+	.try-ask { color: var(--snow); font-size: 28px; font-weight: 500; letter-spacing: -0.015em; line-height: 1.2; text-wrap: balance; }
+	.try-verdict { font-size: clamp(64px, 7.4vw, 104px); font-weight: 600; letter-spacing: -0.035em; line-height: 1; margin: 8px 0 16px -0.04em; }
+	.try-why { font-size: 20px; line-height: 1.45; max-width: 23em; text-wrap: pretty; }
+	.corpses { margin-top: var(--head); }
+	.corpses legend { margin-bottom: 16px; }
+	/* the pictures have empty room on their sides */
+	.corpses div { display: flex; gap: 8px; margin-left: -10px; }
+	.corpse { position: relative; width: 112px; aspect-ratio: 26 / 42; }
+	.corpse img { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity 0.18s; }
+	.corpse .on { opacity: 0; }
+	.corpse[aria-pressed="true"] .on { opacity: 1; }
+	.corpse:hover .off { filter: brightness(1.7); }
+	.gems { margin-top: var(--head); }
+	.gem-row { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px 8px; }
+	.gem-row label { position: relative; cursor: pointer; min-width: 0; }
+	.gem-row input { position: absolute; inset: 0; opacity: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; }
+	.gem-row span { display: block; font-size: 14px; font-weight: 500; color: var(--gem); }
+	.gem-row img { border-radius: var(--r); width: 100%; height: 96px; object-fit: cover; margin-bottom: 8px; transition: filter 0.15s; }
+	.gem-row label:hover img { filter: brightness(1.25); }
+	.gem-row input:checked + span { font-weight: 700; }
+	.gem-row input:checked + span img { box-shadow: 0 0 0 2px var(--dark), 0 0 0 4px var(--gem); }
+	.gem-row input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 3px; }
+	@media (forced-colors: active) { .gem-row input:checked + span img { outline: 3px solid Highlight; } }
 
-.journal{position:relative;isolation:isolate;overflow:hidden;margin-top:clamp(96px,11vw,160px)}
-.journal::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgb(var(--dark-rgb)/.62) 0,rgb(var(--dark-rgb)/.2) 46%,rgb(var(--dark-rgb)/.1) 100%),var(--bg) 50% 30%/cover}
-.journal-in{padding-top:clamp(64px,6vw,92px)}
-.journal header{max-width:700px;color:#DCE4E8}
-.journal .shot{margin:clamp(40px,4vw,60px) 0 0 auto;box-shadow:0 0 90px rgb(0 0 0/.55)}
+	/* the mod's own windows. all three are as wide as the page, so the game's pixels stay sharp and the sides line up */
+	.shot { margin-top: var(--head); height: auto; max-width: 100%; }
+	.small { display: none; }
+	.shot ~ .fine { margin-top: 16px; }
 
-/* the list runs on below the picture, cut after a whole row */
-.journal .wide{height:566px;object-fit:cover;object-position:0 0}
+	/* the HUD to drag */
+	main > .hud { height: clamp(640px, 54vw, 860px); }
+	.hud header { max-width: 27em; }
+	.box { position: absolute; left: 0; top: 0; cursor: grab; touch-action: none; user-select: none; }
+	/* the scene has snow in it, so the ring gets a dark edge */
+	.box:focus-visible { outline-offset: 6px; box-shadow: 0 0 0 10px var(--dark); }
+	.box img { pointer-events: none; }
+	.box::after { content: ""; position: absolute; inset: -5px; border: 1px solid transparent; }
+	.box:hover::after { border-color: rgb(255 255 255 / 0.55); }
+	.box.held { cursor: grabbing; z-index: 2; }
+	.box.held::after { border-color: #fff; }
 
-.prog{padding-top:clamp(96px,11vw,168px);display:grid;grid-template-columns:minmax(0,300px) 960px;justify-content:space-between;align-items:start}
-.prog header{position:sticky;top:104px}
+	/* text: the title in the first of four columns, the rest next to it */
+	.beside { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+	.beside > :not(header) { grid-column: 2 / -1; }
+	.beside p { max-width: 40em; text-wrap: pretty; }
+	.beside p + p { margin-top: 16px; }
+	.more ul { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 24px; }
+	.more li { text-wrap: pretty; }
+	.safe dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 16px 24px; margin-block: 24px; }
+	.safe dt { color: var(--snow); font-weight: 600; }
+	.safe dd { text-wrap: pretty; }
+	.install ol { counter-reset: n; }
+	.install li { counter-increment: n; padding-left: 28px; position: relative; text-wrap: pretty; }
+	.install li + li { margin-top: 16px; }
+	.install li::before { content: counter(n); position: absolute; left: 0; color: var(--grey); }
+	.install .get { margin-top: 32px; }
 
-.hud{position:relative;isolation:isolate;overflow:hidden;margin-top:clamp(96px,11vw,168px);height:clamp(620px,52vw,860px)}
-.hud-scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
-.hud::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(160deg,rgb(var(--dark-rgb)/.86) 0,rgb(var(--dark-rgb)/.6) 26%,rgb(var(--dark-rgb)/0) 50%)}
-.hud header{padding-top:clamp(56px,5vw,84px);color:#DCE4E8}
-.hud header p{max-width:27em}
-.box{position:absolute;left:0;top:0;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
-/* the scene has snow in it, so the ring gets a dark edge */
-.box:focus-visible{outline-offset:6px;box-shadow:0 0 0 10px var(--dark)}
-.box img{pointer-events:none}
-.box::after{content:"";position:absolute;inset:-5px;border:1px solid transparent}
-.box:hover::after{border-color:rgb(255 255 255/.55)}
-.box.held{cursor:grabbing;z-index:2}
-.box.held::after{border-color:#fff}
-
-.more{padding-top:clamp(80px,8vw,120px);display:grid;grid-template-columns:minmax(0,300px) minmax(0,960px);gap:24px;justify-content:space-between}
-.more ul{columns:2;column-gap:48px;color:var(--snow);font-size:18px}
-.more li{text-wrap:pretty;break-inside:avoid;padding-bottom:16px}
-
-/* plain text, because that's what you want when you ask this */
-.safe,.install{display:grid;grid-template-columns:minmax(0,300px) minmax(0,760px);gap:24px;justify-content:space-between}
-.safe{grid-template-columns:minmax(0,300px) minmax(0,960px);padding-top:clamp(88px,9vw,136px)}
-.safe .lead{color:var(--snow);max-width:36em}
-.safe .lead+p{margin-top:32px}
-.safe dl{display:grid;grid-template-columns:14em minmax(0,1fr);gap:18px 32px;margin:20px 0 32px}
-.safe dt{color:var(--snow);font-weight:600}
-.safe dd,.safe dl~p{text-wrap:pretty}
-.safe dl~p{max-width:44em}
-
-.install{grid-template-columns:minmax(0,300px) minmax(0,960px);padding-top:clamp(80px,8vw,120px)}
-.install ol{counter-reset:n;color:var(--snow);font-size:clamp(20px,1.75vw,25px);line-height:1.4;letter-spacing:-.012em}
-.install li{counter-increment:n;padding-left:1.7em;position:relative;text-wrap:pretty}
-.install li+li{margin-top:.75em}
-.install li::before{content:counter(n);position:absolute;left:0;color:var(--grey)}
-.install code{color:var(--close);font-weight:500}
-.install .get{grid-column:2;margin-top:16px}
-
-@media (max-width:1330px){
-	.prog{grid-template-columns:1fr;gap:36px}
-	.prog header{position:static;max-width:620px}
-}
-@media (max-width:1260px){.calc .wide,.journal .wide{width:100%;height:auto}}
-@media (max-width:1010px){.prog .wide{width:100%;height:auto}}
-@media (max-width:1000px){
-	.gem-row{grid-template-columns:repeat(6,1fr);gap:16px 4px}
-	.safe,.install,.more{grid-template-columns:1fr}
-	.install .get{grid-column:1}
-}
-@media (max-width:760px){
-	.hero-copy{max-width:none}
-	.more ul{columns:1}
-	.box.desk{display:none}
-	.hero{min-height:0}
-	.hero-scene{bottom:auto;height:560px}
-	.hero-scene img{object-position:47% 0}
-	.hero-scene::after{background:linear-gradient(0deg,var(--dark) 0,rgb(var(--dark-rgb)/.86) 24%,rgb(var(--dark-rgb)/0) 58%),linear-gradient(180deg,rgb(var(--dark-rgb)/.6) 0,rgb(var(--dark-rgb)/0) 16%)}
-	.hero-in{flex-direction:column-reverse;align-items:stretch;padding-block:84px 24px}
-	.hero-hud{position:static;align-self:flex-end;margin-bottom:28px}
-	.try-in{min-height:0;padding-block:72px 12px}
-	.try-pics{height:auto;bottom:0}
-	.try-pics img{object-position:70% 50%}
-	.try-pics::after{background:linear-gradient(180deg,var(--dark) 0,rgb(var(--dark-rgb)/.76) 90px,rgb(var(--dark-rgb)/.76) 62%,rgb(var(--dark-rgb)/.35) 82%,var(--dark) 100%)}
-	.corpses div{gap:0;margin-left:-6px;justify-content:space-between}
-	.corpse{width:25%}
-	.gem-row{display:flex;overflow-x:auto;margin-inline:calc(-1*var(--pad));padding:4px var(--pad) 10px;scrollbar-width:none}
-	.gem-row label{flex:0 0 112px}
-	.wide{display:none}
-	.small{display:block;max-width:100%;height:auto}
-	.calc .small{width:248px}
-	.journal{padding-bottom:56px}
-	/* a bit wider than the text on a normal phone, never wider than the screen */
-	.journal .small{max-width:calc(100% + 2*var(--pad));margin:32px 0 0 50%;translate:-50%}
-	.hud{height:600px}
-	.hud::before{background:linear-gradient(180deg,rgb(var(--dark-rgb)/.86) 0,rgb(var(--dark-rgb)/.74) 36%,rgb(var(--dark-rgb)/0) 60%)}
-	.safe dl{grid-template-columns:1fr;gap:4px}
-	.safe dd+dt{margin-top:16px}
-}
-/* nothing here works without a script, so don't show dead buttons */
-@media (scripting:none){.box,.corpses,.gems{display:none}}
+	@media (max-width: 1000px) {
+		.gem-row { grid-template-columns: repeat(6, 1fr); }
+		.beside { grid-template-columns: 1fr; }
+		.beside > :not(header) { grid-column: 1; }
+		.hero { min-height: 0; }
+		main > .hero { padding-block: 112px var(--gap); }
+		.hero-hud { position: static; margin-top: var(--head); }
+	}
+	@media (max-width: 760px) {
+		.hero-scene img { object-position: 47% 0; }
+		.try-pics img { object-position: 70% 50%; }
+		.corpses div { gap: 0; margin-left: -6px; justify-content: space-between; }
+		.corpse { width: 25%; }
+		.gem-row { display: flex; gap: 8px; overflow-x: auto; margin-inline: calc(-1 * var(--pad)); padding: 4px var(--pad) 8px; scrollbar-width: none; }
+		.gem-row label { flex: 0 0 112px; }
+		.wide { display: none; }
+		.small { display: block; }
+		main > .hud { height: 640px; }
+		.box.desk { display: none; }
+		.more ul, .safe dl { grid-template-columns: 1fr; }
+		.safe dl { gap: 4px; }
+		.safe dd + dt { margin-top: 16px; }
+	}
+	/* nothing here works without a script, so don't show dead buttons */
+	@media (scripting: none) { .box, .corpses, .gems { display: none; } }
 }

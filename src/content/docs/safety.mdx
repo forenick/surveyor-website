@@ -21,16 +21,16 @@ Everything else it draws in the world is hidden behind blocks. Badges are added 
 
 ## What it downloads
 
-Surveyor downloads public lists and sends nothing about you. There's no API key and no account.
+Surveyor downloads public lists and sends nothing about you. You don't need an API key or an account.
 
 | From | What | How often |
 | --- | --- | --- |
-| api.hypixel.net | Bazaar prices | every 5 minutes at most |
-| api.hypixel.net | mayor | every 10 minutes at most |
-| api.hypixel.net | item list | once a week |
-| api.elite<wbr/>skyblock<wbr/>.com | lowest BINs, from hysky.de when it's down | every 30 minutes at most |
-| raw.github<wbr/>usercontent<wbr/>.com | badge list | once per start |
-| raw.github<wbr/>usercontent<wbr/>.com | upgrade data | once a day |
+| api.hypixel.net | Bazaar prices | Every 5 minutes at most |
+| api.hypixel.net | Mayor | Every 10 minutes at most |
+| api.hypixel.net | Item list | Once a week |
+| api.elite<wbr/>skyblock<wbr/>.com | Lowest BINs, from hysky.de when it's down | Every 30 minutes at most |
+| raw.github<wbr/>usercontent<wbr/>.com | Badge list | Once per start |
+| raw.github<wbr/>usercontent<wbr/>.com | Upgrade data | Once a day |
 
 Prices only update while you mine or have a Surveyor screen open.
 
@@ -42,15 +42,15 @@ Surveyor also keeps a week of game logs of your mining, 50 MB at most, so you ca
 
 | In a game log | Not in it |
 | --- | --- |
-| game messages Surveyor reads, like drops, Sacks and shaft lines | player chat |
-| messages with a mining word it doesn't know yet | every other message |
-| scoreboard and tab list lines it reads, like cold, pet and corpses | your purse and bank, other players in the tab list |
-| blocks you mined and your mining gear | your position and the menus you open |
+| Game messages Surveyor reads, like drops, Sacks and shaft lines | Player chat |
+| Messages with a mining word it doesn't know yet | Every other message |
+| Scoreboard and tab list lines it reads, like cold, pet and corpses | Your purse and bank, other players in the tab list |
+| Blocks you mined and your mining gear | Your position and the menus you open |
 
 You can turn it off in **Settings, Bug reports**. The Developer log there is off by default. It saves more, like your position and every game message, and is only for hunting a bug.
 
 ## Check the jar
 
-Release jars are built by GitHub from the public source. Each release lists the jar's SHA-256. If you have GitHub's command line tool, you can check a jar yourself:
+Release jars are built by GitHub from the public source. Each release lists the jar's SHA‑256. If you have GitHub's command line tool, you can check a jar yourself:
 
-`gh attestation verify skysurveyor-<version>.jar --repo forenick/Surveyor`
+<div class="docs-command"><code>{"gh attestation verify skysurveyor-<version>.jar --repo forenick/Surveyor"}</code></div>

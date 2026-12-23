@@ -104,6 +104,8 @@ async function look(page, width) {
 	// a word that has to break in a table is cut in the middle, like "usercontent.co m"
 	const cut = await tab.run(`[...document.querySelectorAll(".docs-text td")].filter((td) => td.scrollWidth > td.clientWidth + 1).map((td) => td.textContent.slice(0, 30))`);
 	expect(`${page} at ${width} has words that don't fit their column`, !cut.length, cut.join(", "));
+	const covered = page !== "/" ? [] : await tab.run(`[...document.querySelectorAll(".hero-hud, .box")].filter((e) => e.checkVisibility()).flatMap((box) => { const b = box.getBoundingClientRect(); return [...box.closest("section").querySelectorAll("h1, h2, p, .get > *")].filter((e) => { const r = e.getBoundingClientRect(); return r.right > b.left && r.left < b.right && r.bottom > b.top && r.top < b.bottom; }).map((e) => e.textContent.trim().slice(0, 30)); })`);
+	expect(`${page} at ${width} has text under a HUD box`, !covered.length, covered.join(", "));
 	const faint = await tab.run(`(() => {
 		const light = (c) => { const [r, g, b] = c.match(/[\\d.]+/g).map((v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05; };
 		const page = light(getComputedStyle(document.body).backgroundColor);
@@ -177,7 +179,7 @@ async function hudAndMenu() {
 async function docsMenu() {
 	const tab = await open("/docs/install/", 1440, 900);
 	const marked = () => tab.run(`[...document.querySelectorAll(".docs-parts [aria-current=true]")].map((a) => a.textContent).join()`);
-	for (const part of ["If you used ShaftJournal", "Update it", "Install it"]) {
+	for (const part of ["If you used ShaftJournal", "Updating", "Steps"]) {
 		await tab.run(`[...document.querySelectorAll(".docs-parts a")].find((a) => a.textContent === "${part}").click()`);
 		await wait(150);
 		expect("On this page marks the part you picked", (await marked()) === part, `${part}, got ${await marked()}`);
@@ -245,10 +247,10 @@ async function search() {
 
 try {
 	const parts = { pages: async () => {
-		const views = pages.flatMap((p) => [1440, 820, 375, 320].map((w) => () => look(p, w)));
+		const views = pages.flatMap((p) => [1440, 1024, 820, 375, 320].map((w) => () => look(p, w)));
 		const lane = async () => { for (let v; (v = views.shift()); ) await v(); };
 		await Promise.all([lane(), lane(), lane(), lane()]);
-		return `${pages.length} pages at 4 widths`;
+		return `${pages.length} pages at 5 widths`;
 	}, try: async () => `${await tryShaft()} corpse clicks`, hud: hudAndMenu, search, docs: docsMenu, outside };
 	await Promise.all(Object.entries(parts).filter(([name]) => !only || only === name).map(async ([name, run]) => {
 		const start = Date.now();

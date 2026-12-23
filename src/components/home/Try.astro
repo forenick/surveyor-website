@@ -9,17 +9,17 @@ const cell = gem.cells[START.lapis];
 if (cell.state !== "MINE") throw new Error("the page opens on a shaft to mine, pick another one in shafts.ts");
 ---
 
-<section class="try" id="try" data-try>
-	<div class="try-pics" aria-hidden="true">
+<section class="try scene" id="try" data-try>
+	<div class="scene-pic try-pics" aria-hidden="true">
 		{rows.map((r, i) => {
 			const src = pic(`gem-${r.name.toLowerCase()}`);
 			return i === START.gem ? <img class="on" src={src} alt="" loading="lazy" /> : <img data-src={src} alt="" />;
 		})}
 	</div>
-	<div class="wrap try-in">
+	<div class="wrap">
 		<header>
-			<h2>Mine it or skip it?</h2>
-			<p>Some shafts make less than leaving and spawning a new one. When you enter, a title tells you which kind you're in. Try it with any gem.</p>
+			<h2>Pick a shaft</h2>
+			<p>Choose a gem and how many Lapis corpses you loot. In the game you get the same answer as a title when you enter a shaft, worked out from your own mining.</p>
 		</header>
 		<div class="try-say" aria-live="polite">
 			<p class="try-ask"><span data-article>{article(gem.name)}</span> <span data-gem>{gem.name}</span> shaft with <span data-lapis>{corpses(START.lapis)}</span>.</p>

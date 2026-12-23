@@ -13,7 +13,6 @@ import heroDimPhone from "@/assets/home/hero-dim-phone.webp";
 import hudShaft from "@/assets/mod/hud-shaft.webp";
 import calculator from "@/assets/mod/calculator.webp";
 import calculatorSmall from "@/assets/mod/calculator-small.webp";
-import journalBg from "@/assets/home/journal-bg.webp";
 import journal from "@/assets/mod/journal.webp";
 import session from "@/assets/mod/session.webp";
 import progression from "@/assets/mod/progression.webp";
@@ -25,12 +24,12 @@ if (from("Jade") !== "2 Lapis" || from("Opal") !== "Skip") throw new Error("the 
 
 <Base
 	title="Surveyor, an open source mining mod for Hypixel SkyBlock"
-	description="Open source Fabric mod for Glacite Mineshafts on Hypixel SkyBlock. Saves every shaft you enter, works out what it made you and tells you which to skip."
+	description="Open source Fabric mod for Glacite Mineshafts on Hypixel SkyBlock. It keeps a journal of every shaft you enter and tells you which ones are worth mining."
 	overPicture
 >
 	<main id="main">
-		<section class="hero">
-			<div class="hero-scene" aria-hidden="true">
+		<section class="hero scene">
+			<div class="scene-pic hero-scene" aria-hidden="true">
 				<picture>
 					<source srcset={heroDimPhone.src} media="(max-width: 480px)" />
 					<img src={heroDim.src} alt="" width="1600" height="850" fetchpriority="high" />
@@ -40,91 +39,93 @@ if (from("Jade") !== "2 Lapis" || from("Opal") !== "Skip") throw new Error("the 
 					<img class="lit" src={hero.src} alt="" width="2560" height="1360" fetchpriority="high" />
 				</picture>
 			</div>
-			<div class="wrap hero-in">
+			<div class="wrap">
 				<div class="hero-copy">
 					<h1>An open source mining mod for Hypixel SkyBlock</h1>
-					<p class="lead">For now it's mostly about Glacite Mineshafts. Surveyor saves every shaft you enter, works out what it made you and tells you which ones to skip.</p>
-					<p class="get"><Download /><span>{site.version} for Fabric, Minecraft {site.minecraft}</span></p>
+					<p class="lead">For now it's mostly for Glacite Mineshafts. It keeps a journal of every shaft you enter, and tells you on the way in if that one is worth mining.</p>
+					<p class="get"><Download /><span>For Fabric on Minecraft {site.minecraft}</span></p>
 				</div>
 				<img class="hero-hud" src={hudShaft.src} width="275" height="251" alt="The HUD in a Jade shaft: time inside, freeze timer, shaft gain, campfire, keys, coins and efficiency" />
 			</div>
 		</section>
 
+		<section class="wrap" id="journal">
+			<header>
+				<h2>A journal of every shaft</h2>
+				<p>Type <code>/sv</code> to open it. Click a session to see its shafts, and a shaft to see what was in it and what it made. A session starts when you start mining, and ends when you haven't mined for 15&nbsp;minutes.</p>
+			</header>
+			<img class="shot wide" src={journal.src} width="1200" height="686" loading="lazy" alt="The journal's overview: sessions by day with length, shafts, average spawn, powder, Lapis, coins and coins per hour" />
+			<img class="shot small" src={session.src} width="361" height="356" loading="lazy" alt="A session in the journal: length, shafts, shafts per hour, average spawn, corpses, powder, coins and coins per hour" />
+		</section>
+
 		<Try />
 
-		<section class="calc wrap" id="calculator">
+		<section class="wrap" id="calculator">
 			<header>
 				<h2>What each shaft is worth</h2>
-				<p>The Calculator shows how much more a shaft makes than leaving, for each gem and number of Lapis corpses. In this table Jade is worth mining from 2&nbsp;Lapis, and Opal isn't even with 4.</p>
-				<p>It uses your own spawn time, mining efficiency, freeze time and corpse loot. You can also type in other numbers, to see what a faster setup would do.</p>
+				<p>This is the Calculator. Each number is how much more you make by mining that shaft than by leaving for the next one. Here Jade is worth it from 2&nbsp;Lapis corpses, and Opal isn't even with&nbsp;4.</p>
+				<p>It gets its numbers from the shafts you've mined. You can type in your own, for example to see what a faster setup would do.</p>
 			</header>
 			<img class="shot wide" src={calculator.src} width="1200" height="686" loading="lazy" alt="The Calculator: a row per gem, a column per number of Lapis corpses, each cell green, yellow or red with its gain over leaving" />
 			<img class="shot small" src={calculatorSmall.src} width="248" height="346" loading="lazy" alt="The Calculator's first two columns: each gem and from how many Lapis corpses it is worth mining" />
-			<p class="fine">From the last 5 sessions of the journal below, at Bazaar prices of {site.pricesDay}. Yours will look different.</p>
+			<p class="fine">Example from the last 5 sessions of the journal above, at Bazaar prices of {site.pricesDay}.</p>
 		</section>
 
-		<section class="journal" id="journal" style={`--bg:url(${journalBg.src})`}>
-			<div class="wrap journal-in">
-				<header>
-					<h2>All your shafts in one journal</h2>
-					<p>Open the Journal with <code>/sv</code> to see all your sessions. Click one for its shafts, with the corpses, loot, powder and coins of each. You don't have to start or stop anything: 15 minutes without mining ends a session.</p>
-				</header>
-				<img class="shot wide" src={journal.src} width="1200" height="686" loading="lazy" alt="The journal's overview: sessions by day with length, shafts, average spawn, powder, Lapis, coins and coins per hour" />
-				<img class="shot small" src={session.src} width="361" height="356" loading="lazy" alt="A session in the journal: length, shafts, shafts per hour, average spawn, corpses, powder, coins and coins per hour" />
-			</div>
-		</section>
-
-		<section class="prog wrap" id="progression">
+		<section class="wrap" id="progression">
 			<header>
-				<h2>Which upgrade to buy next</h2>
-				<p>Open a few game menus once, like your pets and HOTM, and Progression knows what you're missing.</p>
-				<p>For each upgrade you see the price, the coins it adds an hour and how long it takes to earn back. In this example that's 3h 40m for Prismatic V.</p>
+				<h2>What to upgrade next</h2>
+				<p>The Progression tab has the mining upgrades you don't own yet, in the order to buy them. It reads your gear from menus like Pets and HOTM, so open those once.</p>
+				<p>Prismatic V costs 25.4M here and adds 7M an hour. That's 3h&nbsp;40m of mining to earn it back.</p>
 			</header>
-			<img class="shot wide" src={progression.src} width="960" height="712" loading="lazy" alt="Progression: upgrades in the order to buy them, with price, coins added per hour and payback time" />
-			<img class="shot small" src={upgrade.src} width="324" height="352" loading="lazy" alt="One upgrade in Progression: its price, what it adds an hour, when it pays back and what it gives" />
+			<img class="shot wide" src={progression.src} width="1200" height="710" loading="lazy" alt="Progression: upgrades in the order to buy them, with price, coins added per hour and payback time, and Prismatic V opened on the right" />
+			<img class="shot small" src={upgrade.src} width="324" height="352" loading="lazy" alt="Prismatic V in Progression: its price, what it adds an hour, when it pays back and what it gives" />
 		</section>
 
 		<Hud />
 
-		<section class="more wrap" id="more">
-			<header><h2>Also in Surveyor</h2></header>
+		<section class="more beside wrap" id="more">
+			<header><h2>More features</h2></header>
 			<ul>
 				<li>A box around the fossil in your shaft</li>
+				<li>Your own drop chances per corpse type</li>
 				<li>A countdown until your portal despawns</li>
-				<li>Alerts for your pickaxe ability, stuck pity and effects that run out, with your own sounds</li>
-				<li>Drop chances per corpse type, from your own corpses</li>
 				<li>Personal bests for shafts and sessions</li>
-				<li>A goal for your next upgrade, with the coins and time left</li>
-				<li>An image of your session to share on Discord</li>
-				<li>A quick calculator that knows your HUD values, with <code>/sv calc</code></li>
+				<li>An alert when your pickaxe ability is ready</li>
+				<li>A warning before your effects run out</li>
+				<li>An image of your session to post on Discord</li>
+				<li><code>/sv calc</code>, a calculator that knows your HUD values</li>
 			</ul>
 		</section>
 
-		<section class="safe wrap" id="safe">
+		<section class="safe beside wrap" id="safe">
 			<header><h2>Is it safe?</h2></header>
 			<div>
-				<p class="lead">Surveyor reads what your game already receives and draws its own screens, HUD and waypoints. By itself it never sends chat, commands, clicks or packets. It doesn't press keys for you or click inside menus, and it has no ESP or x&#8209;ray. Hypixel hasn't approved Surveyor. Like any mod there, you use it at your own risk.</p>
-				<p>Three things go further than reading:</p>
+				<p>Surveyor reads what your game already receives, and draws on your own screen. By itself it never sends chat, commands, clicks or packets to Hypixel. It has no ESP or x&#8209;ray, and it doesn't press keys or click in menus for you.</p>
+				<p>Hypixel hasn't approved Surveyor. Like any mod there, you use it at your own risk. These parts do more than read, so you should know about them:</p>
 				<dl>
 					<dt>Menu buttons</dt>
-					<dd>A button on the Progression tab opens a game menu for you, like /pets or /hotm. One click sends that one command.</dd>
+					<dd>A button on the Progression tab opens a game menu for you, like <code>/pets</code> or <code>/hotm</code>. One click sends that one command.</dd>
 					<dt>Block early entry</dt>
-					<dd>Stops your click on Enter Mineshaft while the shaft cooldown runs, so you don't waste your portal. Off by default, and it stops no other click.</dd>
+					<dd>Stops your click on Enter Mineshaft while the shaft cooldown runs, because that click would waste your portal. It's off by default.</dd>
 					<dt>Fossil and corpse waypoints</dt>
-					<dd>These show through walls and are on by default. The spots come from Surveyor's own list of shaft layouts, and small cubes mark where a corpse can be. A corpse gets a box once your pings prove it's there, or after you've had it in plain sight. You can turn both off.</dd>
+					<dd>You see these through walls, and they're on by default. The spots come from Surveyor's own list of shaft layouts. Small cubes mark where a corpse can be. A corpse only gets a box once your pings prove it's there, or after you've had it in plain sight. You can turn both off.</dd>
 				</dl>
-				<p>It downloads public price lists and sends nothing about you. No API key, no account. Your journal stays in your own .minecraft folder. Release jars are built by GitHub from the public source, and each release lists the jar's SHA&#8209;256. <a href="/docs/safety/">Read the full list.</a></p>
+				<p>The mod downloads public price lists and sends nothing about you. You don't need an API key or an account, and your journal stays on your PC. GitHub builds the release jars from the public source.</p>
+				<p>Everything it downloads and saves is in <a href="/docs/safety/">Safety and your data</a>.</p>
 			</div>
 		</section>
 
-		<section class="install wrap" id="install">
-			<header><h2>Install</h2><p>{site.version}, {site.released}</p></header>
-			<ol>
-				<li>Set up Minecraft 26.2 or 26.3 with <a href="https://fabricmc.net/use/">Fabric Loader</a> 0.20.1 or newer.</li>
-				<li>Put these in your <code>mods</code> folder: <a href={site.download}>Surveyor</a>, <a href="https://modrinth.com/mod/fabric-api">Fabric API</a> and, only on 26.2, <a href="https://modrinth.com/mod/owo-lib">owo-lib</a>.</li>
-				<li>Join Hypixel and type <code>/sv</code> to open the Journal.</li>
-			</ol>
-			<p class="get"><Download /><span>Surveyor is in beta. For help and bugs, join the <a href={site.discord}>Discord</a>.</span></p>
+		<section class="install beside wrap" id="install">
+			<header><h2>Install</h2></header>
+			<div>
+				<ol>
+					<li>Set up Minecraft 26.2 or 26.3 with <a href="https://fabricmc.net/use/">Fabric Loader</a> 0.20.1 or newer.</li>
+					<li>Put <a href={site.download}>Surveyor</a> and <a href="https://modrinth.com/mod/fabric-api">Fabric API</a> in your <code>mods</code> folder. On 26.2 you also need <a href="https://modrinth.com/mod/owo-lib">owo-lib</a>.</li>
+					<li>Join Hypixel and type <code>/sv</code> to open the Journal.</li>
+				</ol>
+				<p class="get"><Download /><span>{site.version}, {site.released}</span></p>
+				<p>Surveyor is still in beta. For help and bugs, join the <a href={site.discord}>Discord</a>.</p>
+			</div>
 		</section>
 	</main>
 </Base>
