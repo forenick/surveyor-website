@@ -5,8 +5,9 @@
 	Strict-Transport-Security: max-age=31536000
 	Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
 
+# an hour, not a year: a file that's missing for a moment during an update gets this too, and the browser remembers it
 /_astro/*
-	Cache-Control: public, max-age=31536000, immutable
+	Cache-Control: public, max-age=3600
 
 /icon.png
 	Cache-Control: public, max-age=86400
