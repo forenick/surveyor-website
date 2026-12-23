@@ -26,14 +26,14 @@ await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const base = `http://127.0.0.1:${server.address().port}`;
 
 // links and texts, straight from the files
-const pages = ["/", ...fs.readdirSync("dist/docs").filter((d) => fs.existsSync(`dist/docs/${d}/index.html`)).map((d) => `/docs/${d}/`)];
+const pages = ["/", "/privacy/", ...fs.readdirSync("dist/docs").filter((d) => fs.existsSync(`dist/docs/${d}/index.html`)).map((d) => `/docs/${d}/`)];
 const html = Object.fromEntries(pages.map((p) => [p, fs.readFileSync(fileOf(p), "utf8")]));
 for (const page of pages) {
 	const ids = html[page].match(/<h1/g)?.length;
 	expect(`${page} has one h1`, ids === 1, ids);
 	expect(`${page} has a dot separator or em dash`, !/ · |—/.test(html[page]));
 	for (const [, href] of html[page].matchAll(/href="([^"]+)"/g)) {
-		if (/^https:/.test(href)) continue;
+		if (/^(https|mailto):/.test(href)) continue;
 		const [to, id] = href.split("#");
 		const target = to || page;
 		if (!fs.existsSync(fileOf(target))) problems.push(`${page} links to ${href}, which doesn't exist`);

@@ -1,0 +1,47 @@
+---
+import "@/styles/docs.css";
+import Base from "@/layouts/Base.astro";
+import site from "@/data/site.json";
+---
+
+<Base title="Privacy | Surveyor" description="What this site and Surveyor know about you, and how to reach the maker.">
+	<main id="main" class="docs-text wrap max-w-[760px]! pt-[clamp(110px,12vw,150px)]">
+		<h1>Privacy</h1>
+		<p>This site has no cookies, accounts, ads or trackers. This page is about the site, the mod and what you send me.</p>
+
+		<h2>Who runs it</h2>
+		<p>
+			I'm <a href={site.maker}>forenick</a>, the maker of Surveyor. You can reach me at <a href={`mailto:${site.email}`}>{site.email}</a>.
+		</p>
+
+		<h2>This site</h2>
+		<p>
+			The site is hosted by Cloudflare. When you open a page, Cloudflare handles your IP address and some data about your browser, because it can't send you
+			the page or keep attacks out without them. I don't save any of that myself. What Cloudflare does with it is in <a
+				href="https://www.cloudflare.com/privacypolicy/">its privacy policy</a>.
+		</p>
+		<p>The search on the docs pages runs in your own browser. What you type isn't sent anywhere.</p>
+
+		<h2>The mod</h2>
+		<p>
+			Your shafts, settings and game logs stay on your PC, and Surveyor sends nothing about you. What it downloads and saves is on <a
+				href="/docs/safety/">Safety and your data</a>.
+		</p>
+
+		<h2>What you send me</h2>
+		<p>
+			If you send me an email or a bug report, I use it to answer you and to fix the bug. That's also the only reason I keep it. Names in a report are masked,
+			but a report does have your mining data and your PC and mods in it if you leave those on. You see all of it before you save the report.
+		</p>
+		<p>I don't sell it or share it. I delete it when I don't need it anymore, or sooner if you ask.</p>
+		<p>Discord and GitHub have their own rules for what you post there.</p>
+
+		<h2>Your rights</h2>
+		<p>
+			You can ask me what I have about you, and to correct or delete it. You can also object to me using it. Send an email to <a
+				href={`mailto:${site.email}`}>{site.email}</a>. If you think I handle your data wrong, you can complain to the privacy authority in your country.
+		</p>
+
+		<p class="fine mt-14!">Last changed on 23 December 2026.</p>
+	</main>
+</Base>

@@ -6,7 +6,7 @@ Found a mistake in the docs? The pages are in `src/content/docs/`. Change the te
 
 ## Run it
 
-You need Node 26.
+You need Node 22 or newer.
 
 ```
 npm install
@@ -32,6 +32,10 @@ npm run preview
 | Version, links and dates | `src/data/site.json` |
 | The Calculator's numbers | `src/data/calculator.json`, written by the mod |
 | Pictures of the mod | cut by `tools/pictures.mjs` |
+
+## Online
+
+Cloudflare builds every push with `npm run build`, with the settings in `wrangler.jsonc`. Other branches get their own test address.
 
 ## After a Surveyor release
 

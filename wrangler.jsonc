@@ -1,0 +1,12 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "surveyor-website",
+	"compatibility_date": "2026-12-23",
+	// the test address, and one per branch
+	"workers_dev": true,
+	"preview_urls": true,
+	"assets": {
+		"directory": "./dist/",
+		"not_found_handling": "404-page"
+	}
+}
