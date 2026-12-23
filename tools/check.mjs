@@ -1,5 +1,6 @@
-// checks the built site in headless Edge: links, sideways scroll, errors, the shaft to try, the HUD boxes, the menu and search
-// run: npm run build && npm run check [-- <part> [folder for pictures]], parts: pages, try, hud, search
+// checks the built site in headless Edge: links, sideways scroll, errors, the shaft to try, the HUD boxes, the menu, search and the docs menu
+// "outside" looks at what changes without us: the newest release, the Discord invite and, with SITE, the headers
+// run: npm run build && npm run check [-- <part> [folder for pictures]], parts: pages, try, hud, search, docs, outside
 // SITE=https://... checks that address instead of the local build
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -58,6 +59,7 @@ async function open(url, width, height) {
 	let id = 0;
 	ws.onmessage = (e) => {
 		const m = JSON.parse(e.data);
+		if (m.method === "Log.entryAdded" && m.params.entry.source === "security") errors.push(m.params.entry.text);
 		if (m.id) answers.get(m.id)?.(m.result ?? m.error);
 		if (m.method === "Runtime.exceptionThrown") errors.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
 		if (m.method === "Network.responseReceived" && m.params.response.status >= 400) errors.push(`${m.params.response.status} ${m.params.response.url}`);
@@ -74,6 +76,7 @@ async function open(url, width, height) {
 	};
 	await send("Runtime.enable");
 	await send("Network.enable");
+	await send("Log.enable");
 	await send("Emulation.setFocusEmulationEnabled", { enabled: true });
 	await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 600 });
 	await send("Page.navigate", { url: base + url });
@@ -91,12 +94,22 @@ async function open(url, width, height) {
 
 async function look(page, width) {
 	const tab = await open(page, width, width < 600 ? 812 : 900);
-	expect(`${page} at ${width} scrolls sideways`, !(await tab.run("document.documentElement.scrollWidth > innerWidth")));
-	const outside = await tab.run(`[...document.querySelectorAll("main :is(h1, h2, p, li, td, a, img)")].filter((e) => e.checkVisibility() && !e.closest(".docs-shot, .gem-row, .hero-scene, .try-pics") && e.getBoundingClientRect().right > innerWidth + 1).map((e) => e.tagName + " " + e.textContent.slice(0, 30))`);
+	expect(`${page} at ${width} scrolls sideways`, !(await tab.run(`document.documentElement.scrollWidth > ${width}`)));
+	const outside = await tab.run(`[...document.querySelectorAll("main :is(h1, h2, p, li, td, a, img)")].filter((e) => e.checkVisibility() && !e.closest(".docs-shot, .gem-row, .hero-scene, .try-pics") && e.getBoundingClientRect().right > ${width} + 1).map((e) => e.tagName + " " + e.textContent.slice(0, 30))`);
 	expect(`${page} at ${width} runs off the side`, !outside.length, outside.slice(0, 3).join(", "));
 	const bad = await tab.run(`(async () => { document.querySelectorAll("img[loading=lazy]").forEach((i) => (i.loading = "eager")); for (let n = 0; n < 40 && [...document.images].some((i) => i.src && !i.complete); n++) await new Promise((r) => setTimeout(r, 100));
 		return [...document.images].filter((i) => (i.src && !i.naturalWidth) || !i.hasAttribute("alt")).map((i) => i.src) })()`);
 	expect(`${page} at ${width} pictures`, !bad.length, bad.join());
+	// a word that has to break in a table is cut in the middle, like "usercontent.co m"
+	const cut = await tab.run(`[...document.querySelectorAll(".docs-text td")].filter((td) => td.scrollWidth > td.clientWidth + 1).map((td) => td.textContent.slice(0, 30))`);
+	expect(`${page} at ${width} has words that don't fit their column`, !cut.length, cut.join(", "));
+	const faint = await tab.run(`(() => {
+		const light = (c) => { const [r, g, b] = c.match(/[\\d.]+/g).map((v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05; };
+		const page = light(getComputedStyle(document.body).backgroundColor);
+		const texts = [...document.querySelectorAll("main :is(h1, h2, p, li, td, th, dd, dt, a, span, summary)")].filter((e) => e.checkVisibility() && !e.closest("[data-slot=button]")).flatMap((e) => [getComputedStyle(e).color, getComputedStyle(e, "::before").content.includes("counter") ? getComputedStyle(e, "::before").color : null].map((c) => [e, c]));
+		return [...new Set(texts.filter(([, c]) => c?.startsWith("rgb") && light(c) / page < 4.5).map(([e]) => e.textContent.trim().slice(0, 30)))];
+	})()`);
+	expect(`${page} at ${width} has text that's hard to read`, !faint.length, faint.slice(0, 3).join(", "));
 	if (width < 600) {
 		const small = await tab.run(`[...document.querySelectorAll("a, button, summary")].filter((e) => e.checkVisibility() && e.getBoundingClientRect().height < 24).map((e) => e.textContent.trim().slice(0, 30))`);
 		expect(`${page} has links too small to tap`, !small.length, small.join(", "));
@@ -160,6 +173,37 @@ async function hudAndMenu() {
 	await phone.close();
 }
 
+async function docsMenu() {
+	const tab = await open("/docs/install/", 1440, 900);
+	const marked = () => tab.run(`[...document.querySelectorAll(".docs-parts [aria-current=true]")].map((a) => a.textContent).join()`);
+	for (const part of ["If you used ShaftJournal", "Update it", "Install it"]) {
+		await tab.run(`[...document.querySelectorAll(".docs-parts a")].find((a) => a.textContent === "${part}").click()`);
+		await wait(150);
+		expect("On this page marks the part you picked", (await marked()) === part, `${part}, got ${await marked()}`);
+	}
+	await tab.close();
+}
+
+async function outside() {
+	const site = JSON.parse(fs.readFileSync("src/data/site.json", "utf8"));
+	const feed = await fetch(`${site.code}/releases.atom`).then((r) => r.text());
+	const newest = feed.match(/releases\/tag\/v?([^"+%]+)/)?.[1];
+	expect("site.json has the newest release", newest === site.version, `newest is ${newest}, the site says ${site.version}`);
+	for (const [file, text] of [["site.json", JSON.stringify(site)], ...fs.readdirSync("src/content/docs").map((f) => [f, fs.readFileSync(`src/content/docs/${f}`, "utf8")])]) {
+		for (const [, code] of text.matchAll(/discord\.gg\/(\w+)/g)) {
+			const invite = await fetch(`https://discord.com/api/v10/invites/${code}?with_expiration=true`).then((r) => r.json());
+			expect(`Discord invite in ${file}`, invite.code === code && !invite.expires_at, invite.expires_at ? `stops working on ${invite.expires_at.slice(0, 10)}` : invite.message);
+		}
+	}
+	if (!process.env.SITE) return;
+	const page = await fetch(base + "/");
+	for (const name of ["x-content-type-options", "referrer-policy", "x-frame-options", "strict-transport-security", "permissions-policy"]) expect(`header ${name}`, page.headers.has(name));
+	const test = base.includes("workers.dev");
+	expect(test ? "the test address stays out of search engines" : "search engines may show the site", page.headers.has("x-robots-tag") === test);
+	const missing = await fetch(`${base}/not/a/page/`);
+	expect("a page that doesn't exist gives a 404", missing.status === 404 && (await missing.text()).includes("This shaft is empty"), missing.status);
+}
+
 async function search() {
 	const tab = await open("/docs/install/", 1440, 900);
 	const shown = () => tab.run(`document.querySelector("[data-search]").checkVisibility()`);
@@ -180,19 +224,31 @@ async function search() {
 	await wait(700);
 	expect("search with no hits says so", (await tab.run(`document.querySelector("[data-search-found]").textContent`)).startsWith("Nothing found"));
 	await tab.key("Escape", { windowsVirtualKeyCode: 27 });
-	await wait(400);
+	for (let i = 0; i < 20 && (await shown()); i++) await wait(100);
 	expect("Escape closes search", !(await shown()));
+	// a hit on the page you're on: the focus goes along to that part
+	await tab.key("K", { modifiers: 10, code: "KeyK", windowsVirtualKeyCode: 75 });
+	await wait(300);
+	await tab.run(`document.querySelector("[data-search]").value = ""; document.querySelector("[data-search-found]").replaceChildren()`);
+	await tab.send("Input.insertText", { text: "shaftjournal" });
+	let hit = "";
+	for (let i = 0; i < 25 && !hit; i++) { await wait(100); hit = await tab.run(`document.querySelector('[data-search-found] a[href*="/docs/install/"]')?.hash ?? ""`); }
+	expect("search reads out how much it found", /\d pages? found/.test(await tab.run(`document.querySelector("[data-search-count]").textContent`)));
+	await tab.run(`document.querySelector('[data-search-found] a[href*="/docs/install/"]').click()`);
+	await wait(500);
+	const focus = await tab.run(`document.activeElement.id`);
+	expect("a hit on the same page takes the focus along", hit && focus === hit.slice(1), `wanted ${hit}, got ${focus}`);
 	expect("search errors", !tab.errors.length, tab.errors.join());
 	await tab.close();
 }
 
 try {
 	const parts = { pages: async () => {
-		const views = pages.flatMap((p) => [1440, 820, 375].map((w) => () => look(p, w)));
+		const views = pages.flatMap((p) => [1440, 820, 375, 320].map((w) => () => look(p, w)));
 		const lane = async () => { for (let v; (v = views.shift()); ) await v(); };
 		await Promise.all([lane(), lane(), lane(), lane()]);
-		return `${pages.length} pages at 3 widths`;
-	}, try: async () => `${await tryShaft()} corpse clicks`, hud: hudAndMenu, search };
+		return `${pages.length} pages at 4 widths`;
+	}, try: async () => `${await tryShaft()} corpse clicks`, hud: hudAndMenu, search, docs: docsMenu, outside };
 	await Promise.all(Object.entries(parts).filter(([name]) => !only || only === name).map(async ([name, run]) => {
 		const start = Date.now();
 		try { console.log(name, (await run()) ?? "", `${((Date.now() - start) / 1000).toFixed(1)} s`); } catch (e) { problems.push(`${name} stopped, ${e.message}`); }
