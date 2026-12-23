@@ -8,4 +8,14 @@ export default defineConfig({
 	integrations: [mdx()],
 	devToolbar: { enabled: false },
 	vite: { plugins: [tailwindcss()] },
+	security: {
+		// only what's on the site itself may run or load. visitor counts from somewhere else need a line here first
+		csp: {
+			directives: ["default-src 'none'", "img-src 'self'", "font-src 'self'", "connect-src 'self'", "worker-src 'self'", "base-uri 'none'", "form-action 'none'"],
+			// search is WebAssembly
+			scriptDirective: { resources: ["'self'", "'wasm-unsafe-eval'"] },
+			// the gem colours and the journal's picture are in style attributes
+			styleDirective: { resources: ["'self'", { resource: "'unsafe-inline'", kind: "attribute" }] },
+		},
+	},
 });
