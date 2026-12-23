@@ -235,8 +235,8 @@ async function search() {
 	for (let i = 0; i < 25 && !hit; i++) { await wait(100); hit = await tab.run(`document.querySelector('[data-search-found] a[href*="/docs/install/"]')?.hash ?? ""`); }
 	expect("search reads out how much it found", /\d pages? found/.test(await tab.run(`document.querySelector("[data-search-count]").textContent`)));
 	await tab.run(`document.querySelector('[data-search-found] a[href*="/docs/install/"]').click()`);
-	await wait(500);
-	const focus = await tab.run(`document.activeElement.id`);
+	let focus = "";
+	for (let i = 0; i < 30 && focus !== hit.slice(1); i++) { await wait(100); focus = await tab.run(`document.activeElement.id`); }
 	expect("a hit on the same page takes the focus along", hit && focus === hit.slice(1), `wanted ${hit}, got ${focus}`);
 	expect("search errors", !tab.errors.length, tab.errors.join());
 	await tab.close();

@@ -24,7 +24,7 @@ import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/
 		sub_results: { title: string; url: string; excerpt: string }[];
 	}
 	interface Pagefind {
-		debouncedSearch(q: string): Promise<{ results: { data(): Promise<Found> }[] } | null>;
+		debouncedSearch(q: string, options: object, wait: number): Promise<{ results: { data(): Promise<Found> }[] } | null>;
 	}
 
 	const open = document.querySelector<HTMLElement>("[data-search-open]")!;
@@ -37,7 +37,7 @@ import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/
 	const index = "/pagefind/pagefind.js";
 	const load = () => (engine ??= import(/* @vite-ignore */ index));
 
-	open.addEventListener("pointerenter", () => load().catch(() => {}));
+	for (const type of ["pointerenter", "click"]) open.addEventListener(type, () => load().catch(() => {}));
 	document.addEventListener("keydown", (e) => {
 		if (e.key.toLowerCase() !== "k" || !(e.ctrlKey || e.metaKey)) return;
 		e.preventDefault();
@@ -54,7 +54,7 @@ import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/
 		const words = input.value.trim();
 		if (!words) return found.replaceChildren();
 		try {
-			const answer = await (await load()).debouncedSearch(words);
+			const answer = await (await load()).debouncedSearch(words, {}, 120);
 			if (!answer) return;
 			const pages = await Promise.all(answer.results.slice(0, 6).map((r) => r.data()));
 			if (words !== input.value.trim()) return;
