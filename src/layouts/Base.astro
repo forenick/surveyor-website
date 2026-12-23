@@ -1,0 +1,43 @@
+---
+import "@/styles/starwind.css";
+import font from "@/assets/fonts/InstrumentSans.woff2?url";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+
+interface Props {
+	title: string;
+	description: string;
+	/** the menu starts see-through, for a page that opens with a picture */
+	overPicture?: boolean;
+	noindex?: boolean;
+}
+const { title, description, overPicture = false, noindex = false } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en" class="dark">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		<meta name="theme-color" content="#080a0d" />
+		{noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
+		<link rel="icon" type="image/png" href="/icon.png" />
+		<link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="Surveyor" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={url} />
+		<meta property="og:image" content={new URL("/share.jpg", Astro.site)} />
+		<meta name="twitter:card" content="summary_large_image" />
+	</head>
+	<body>
+		<a class="bg-foreground text-background fixed -top-24 left-6 z-50 rounded-md px-4 py-2.5 focus:top-3" href="#main">Skip to the page</a>
+		<Header overPicture={overPicture} />
+		<slot />
+		<Footer />
+	</body>
+</html>

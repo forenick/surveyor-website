@@ -1,0 +1,317 @@
+{
+	"yellowUpTo": "5% of its coins",
+	"rows": [
+		{
+			"name": "Jasper",
+			"mineFrom": "1 Lapis",
+			"cells": [
+				{
+					"state": "CLOSE",
+					"gain": "+310.9k"
+				},
+				{
+					"state": "MINE",
+					"gain": "+961.2k"
+				},
+				{
+					"state": "MINE",
+					"gain": "+1.6M"
+				},
+				{
+					"state": "MINE",
+					"gain": "+2.3M"
+				},
+				{
+					"state": "MINE",
+					"gain": "+2.9M"
+				}
+			]
+		},
+		{
+			"name": "Onyx",
+			"mineFrom": "2 Lapis",
+			"cells": [
+				{
+					"state": "SKIP",
+					"gain": "-328.7k"
+				},
+				{
+					"state": "CLOSE",
+					"gain": "+282.4k"
+				},
+				{
+					"state": "MINE",
+					"gain": "+893.4k"
+				},
+				{
+					"state": "MINE",
+					"gain": "+1.5M"
+				},
+				{
+					"state": "MINE",
+					"gain": "+2.1M"
+				}
+			]
+		},
+		{
+			"name": "Peridot",
+			"mineFrom": "2 Lapis",
+			"cells": [
+				{
+					"state": "SKIP",
+					"gain": "-270.1k"
+				},
+				{
+					"state": "CLOSE",
+					"gain": "+344.6k"
+				},
+				{
+					"state": "MINE",
+					"gain": "+959.2k"
+				},
+				{
+					"state": "MINE",
+					"gain": "+1.6M"
+				},
+				{
+					"state": "MINE",
+					"gain": "+2.2M"
+				}
+			]
+		},
+		{
+			"name": "Citrine",
+			"mineFrom": "2 Lapis",
+			"cells": [
+				{
+					"state": "SKIP",
+					"gain": "-385.2k"
+				},
+				{
+					"state": "CLOSE",
+					"gain": "+217.0k"
+				},
+				{
+					"state": "MINE",
+					"gain": "+819.2k"
+				},
+				{
+					"state": "MINE",
+					"gain": "+1.4M"
+				},
+				{
+					"state": "MINE",
+					"gain": "+2.0M"
+				}
+			]
+		},
+		{
+			"name": "Aquamarine",
+			"mineFrom": "2 Lapis",
+			"cells": [
+				{
+					"state": "SKIP",
+					"gain": "-378.6k"
+				},
+				{
+					"state": "CLOSE",
+					"gain": "+229.4k"
+				},
+				{
+					"state": "MINE",
+					"gain": "+837.4k"
+				},
+				{
+					"state": "MINE",
+					"gain": "+1.4M"
+				},
+				{
+					"state": "MINE",
+					"gain": "+2.1M"
+				}
+			]
+		},
+		{
+			"name": "Topaz",
+			"mineFrom": "3 Lapis",
+			"cells": [
+				{
+					"state": "SKIP",
+					"gain": "-790.7k"
+				},
+				{
+					"state": "SKIP",
+					"gain": "-208.0k"
+				},
+				{
+					"state": "CLOSE",
+					"gain": "+374.7k"
+				},
+				{
+					"state": "MINE",
+					"gain": "+957.4k"
+				},
+				{
+					"state": "MINE",
+					"gain": "+1.5M"
+				}
+			]
+		},
+		{
+			"name": "Amber",
+			"mineFrom": "3 Lapis",
+			"cells": [
+				{
+					"state": "SKIP",
+					"gain": "-884.4k"
+				},
+				{
+					"state": "SKIP",
+					"gain": "-358.4k"
+				},
+				{
+					"state": "CLOSE",
+					"gain": "+167.7k"
+				},
+				{
+					"state": "MINE",
+					"gain": "+693.7k"
+				},
+				{
+					"state": "MINE",
+					"gain": "+1.2M"
+				}
+			]
+		},
+		{
+			"name": "Sapphire",
+			"mineFrom": "1 Lapis",
+			"cells": [
+				{
+					"state": "CLOSE",
+					"gain": "+8.8k"
+				},
+				{
+					"state": "MINE",
+					"gain": "+599.4k"
+				},
+				{
+					"state": "MINE",
+					"gain": "+1.2M"
+				},
+				{
+					"state": "MINE",
+					"gain": "+1.8M"
+				},
+				{
+					"state": "MINE",
+					"gain": "+2.4M"
+				}
+			]
+		},
+		{
+			"name": "Amethyst",
+			"mineFrom": "Skip",
+			"cells": [
+				{
+					"state": "SKIP",
+					"gain": "-2.0M"
+				},
+				{
+					"state": "SKIP",
+					"gain": "-1.5M"
+				},
+				{
+					"state": "SKIP",
+					"gain": "-994.0k"
+				},
+				{
+					"state": "SKIP",
+					"gain": "-513.7k"
+				},
+				{
+					"state": "SKIP",
+					"gain": "-33.3k"
+				}
+			]
+		},
+		{
+			"name": "Jade",
+			"mineFrom": "2 Lapis",
+			"cells": [
+				{
+					"state": "SKIP",
+					"gain": "-409.6k"
+				},
+				{
+					"state": "CLOSE",
+					"gain": "+196.5k"
+				},
+				{
+					"state": "MINE",
+					"gain": "+802.6k"
+				},
+				{
+					"state": "MINE",
+					"gain": "+1.4M"
+				},
+				{
+					"state": "MINE",
+					"gain": "+2.0M"
+				}
+			]
+		},
+		{
+			"name": "Opal",
+			"mineFrom": "Skip",
+			"cells": [
+				{
+					"state": "SKIP",
+					"gain": "-2.4M"
+				},
+				{
+					"state": "SKIP",
+					"gain": "-1.9M"
+				},
+				{
+					"state": "SKIP",
+					"gain": "-1.4M"
+				},
+				{
+					"state": "SKIP",
+					"gain": "-935.3k"
+				},
+				{
+					"state": "SKIP",
+					"gain": "-450.7k"
+				}
+			]
+		},
+		{
+			"name": "Ruby",
+			"mineFrom": "4 Lapis",
+			"cells": [
+				{
+					"state": "SKIP",
+					"gain": "-1.3M"
+				},
+				{
+					"state": "SKIP",
+					"gain": "-741.4k"
+				},
+				{
+					"state": "SKIP",
+					"gain": "-198.1k"
+				},
+				{
+					"state": "CLOSE",
+					"gain": "+345.3k"
+				},
+				{
+					"state": "MINE",
+					"gain": "+888.7k"
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,84 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@font-face {
+	font-family: "Instrument Sans";
+	src: url("../assets/fonts/InstrumentSans.woff2") format("woff2");
+	font-weight: 400 700;
+	font-stretch: 75% 100%;
+	font-display: swap;
+}
+
+/* every colour of the site. they come from the shafts (stone, snow) and from the Calculator (green, yellow, red) */
+:root {
+	color-scheme: dark;
+	--dark: #080a0d;
+	--dark-rgb: 8 10 13;
+	--menu: #14181d;
+	--line: #232a31;
+	--snow: #f2f6f8;
+	--text: #bfc9cf;
+	--grey: #8b979f;
+	--mine: #5fe374;
+	--close: #ffdf5e;
+	--skip: #ff7468;
+	--focus: #9ccbff;
+	--pad: 24px;
+	--r: 10px;
+	--ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+	/* the names Starwind's parts use */
+	--background: var(--dark);
+	--foreground: var(--snow);
+	--muted: var(--menu);
+	--muted-foreground: var(--grey);
+	--border: var(--line);
+	--input: var(--line);
+	--outline: var(--focus);
+	--radius: var(--r);
+}
+@media (max-width: 760px) { :root { --pad: 18px; } }
+
+@theme inline {
+	--font-sans: "Instrument Sans", system-ui, sans-serif;
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-border: var(--border);
+	--color-input: var(--input);
+	--color-outline: var(--outline);
+	--color-text: var(--text);
+	--radius-sm: calc(var(--radius) - 4px);
+	--radius-md: var(--radius);
+	--radius-lg: calc(var(--radius) + 2px);
+}
+
+@layer base {
+	* { border-color: var(--border); }
+	html { text-size-adjust: 100%; scroll-padding-top: 88px; }
+	body { background: var(--dark); color: var(--text); font: 400 17px/1.55 var(--font-sans); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+	h1, h2, h3 { color: var(--snow); font-weight: 600; letter-spacing: -0.026em; line-height: 1.06; text-wrap: balance; }
+	h1 { font-size: clamp(40px, 4.8vw, 70px); letter-spacing: -0.032em; line-height: 1.04; }
+	h2 { font-size: clamp(32px, 3.2vw, 44px); }
+	a { text-decoration-line: underline; text-decoration-color: rgb(200 215 225 / 0.4); text-underline-offset: 4px; }
+	a:hover { text-decoration-color: currentColor; }
+	li > a, p > a, span > a, td > a { padding-block: 4px; }
+	fieldset { min-width: 0; }
+	button { cursor: pointer; }
+	code { font: inherit; color: var(--snow); font-weight: 600; }
+	:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+	@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+}
+
+@layer components {
+	.wrap { width: min(1320px, 100% - 2 * var(--pad)); margin-inline: auto; }
+	.lead { font-size: clamp(18px, 1.45vw, 21px); line-height: 1.48; text-wrap: pretty; }
+	.fine { font-size: 14px; color: var(--grey); }
+	.is-mine { color: var(--mine); }
+	.is-close { color: var(--close); }
+	.is-skip { color: var(--skip); }
+	.get { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
+	.get span { font-size: 15px; }
+}

@@ -1,0 +1,77 @@
+/* same order as Tailwind, or its reset wins when this file loads first */
+@layer theme, base, components, utilities;
+
+@layer components {
+	.docs { display: grid; grid-template-columns: 250px minmax(0, 760px) 190px; justify-content: space-between; gap: 40px; padding-top: 104px; }
+	.docs-side { position: sticky; top: 104px; align-self: start; max-height: calc(100vh - 124px); overflow-y: auto; }
+	.docs-pages { display: none; }
+	.docs-nav > p { color: var(--grey); font-size: 14px; margin: 26px 0 6px; padding-left: 14px; }
+	.docs-nav a { display: block; padding: 8px 14px; border-radius: 8px; font-size: 16px; line-height: 1.3; text-decoration: none; }
+	.docs-nav a:hover { color: var(--snow); }
+	.docs-nav a[aria-current] { background: var(--menu); color: var(--snow); font-weight: 500; }
+	.docs-parts { position: sticky; top: 112px; align-self: start; font-size: 15px; line-height: 1.35; }
+	.docs-parts p { color: var(--grey); font-size: 14px; margin-bottom: 8px; }
+	.docs-parts a { display: block; padding: 5px 0; text-decoration: none; }
+	.docs-parts a:hover, .docs-parts a[aria-current] { color: var(--snow); }
+
+	.docs-text { min-height: 60vh; }
+	.docs-text h1 { font-size: clamp(34px, 3.4vw, 46px); }
+	.docs-text h2 { font-size: 27px; line-height: 1.2; letter-spacing: -0.02em; margin: 52px 0 14px; }
+	.docs-text h3 { font-size: 20px; line-height: 1.3; letter-spacing: -0.012em; margin: 32px 0 8px; }
+	.docs-text > p, .docs-text > ul, .docs-text > ol { max-width: 41em; margin-top: 16px; text-wrap: pretty; }
+	.docs-text > h1 + p { color: var(--snow); font-size: 19px; line-height: 1.5; margin-top: 18px; }
+	.docs-text > :is(h2, h3) + :is(p, ul, ol) { margin-top: 0; }
+	.docs-text strong { color: var(--snow); font-weight: 600; }
+	.docs-text ul, .docs-text ol { padding-left: 1.3em; }
+	.docs-text ul { list-style: disc; }
+	.docs-text ol { list-style: decimal; }
+	.docs-text li { padding-left: 4px; margin-top: 8px; }
+	.docs-text li::marker { color: var(--grey); }
+	.docs-text table { width: 100%; margin-top: 20px; border-collapse: collapse; font-size: 16px; line-height: 1.45; }
+	.docs-text th { text-align: left; color: var(--grey); font-weight: 500; font-size: 14px; padding: 0 20px 8px 0; }
+	.docs-text td { vertical-align: top; padding: 11px 20px 11px 0; border-top: 1px solid var(--line); }
+	.docs-text td:first-child { color: var(--snow); font-weight: 500; min-width: 9em; }
+	.docs-shot { margin-top: 24px; }
+	.docs-shot img { height: auto; }
+
+	.docs-end { margin-top: 72px; font-size: 16px; }
+	.docs-end nav { display: flex; justify-content: space-between; gap: 24px; margin-top: 20px; padding-top: 24px; border-top: 1px solid var(--line); }
+	.docs-end nav a { color: var(--snow); font-weight: 600; text-decoration: none; }
+	.docs-end nav a:hover { text-decoration: underline; }
+	.docs-end nav span { display: block; color: var(--grey); font-size: 14px; font-weight: 400; }
+	.docs-end .after { margin-left: auto; text-align: right; }
+
+	.search-found { max-height: 56vh; overflow-y: auto; }
+	.search-found:not(:empty) { border-top: 1px solid var(--line); padding: 8px; }
+	.search-found p { padding: 14px 12px; }
+	.search-found a { display: block; padding: 11px 12px; border-radius: 8px; text-decoration: none; }
+	.search-found a:is(:hover, :focus-visible) { background: var(--line); outline-offset: -2px; }
+	.search-found strong { display: block; color: var(--snow); font-weight: 600; }
+	.search-found span { display: block; font-size: 15px; line-height: 1.45; }
+	.search-found mark { background: none; color: var(--close); }
+	input[type="search"]::-webkit-search-cancel-button { display: none; }
+
+	@media (max-width: 1180px) {
+		.docs { grid-template-columns: 230px minmax(0, 760px); justify-content: start; gap: 48px; }
+		.docs-parts { display: none; }
+	}
+	@media (max-width: 1000px) {
+		.docs { grid-template-columns: minmax(0, 760px); gap: 32px; padding-top: 80px; }
+		.docs-side { position: static; max-height: none; overflow: visible; display: grid; gap: 8px; }
+		.docs-menu { display: none; }
+		.docs-pages { display: block; }
+		.docs-pages summary { cursor: pointer; color: var(--snow); font-weight: 500; padding: 10px 14px; border-radius: 10px; background: var(--menu); }
+		.docs-nav { padding-bottom: 12px; }
+		.docs-nav > p { margin-top: 16px; }
+	}
+	@media (max-width: 760px) {
+		/* a wide picture keeps its size, so its text stays readable, and scrolls */
+		.docs-shot.scrolls { overflow-x: auto; margin-inline: calc(-1 * var(--pad)); padding-inline: var(--pad); }
+		.docs-shot.scrolls img { max-width: none; }
+		.docs-text td { overflow-wrap: anywhere; }
+		.docs-text td:not(:first-child) { min-width: 5.5em; }
+		.docs-text td, .docs-text th { padding-right: 14px; }
+		.docs-text td:first-child { min-width: 8em; }
+		.docs-end nav { flex-wrap: wrap; }
+	}
+}

@@ -1,0 +1,54 @@
+---
+title: Safety and your data
+description: What Surveyor does and doesn't do on Hypixel, what it downloads and what it saves on your PC.
+group: Good to know
+order: 8
+---
+
+Surveyor reads what your game already receives and draws its own screens, HUD and waypoints. By itself it never sends chat, commands, clicks or packets. It doesn't press keys for you or click inside menus, and it has no ESP or x-ray.
+
+## What goes further than reading
+
+| What | How it works |
+| --- | --- |
+| Menu buttons | A button on the Progression tab opens a game menu for you, like `/pets` or `/hotm`. One click sends that one command. Nothing else in Surveyor sends anything to Hypixel. |
+| Block early entry | Stops your click on Enter Mineshaft while the shaft cooldown runs, so you don't waste your portal. Off by default, and it stops no other click. |
+| Fossil and corpse waypoints | These show through walls. Fossils and possible corpse spots come from Surveyor's own list of shaft layouts. A spot on it gets a corpse box once your Organ Donor pings, or the number of corpses left, prove there is one. Any other box is for a corpse you already had in plain sight, and it stays until you loot it. You can turn both off in Settings. |
+
+Everything else it draws in the world is hidden behind blocks. Badges are added next to names, and the Christmas look can change the scoreboard's background, but Surveyor never hides or changes the game's text. The code behind each of these is in [ARCHITECTURE.md](https://github.com/forenick/surveyor/blob/main/ARCHITECTURE.md#safety).
+
+## What it downloads
+
+Surveyor downloads public lists and sends nothing about you. There's no API key and no account.
+
+| From | What | How often |
+| --- | --- | --- |
+| api.hypixel.net | Bazaar prices | every 5 minutes at most |
+| api.hypixel.net | mayor | every 10 minutes at most |
+| api.hypixel.net | item list | once a week |
+| api.elite<wbr/>skyblock.com | lowest BINs, from hysky.de when it's down | every 30 minutes at most |
+| raw.github<wbr/>usercontent.com | badge list | once per start |
+| raw.github<wbr/>usercontent.com | upgrade data | once a day |
+
+Prices only update while you mine or have a Surveyor screen open.
+
+## What it saves
+
+Your shafts, HUD and settings are in `.minecraft/skysurveyor/`. They stay on your PC unless you send them to someone. Updates keep your old data, but a copy of that folder is never a bad idea.
+
+Surveyor also keeps a week of game logs of your mining, 50 MB at most, so you can send one with a bug report. Names in it are masked.
+
+| In a game log | Not in it |
+| --- | --- |
+| game messages Surveyor reads, like drops, Sacks and shaft lines | player chat |
+| messages with a mining word it doesn't know yet | every other message |
+| scoreboard and tab list lines it reads, like cold, pet and corpses | your purse and bank, other players in the tab list |
+| blocks you mined and your mining gear | your position and the menus you open |
+
+You can turn it off in **Settings, Bug reports**. The Developer log there is off by default. It saves more, like your position and every game message, and is only for hunting a bug.
+
+## Check the jar
+
+Release jars are built by GitHub from the public source. Each release lists the jar's SHA-256. If you have GitHub's command line tool, you can check a jar yourself:
+
+`gh attestation verify skysurveyor-<version>.jar --repo forenick/Surveyor`

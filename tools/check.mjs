@@ -1,0 +1,206 @@
+// checks the built site in headless Edge: links, sideways scroll, errors, the shaft to try, the HUD boxes, the menu and search
+// run: npm run build && npm run check [-- <part> [folder for pictures]], parts: pages, try, hud, search
+import { spawn } from "node:child_process";
+import fs from "node:fs";
+import http from "node:http";
+import os from "node:os";
+import path from "node:path";
+
+const EDGE = process.env.EDGE ?? "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".png": "image/png", ".woff2": "font/woff2", ".json": "application/json", ".wasm": "application/wasm", ".xml": "application/xml" };
+const [only, shots] = process.argv.slice(2);
+const problems = [];
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const expect = (what, ok, got = "") => { if (!ok) problems.push(`${what} ${got}`.trim()); };
+
+const fileOf = (url) => {
+	const at = path.join("dist", decodeURIComponent(url.split(/[?#]/)[0]));
+	return at.endsWith(path.sep) || at.endsWith("/") ? path.join(at, "index.html") : at;
+};
+const server = http.createServer((req, res) => {
+	const file = fileOf(req.url);
+	if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) return res.writeHead(404).end();
+	res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] ?? "application/octet-stream" }).end(fs.readFileSync(file));
+});
+await new Promise((r) => server.listen(0, "127.0.0.1", r));
+const base = `http://127.0.0.1:${server.address().port}`;
+
+// links and texts, straight from the files
+const pages = ["/", ...fs.readdirSync("dist/docs").filter((d) => fs.existsSync(`dist/docs/${d}/index.html`)).map((d) => `/docs/${d}/`)];
+const html = Object.fromEntries(pages.map((p) => [p, fs.readFileSync(fileOf(p), "utf8")]));
+for (const page of pages) {
+	const ids = html[page].match(/<h1/g)?.length;
+	expect(`${page} has one h1`, ids === 1, ids);
+	expect(`${page} has a dot separator or em dash`, !/ · |—/.test(html[page]));
+	for (const [, href] of html[page].matchAll(/href="([^"]+)"/g)) {
+		if (/^https:/.test(href)) continue;
+		const [to, id] = href.split("#");
+		const target = to || page;
+		if (!fs.existsSync(fileOf(target))) problems.push(`${page} links to ${href}, which doesn't exist`);
+		else if (id && !fs.readFileSync(fileOf(target), "utf8").includes(`id="${id}"`)) problems.push(`${page} links to ${href}, no such part`);
+	}
+}
+
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), "surveyor-check-"));
+const edge = spawn(EDGE, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run", "--hide-scrollbars", "about:blank"], { stdio: "ignore" });
+let port;
+for (let i = 0; i < 60 && !port; i++) {
+	await wait(200);
+	try { port = fs.readFileSync(path.join(profile, "DevToolsActivePort"), "utf8").split("\n")[0]; } catch {}
+}
+
+async function open(url, width, height) {
+	const tab = await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: "PUT" }).then((r) => r.json());
+	const ws = new WebSocket(tab.webSocketDebuggerUrl);
+	await new Promise((r) => (ws.onopen = r));
+	const answers = new Map(), errors = [];
+	let id = 0;
+	ws.onmessage = (e) => {
+		const m = JSON.parse(e.data);
+		if (m.id) answers.get(m.id)?.(m.result ?? m.error);
+		if (m.method === "Runtime.exceptionThrown") errors.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
+		if (m.method === "Network.responseReceived" && m.params.response.status >= 400) errors.push(`${m.params.response.status} ${m.params.response.url}`);
+	};
+	const send = (method, params = {}) => new Promise((resolve, reject) => {
+		const timer = setTimeout(() => reject(new Error(`${url}: no answer to ${method} ${params.expression?.slice(0, 90) ?? ""}`)), 12000);
+		answers.set(++id, (answer) => { clearTimeout(timer); resolve(answer); });
+		ws.send(JSON.stringify({ id, method, params }));
+	});
+	const run = async (js) => {
+		const r = await send("Runtime.evaluate", { expression: js, awaitPromise: true, returnByValue: true });
+		if (r.exceptionDetails) throw new Error(`${js.slice(0, 80)}: ${r.exceptionDetails.exception?.description}`);
+		return r.result?.value;
+	};
+	await send("Runtime.enable");
+	await send("Network.enable");
+	await send("Emulation.setFocusEmulationEnabled", { enabled: true });
+	await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 600 });
+	await send("Page.navigate", { url: base + url });
+	for (let i = 0; i < 50 && !(await run("document.readyState === 'complete' && location.href !== 'about:blank'")); i++) await wait(100);
+	await wait(150);
+	const key = async (k, extra = {}) => {
+		const text = k === "Enter" ? { text: String.fromCharCode(13), windowsVirtualKeyCode: 13 } : {};
+		await send("Input.dispatchKeyEvent", { type: "keyDown", key: k, code: k, ...text, ...extra });
+		await send("Input.dispatchKeyEvent", { type: "keyUp", key: k, code: k, ...extra });
+		await wait(60);
+	};
+	const mouse = (type, x, y) => send("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons: type === "mouseReleased" ? 0 : 1, clickCount: 1 });
+	return { send, run, key, mouse, errors, close: () => fetch(`http://127.0.0.1:${port}/json/close/${tab.id}`) };
+}
+
+async function look(page, width) {
+	const tab = await open(page, width, width < 600 ? 812 : 900);
+	expect(`${page} at ${width} scrolls sideways`, !(await tab.run("document.documentElement.scrollWidth > innerWidth")));
+	const outside = await tab.run(`[...document.querySelectorAll("main :is(h1, h2, p, li, td, a, img)")].filter((e) => e.checkVisibility() && !e.closest(".docs-shot, .gem-row, .hero-scene, .try-pics") && e.getBoundingClientRect().right > innerWidth + 1).map((e) => e.tagName + " " + e.textContent.slice(0, 30))`);
+	expect(`${page} at ${width} runs off the side`, !outside.length, outside.slice(0, 3).join(", "));
+	const bad = await tab.run(`(async () => { document.querySelectorAll("img[loading=lazy]").forEach((i) => (i.loading = "eager")); for (let n = 0; n < 40 && [...document.images].some((i) => i.src && !i.complete); n++) await new Promise((r) => setTimeout(r, 100));
+		return [...document.images].filter((i) => (i.src && !i.naturalWidth) || !i.hasAttribute("alt")).map((i) => i.src) })()`);
+	expect(`${page} at ${width} pictures`, !bad.length, bad.join());
+	if (width < 600) {
+		const small = await tab.run(`[...document.querySelectorAll("a, button, summary")].filter((e) => e.checkVisibility() && e.getBoundingClientRect().height < 24).map((e) => e.textContent.trim().slice(0, 30))`);
+		expect(`${page} has links too small to tap`, !small.length, small.join(", "));
+	}
+	if (shots) {
+		await wait(1700);
+		const height = await tab.run("document.documentElement.scrollHeight");
+		const r = await tab.send("Page.captureScreenshot", { format: "jpeg", quality: 85, captureBeyondViewport: true, clip: { x: 0, y: 0, width, height, scale: 1 } });
+		fs.mkdirSync(shots, { recursive: true });
+		fs.writeFileSync(path.join(shots, `${width}${page.replace(/\W+/g, "-").replace(/-$/, "") || "-home"}.jpg`), Buffer.from(r.data, "base64"));
+	}
+	expect(`${page} at ${width} errors`, !tab.errors.length, tab.errors.join(" | "));
+	await tab.close();
+}
+
+async function tryShaft() {
+	const { rows } = JSON.parse(fs.readFileSync("src/data/calculator.json", "utf8"));
+	const words = { MINE: "Mine", CLOSE: "Your call", SKIP: "Skip" };
+	const tab = await open("/", 1440, 900);
+	let lapis = 3, clicks = 0;
+	for (let gem = 0; gem < rows.length; gem++) {
+		await tab.run(`document.querySelectorAll(".gem-row input")[${gem}].click()`);
+		for (const body of [3, 2, 1, 0, 0, 0, 1, 2]) {
+			await tab.run(`document.querySelectorAll(".corpse")[${body}].click()`);
+			lapis = lapis === body + 1 ? body : body + 1;
+			clicks++;
+			const cell = rows[gem].cells[lapis];
+			const got = await tab.run(`[document.querySelector(".try-ask").textContent, document.querySelector("[data-verdict]").textContent, document.querySelector("[data-why]").textContent, document.querySelectorAll(".corpse[aria-pressed=true]").length].join("|")`);
+			const want = [`${/^[AEIOU]/.test(rows[gem].name) ? "An" : "A"} ${rows[gem].name} shaft with ${lapis} Lapis ${lapis === 1 ? "corpse" : "corpses"}.`, words[cell.state]];
+			expect("shaft to try", got.startsWith(want.join("|")) && got.includes(` ${cell.gain.slice(1)} more`) && got.endsWith(`|${lapis}`), `${want.join(" ")} got ${got}`);
+		}
+		await wait(120);
+		expect("shaft picture", (await tab.run(`[...document.querySelectorAll(".try-pics img")].map((p, i) => (p.classList.contains("on") ? i : "")).join("")`)) === String(gem), rows[gem].name);
+	}
+	expect("shaft to try errors", !tab.errors.length, tab.errors.join());
+	await tab.close();
+	return clicks;
+}
+
+async function hudAndMenu() {
+	const tab = await open("/", 1440, 900);
+	await tab.run(`document.querySelector("#hud").scrollIntoView({ block: "center" })`);
+	const at = () => tab.run(`(() => { const r = document.querySelectorAll(".box")[1].getBoundingClientRect(); return [r.x, r.y, r.width, r.height] })()`);
+	const [x, y, w, h] = await at();
+	await tab.mouse("mousePressed", x + w / 2, y + h / 2);
+	for (let i = 1; i <= 5; i++) await tab.mouse("mouseMoved", x + w / 2 - 40 * i, y + h / 2 + 20 * i);
+	await tab.mouse("mouseReleased", x + w / 2 - 200, y + h / 2 + 100);
+	const moved = await at();
+	expect("HUD box drags", Math.abs(moved[0] - x + 200) < 9 && Math.abs(moved[1] - y - 100) < 9, moved.join());
+	await tab.run(`document.querySelectorAll(".box")[1].focus()`);
+	await tab.key("ArrowLeft");
+	expect("HUD box moves by key", Math.round((await at())[0]) === Math.round(moved[0]) - 10);
+	await tab.close();
+
+	const phone = await open("/", 375, 812);
+	await phone.run(`document.querySelector("[data-menu] summary").click()`);
+	expect("phone menu opens", await phone.run(`document.querySelector("[data-menu]").open`));
+	await phone.key("Escape");
+	expect("phone menu closes", !(await phone.run(`document.querySelector("[data-menu]").open`)));
+	await phone.close();
+}
+
+async function search() {
+	const tab = await open("/docs/install/", 1440, 900);
+	const shown = () => tab.run(`document.querySelector("[data-search]").checkVisibility()`);
+	await tab.key("k", { modifiers: 2, code: "KeyK", windowsVirtualKeyCode: 75 });
+	await wait(300);
+	expect("Ctrl+K opens search", await shown());
+	expect("search field has focus", await tab.run(`document.activeElement === document.querySelector("[data-search]")`));
+	for (const [words, page] of [["owo", "/docs/install/"], ["hud", "/docs/hud/"], ["sacks", "/docs/trouble/"], ["ironman", "/docs/"]]) {
+		await tab.run(`document.querySelector("[data-search]").value = ""`);
+		await tab.send("Input.insertText", { text: words });
+		let hits = "";
+		for (let i = 0; i < 25 && !hits; i++) { await wait(100); hits = await tab.run(`[...document.querySelectorAll("[data-search-found] a")].map((a) => new URL(a.href).pathname).join()`); }
+		expect(`search for ${words}`, hits.includes(page), hits || "nothing");
+		await tab.run(`document.querySelector("[data-search-found]").replaceChildren()`);
+	}
+	await tab.run(`document.querySelector("[data-search]").value = ""`);
+	await tab.send("Input.insertText", { text: "zzzqx" });
+	await wait(700);
+	expect("search with no hits says so", (await tab.run(`document.querySelector("[data-search-found]").textContent`)).startsWith("Nothing found"));
+	await tab.key("Escape", { windowsVirtualKeyCode: 27 });
+	await wait(400);
+	expect("Escape closes search", !(await shown()));
+	expect("search errors", !tab.errors.length, tab.errors.join());
+	await tab.close();
+}
+
+try {
+	const parts = { pages: async () => {
+		const views = pages.flatMap((p) => [1440, 820, 375].map((w) => () => look(p, w)));
+		const lane = async () => { for (let v; (v = views.shift()); ) await v(); };
+		await Promise.all([lane(), lane(), lane(), lane()]);
+		return `${pages.length} pages at 3 widths`;
+	}, try: async () => `${await tryShaft()} corpse clicks`, hud: hudAndMenu, search };
+	await Promise.all(Object.entries(parts).filter(([name]) => !only || only === name).map(async ([name, run]) => {
+		const start = Date.now();
+		try { console.log(name, (await run()) ?? "", `${((Date.now() - start) / 1000).toFixed(1)} s`); } catch (e) { problems.push(`${name} stopped, ${e.message}`); }
+	}));
+} finally {
+	edge.kill();
+	server.close();
+	await wait(300);
+	fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
+}
+for (const p of problems) console.log("PROBLEM", p);
+console.log(problems.length ? `${problems.length} problems` : "all good");
+process.exit(problems.length ? 1 : 0);

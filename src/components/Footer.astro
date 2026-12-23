@@ -1,0 +1,15 @@
+---
+import site from "@/data/site.json";
+const home = Astro.url.pathname === "/";
+---
+
+<footer class="wrap text-muted-foreground mt-[clamp(88px,9vw,136px)] grid gap-x-16 gap-y-3 pb-16 text-sm leading-[1.6] min-[1001px]:grid-cols-2">
+	<p>
+		Made by <a href={site.maker}>forenick</a>. It's coded with help from AI (Claude); I decide what goes in and test every build in-game. The code is <a
+			href={site.code}>on GitHub</a>, LGPL-3.0.
+	</p>
+	<p>
+		Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft. Not affiliated with or endorsed by Hypixel.
+		{home && " The shafts on this page are the real ones, rendered in Blender. The HUD shows its example values."}
+	</p>
+</footer>

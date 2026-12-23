@@ -1,0 +1,122 @@
+---
+import "@/styles/home.css";
+import Base from "@/layouts/Base.astro";
+import Download from "@/components/Download.astro";
+import Try from "@/components/home/Try.astro";
+import Hud from "@/components/home/Hud.astro";
+import site from "@/data/site.json";
+import { rows } from "@/lib/shafts";
+import hero from "@/assets/home/hero.webp";
+import heroDim from "@/assets/home/hero-dim.webp";
+import hudShaft from "@/assets/mod/hud-shaft.webp";
+import calculator from "@/assets/mod/calculator.webp";
+import calculatorSmall from "@/assets/mod/calculator-small.webp";
+import journalBg from "@/assets/home/journal-bg.webp";
+import journal from "@/assets/mod/journal.webp";
+import session from "@/assets/mod/session.webp";
+import progression from "@/assets/mod/progression.webp";
+import upgrade from "@/assets/mod/upgrade.webp";
+
+const from = (gem: string) => rows.find((r) => r.name === gem)!.mineFrom;
+if (from("Jade") !== "2 Lapis" || from("Opal") !== "Skip") throw new Error("the Calculator text names Jade from 2 Lapis and Opal never");
+---
+
+<Base
+	title="Surveyor, an open source mining mod for Hypixel SkyBlock"
+	description="Surveyor is an open source Fabric mod for Glacite Mineshafts on Hypixel SkyBlock. It saves every shaft you enter, works out what it made you and tells you which ones to skip."
+	overPicture
+>
+	<section class="hero">
+		<div class="hero-scene" aria-hidden="true">
+			<img src={heroDim.src} alt="" width="1600" height="850" />
+			<img class="lit" src={hero.src} alt="" width="2560" height="1360" fetchpriority="high" />
+		</div>
+		<div class="wrap hero-in">
+			<div class="hero-copy">
+				<h1>An open source mining mod for Hypixel SkyBlock</h1>
+				<p class="lead">For now it's mostly about Glacite Mineshafts. Surveyor saves every shaft you enter, works out what it made you and tells you which ones to skip.</p>
+				<p class="get"><Download /><span>{site.version} for Fabric, Minecraft {site.minecraft}</span></p>
+			</div>
+			<img class="hero-hud" src={hudShaft.src} width="275" height="251" alt="The HUD in a Jade shaft: time inside, freeze timer, shaft gain, campfire, keys, coins and efficiency" />
+		</div>
+	</section>
+
+	<main id="main">
+		<Try />
+
+		<section class="calc wrap" id="calculator">
+			<header>
+				<h2>What each shaft is worth</h2>
+				<p>The Calculator shows how much more a shaft makes than leaving, for each gem and number of Lapis corpses. In this table Jade is worth mining from 2&nbsp;Lapis, and Opal isn't even with 4.</p>
+				<p>It uses your own spawn time, mining efficiency, freeze time and corpse loot. You can also type in other numbers, to see what a faster setup would do.</p>
+			</header>
+			<img class="shot wide" src={calculator.src} width="1200" height="686" loading="lazy" alt="The Calculator: a row per gem, a column per number of Lapis corpses, each cell green, yellow or red with its gain over leaving" />
+			<img class="shot small" src={calculatorSmall.src} width="248" height="346" loading="lazy" alt="The Calculator's first two columns: each gem and from how many Lapis corpses it is worth mining" />
+			<p class="fine">From the last 5 sessions of the journal below, at Bazaar prices of {site.pricesDay}. Yours will look different.</p>
+		</section>
+
+		<section class="journal" id="journal" style={`--bg:url(${journalBg.src})`}>
+			<div class="wrap journal-in">
+				<header>
+					<h2>All your shafts in one journal</h2>
+					<p>Open the Journal with <code>/sv</code> to see your sessions by day. Click one for its shafts, with the corpses, loot, powder and coins of each. You don't have to start or stop anything: 15 minutes without mining ends a session.</p>
+				</header>
+				<img class="shot wide" src={journal.src} width="1200" height="686" loading="lazy" alt="The journal's overview: sessions by day with length, shafts, average spawn, powder, Lapis, coins and coins per hour" />
+				<img class="shot small" src={session.src} width="361" height="356" loading="lazy" alt="A session in the journal: length, shafts, shafts per hour, average spawn, corpses, powder, coins and coins per hour" />
+			</div>
+		</section>
+
+		<section class="prog wrap" id="progression">
+			<header>
+				<h2>Which upgrade to buy next</h2>
+				<p>Open a few game menus once, like your pets and HOTM, and Progression knows what you're missing.</p>
+				<p>For each upgrade you see the price, the coins it adds an hour and how long it takes to earn back. In this example that's 3h 40m for Prismatic V.</p>
+			</header>
+			<img class="shot wide" src={progression.src} width="960" height="712" loading="lazy" alt="Progression: upgrades in the order to buy them, with price, coins added per hour and payback time" />
+			<img class="shot small" src={upgrade.src} width="324" height="352" loading="lazy" alt="One upgrade in Progression: its price, what it adds an hour, when it pays back and what it gives" />
+		</section>
+
+		<Hud />
+
+		<section class="more wrap" id="more">
+			<header><h2>Also in Surveyor</h2></header>
+			<ul>
+				<li>A box around the fossil in your shaft</li>
+				<li>A countdown until your portal despawns</li>
+				<li>Alerts for your pickaxe ability, stuck pity and effects that run out, with your own sounds</li>
+				<li>Drop chances per corpse type, from your own corpses</li>
+				<li>Personal bests for shafts and sessions</li>
+				<li>A goal for your next upgrade, with the coins and time left</li>
+				<li>An image of your session to share on Discord</li>
+				<li>A quick calculator that knows your HUD values, with <code>/sv calc</code></li>
+			</ul>
+		</section>
+
+		<section class="safe wrap" id="safe">
+			<header><h2>Is it safe?</h2></header>
+			<div>
+				<p class="lead">Surveyor reads what your game already receives and draws its own screens, HUD and waypoints. By itself it never sends chat, commands, clicks or packets. It doesn't press keys for you or click inside menus, and it has no ESP or x-ray.</p>
+				<p>Three things go further than reading:</p>
+				<dl>
+					<dt>Menu buttons</dt>
+					<dd>A button on the Progression tab opens a game menu for you, like /pets or /hotm. One click sends that one command.</dd>
+					<dt>Block early entry</dt>
+					<dd>Stops your click on Enter Mineshaft while the shaft cooldown runs, so you don't waste your portal. Off by default, and it stops no other click.</dd>
+					<dt>Fossil and corpse waypoints</dt>
+					<dd>These show through walls. The spots come from Surveyor's own list of shaft layouts. A corpse gets a box once your pings prove it's there, or after you've had it in plain sight. You can turn both off.</dd>
+				</dl>
+				<p>It downloads public price lists and sends nothing about you. No API key, no account. Your journal stays in your own .minecraft folder. Release jars are built by GitHub from the public source, and each release lists the jar's SHA&#8209;256. <a href="/docs/safety/">Read the full list.</a></p>
+			</div>
+		</section>
+
+		<section class="install wrap" id="install">
+			<header><h2>Install</h2><p>{site.version}, {site.released}</p></header>
+			<ol>
+				<li>Set up Minecraft 26.2 or 26.3 with <a href="https://fabricmc.net/use/">Fabric Loader</a> 0.20.1 or newer.</li>
+				<li>Put these in your <code>mods</code> folder: <a href={site.download}>Surveyor</a>, <a href="https://modrinth.com/mod/fabric-api">Fabric API</a> and, only on 26.2, <a href="https://modrinth.com/mod/owo-lib">owo-lib</a>.</li>
+				<li>Join Hypixel and type <code>/sv</code> to open the Journal.</li>
+			</ol>
+			<p class="get"><Download /><span>Surveyor is in beta. For help and bugs, join the <a href={site.discord}>Discord</a>.</span></p>
+		</section>
+	</main>
+</Base>

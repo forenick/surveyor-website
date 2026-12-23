@@ -1,0 +1,20 @@
+---
+import type { ImageMetadata } from "astro";
+
+interface Props {
+	/** file in src/assets, without .webp */
+	of: string;
+	alt: string;
+}
+const { of, alt } = Astro.props;
+const files = import.meta.glob<{ default: ImageMetadata }>("/src/assets/{docs,mod}/*.webp", { eager: true });
+const file = files[`/src/assets/${of}.webp`];
+if (!file) throw new Error(`no picture ${of}`);
+const { src, width, height } = file.default;
+// up to this width the mod's text is still readable when a phone shrinks it
+const SHRINKS = 560;
+---
+
+<div class:list={["docs-shot", width > SHRINKS && "scrolls"]} tabindex={width > SHRINKS ? 0 : undefined}>
+	<img {src} {width} {height} {alt} loading="lazy" />
+</div>

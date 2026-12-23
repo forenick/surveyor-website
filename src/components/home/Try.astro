@@ -1,0 +1,98 @@
+---
+import type { ImageMetadata } from "astro";
+import { GEM_COLOR, START, VERDICT, VERDICT_CLASS, article, corpses, rows, why } from "@/lib/shafts";
+
+const files = import.meta.glob<{ default: ImageMetadata }>("/src/assets/shaft/*.webp", { eager: true });
+const pic = (name: string) => files[`/src/assets/shaft/${name}.webp`].default.src;
+const gem = rows[START.gem];
+const cell = gem.cells[START.lapis];
+if (cell.state !== "MINE") throw new Error("the page opens on a shaft to mine, pick another one in shafts.ts");
+---
+
+<section class="try" id="try" data-try>
+	<div class="try-pics" aria-hidden="true">
+		{rows.map((r, i) => {
+			const src = pic(`gem-${r.name.toLowerCase()}`);
+			return i === START.gem ? <img class="on" src={src} alt="" loading="lazy" /> : <img data-src={src} alt="" />;
+		})}
+	</div>
+	<div class="wrap try-in">
+		<header>
+			<h2>Mine it or skip it?</h2>
+			<p>Some shafts make less than leaving and spawning a new one. When you enter, a title tells you which kind you're in. Try it with any gem.</p>
+		</header>
+		<div class="try-say" aria-live="polite">
+			<p class="try-ask"><span data-article>{article(gem.name)}</span> <span data-gem>{gem.name}</span> shaft with <span data-lapis>{corpses(START.lapis)}</span>.</p>
+			<p class:list={["try-verdict", VERDICT_CLASS[cell.state]]} data-verdict>{VERDICT[cell.state]}</p>
+			<p class="try-why" data-why>{why(cell)}</p>
+		</div>
+		<fieldset class="corpses">
+			<legend>Click the Lapis corpses you loot</legend>
+			<div>
+				{[0, 1, 2, 3].map((i) => (
+					<button type="button" class="corpse" aria-label={`Lapis corpse ${i + 1}, looted`} aria-pressed={i < START.lapis ? "true" : "false"}>
+						<img class="off" src={pic(`corpse-${i}-0`)} alt="" width="260" height="420" loading="lazy" />
+						<img class="on" src={pic(`corpse-${i}-1`)} alt="" width="260" height="420" loading="lazy" />
+					</button>
+				))}
+			</div>
+		</fieldset>
+		<fieldset class="gems">
+			<legend class="sr-only">Gem</legend>
+			<div class="gem-row">
+				{rows.map((r, i) => (
+					<label style={`--gem:${GEM_COLOR[r.name]}`}>
+						<input type="radio" name="gem" value={i} checked={i === START.gem} autocomplete="off" />
+						<span><img src={pic(`thumb-${r.name.toLowerCase()}`)} alt="" width="160" height="100" loading="lazy" />{r.name}</span>
+					</label>
+				))}
+			</div>
+		</fieldset>
+	</div>
+</section>
+
+<script>
+	import { START, VERDICT, VERDICT_CLASS, article, corpses, rows, why } from "@/lib/shafts";
+
+	const root = document.querySelector<HTMLElement>("[data-try]")!;
+	const text = (name: string) => root.querySelector<HTMLElement>(`[data-${name}]`)!;
+	const pics = [...root.querySelectorAll<HTMLImageElement>(".try-pics img")];
+	const bodies = [...root.querySelectorAll<HTMLButtonElement>(".corpse")];
+	const gems = [...root.querySelectorAll<HTMLInputElement>(".gem-row input")];
+	const calm = matchMedia("(prefers-reduced-motion: reduce)");
+	let { gem, lapis } = START;
+
+	const load = (i: number) => {
+		if (!pics[i].src) pics[i].src = pics[i].dataset.src!;
+		return pics[i].decode().catch(() => {});
+	};
+
+	function draw() {
+		const row = rows[gem], cell = row.cells[lapis], now = gem;
+		text("article").textContent = article(row.name);
+		text("gem").textContent = row.name;
+		text("lapis").textContent = corpses(lapis);
+		text("verdict").textContent = VERDICT[cell.state];
+		text("verdict").className = `try-verdict ${VERDICT_CLASS[cell.state]}`;
+		text("why").textContent = why(cell);
+		bodies.forEach((b, i) => b.setAttribute("aria-pressed", String(i < lapis)));
+		// the old shaft stays until the new one is there, unless another one was picked meanwhile
+		load(gem).then(() => { if (now === gem) pics.forEach((p, i) => p.classList.toggle("on", i === gem)); });
+	}
+
+	gems.forEach((input, i) => {
+		const label = input.closest("label")!;
+		label.addEventListener("pointerenter", () => load(i));
+		input.addEventListener("change", () => {
+			gem = i;
+			draw();
+			label.scrollIntoView({ block: "nearest", inline: "center", behavior: calm.matches ? "auto" : "smooth" });
+		});
+	});
+	// a corpse you click is looted, with every one before it. the last looted one goes back
+	bodies.forEach((b, i) => b.addEventListener("click", () => { lapis = lapis === i + 1 ? i : i + 1; draw(); }));
+
+	// on a phone the row of gems scrolls: open it on the picked one
+	const row = root.querySelector<HTMLElement>(".gem-row")!, picked = gems[gem].closest("label")!;
+	row.scrollLeft = picked.offsetLeft - (row.clientWidth - picked.offsetWidth) / 2;
+</script>

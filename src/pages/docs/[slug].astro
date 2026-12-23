@@ -1,0 +1,62 @@
+---
+import "@/styles/docs.css";
+import { getCollection, render } from "astro:content";
+import Base from "@/layouts/Base.astro";
+import DocsNav from "@/components/docs/DocsNav.astro";
+import Search from "@/components/docs/Search.astro";
+import Shot from "@/components/docs/Shot.astro";
+import site from "@/data/site.json";
+
+export async function getStaticPaths() {
+	const docs = (await getCollection("docs")).sort((a, b) => a.data.order - b.data.order);
+	return docs.map((doc, i) => ({ params: { slug: doc.id }, props: { doc, docs, before: docs[i - 1], after: docs[i + 1] } }));
+}
+const { doc, docs, before, after } = Astro.props;
+const { Content, headings } = await render(doc);
+const parts = headings.filter((h) => h.depth === 2);
+---
+
+<Base title={`${doc.data.title} | Surveyor docs`} description={doc.data.description}>
+	<div class="docs wrap">
+		<div class="docs-side">
+			<Search />
+			<details class="docs-pages">
+				<summary>All pages</summary>
+				<DocsNav docs={docs} current={doc.id} />
+			</details>
+			<div class="docs-menu"><DocsNav docs={docs} current={doc.id} /></div>
+		</div>
+		<main id="main" class="docs-text" data-pagefind-body>
+			<h1>{doc.data.title}</h1>
+			<Content components={{ Shot }} />
+			<footer class="docs-end" data-pagefind-ignore>
+				{site.siteRepo && <p><a href={`${site.siteRepo}/edit/main/src/content/docs/${doc.id}.mdx`}>Edit this page</a></p>}
+				<nav aria-label="Next and previous page">
+					{before && <a href={`/docs/${before.id}/`} rel="prev"><span>Previous</span>{before.data.title}</a>}
+					{after && <a class="after" href={`/docs/${after.id}/`} rel="next"><span>Next</span>{after.data.title}</a>}
+				</nav>
+			</footer>
+		</main>
+		{parts.length > 1 && (
+			<nav class="docs-parts" aria-labelledby="parts">
+				<p id="parts">On this page</p>
+				<ul>{parts.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
+			</nav>
+		)}
+	</div>
+</Base>
+
+<script>
+	// marks the part you're reading in the list on the right
+	const links = new Map([...document.querySelectorAll<HTMLAnchorElement>(".docs-parts a")].map((a) => [a.hash.slice(1), a]));
+	const heads = [...document.querySelectorAll<HTMLElement>(".docs-text h2")];
+	function mark() {
+		const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+		const now = atEnd ? heads.at(-1) : heads.findLast((h) => h.getBoundingClientRect().top < 140);
+		for (const [id, a] of links) a.toggleAttribute("aria-current", id === now?.id);
+	}
+	if (links.size) {
+		addEventListener("scroll", mark, { passive: true });
+		mark();
+	}
+</script>

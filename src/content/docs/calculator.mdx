@@ -1,0 +1,54 @@
+---
+title: Calculator
+description: Which shafts to mine and which to skip, worked out from your own numbers.
+group: In the mod
+order: 4
+---
+
+The Calculator tells you which shafts to mine and which to skip. Open it with `/sv` and click **Calculator**.
+
+## Read the table
+
+<Shot of="mod/calculator" alt="The Calculator: a row per gem, a column per number of Lapis corpses, each cell with its gain over leaving" />
+
+Each cell is what you make by mining that shaft, compared with leaving and spawning the next one. The time it takes is already counted. The columns are how many Lapis corpses you loot in it.
+
+| Colour | Meaning |
+| --- | --- |
+| Green | Mine it. |
+| Yellow | It makes a little more than leaving, up to 5% of the shaft's coins. Your call. |
+| Red | Skip it. |
+
+**Mine from** is the number of Lapis corpses a gem needs before it turns green. The last two columns show if a key corpse is worth its key.
+
+A grey `?` means your own sessions don't agree on that cell. Hover it to see why.
+
+## See how a cell adds up
+
+Click a cell. The panel on the right shows the gems, the other drops and what you'd make by leaving. **Math** shows every step.
+
+<Shot of="docs/cell" alt="Peridot with 2 Lapis: gems, other drops, leaving instead and the gain over leaving" />
+
+## Your numbers
+
+This list shows every number the Calculator uses and where it comes from.
+
+<Shot of="docs/numbers" alt="Your numbers: average spawn, time per skip, coins per spawn, efficiency and more, each with where it comes from" />
+
+- White is tracked from your own shafts.
+- Grey is calculated or a starting value.
+- Yellow is typed by you.
+
+Click a number to type your own, for example to see what a faster setup would do. Right-click it to go back.
+
+New gear shows up after about 3 mined shafts.
+
+## Check if it's right
+
+**Past shafts** puts what your shafts really made next to what the table said.
+
+<Shot of="docs/past" alt="Past shafts: what the list said, what you made and how far off it was" />
+
+## In a shaft
+
+The entry title says **Mine**, **Your call** or **Skip** for that shaft. The Current shaft box on your HUD also shows the shaft gain, if a campfire pays, which key corpses are worth it and when you freeze.

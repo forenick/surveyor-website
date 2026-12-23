@@ -1,0 +1,90 @@
+---
+import Glass from "@tabler/icons/outline/search.svg";
+import { button } from "@/components/starwind/button/variants";
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/starwind/dialog";
+---
+
+<Dialog>
+	<DialogTrigger class={button({ variant: "quiet", size: "sm", class: "w-full justify-start" })} data-search-open>
+		<Glass /> Search <kbd class="text-muted-foreground ml-auto font-sans text-sm max-[1000px]:hidden">Ctrl K</kbd>
+	</DialogTrigger>
+	<DialogContent>
+		<DialogTitle class="sr-only">Search the docs</DialogTitle>
+		<input class="text-foreground placeholder:text-muted-foreground block h-15 w-full bg-transparent pr-14 pl-5 text-lg outline-none" type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false" autofocus data-search />
+		<div class="search-found" data-search-found aria-live="polite"></div>
+	</DialogContent>
+</Dialog>
+
+<script>
+	interface Found {
+		url: string;
+		meta: { title: string };
+		excerpt: string;
+		sub_results: { title: string; url: string; excerpt: string }[];
+	}
+	interface Pagefind {
+		debouncedSearch(q: string): Promise<{ results: { data(): Promise<Found> }[] } | null>;
+	}
+
+	const open = document.querySelector<HTMLElement>("[data-search-open]")!;
+	const input = document.querySelector<HTMLInputElement>("[data-search]")!;
+	const found = document.querySelector<HTMLElement>("[data-search-found]")!;
+	let engine: Promise<Pagefind> | undefined;
+	// built after the site, so the bundler can't know it
+	const index = "/pagefind/pagefind.js";
+	const load = () => (engine ??= import(/* @vite-ignore */ index));
+
+	open.addEventListener("pointerenter", () => load().catch(() => {}));
+	document.addEventListener("keydown", (e) => {
+		if (e.key !== "k" || !(e.ctrlKey || e.metaKey)) return;
+		e.preventDefault();
+		if (!input.checkVisibility()) open.click();
+	});
+
+	function say(text: string) {
+		const p = document.createElement("p");
+		p.textContent = text;
+		found.replaceChildren(p);
+	}
+	input.addEventListener("input", async () => {
+		const words = input.value.trim();
+		if (!words) return found.replaceChildren();
+		try {
+			const answer = await (await load()).debouncedSearch(words);
+			if (!answer) return;
+			const pages = await Promise.all(answer.results.slice(0, 6).map((r) => r.data()));
+			if (words !== input.value.trim()) return;
+			if (!pages.length) return say(`Nothing found for "${words}"`);
+			found.replaceChildren(...pages.map((page) => {
+				const part = page.sub_results[0] ?? { ...page, title: page.meta.title };
+				const a = document.createElement("a");
+				a.href = part.url;
+				const title = document.createElement("strong");
+				title.textContent = part.title === page.meta.title ? part.title : `${page.meta.title}: ${part.title}`;
+				const text = document.createElement("span");
+				// pagefind escapes the page's text and only adds <mark>
+				text.innerHTML = part.excerpt;
+				a.append(title, text);
+				return a;
+			}));
+		} catch {
+			say("Search didn't load. Reload the page to try again.");
+		}
+	});
+	// a hit on this same page only moves it, so the dialog has to close by itself
+	found.addEventListener("click", (e) => {
+		if ((e.target as Element).closest("a")) document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+	});
+	const hits = () => [...found.querySelectorAll<HTMLAnchorElement>("a")];
+	input.addEventListener("keydown", (e) => {
+		if (e.key === "Enter") hits()[0]?.click();
+		if (e.key === "ArrowDown") { e.preventDefault(); hits()[0]?.focus(); }
+	});
+	found.addEventListener("keydown", (e) => {
+		const move = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+		if (!move) return;
+		e.preventDefault();
+		const all = hits(), next = all.indexOf(document.activeElement as HTMLAnchorElement) + move;
+		(next < 0 ? input : all[next])?.focus();
+	});
+</script>

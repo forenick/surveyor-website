@@ -1,0 +1,21 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+	docs: CollectionEntry<"docs">[];
+	current: string;
+}
+const { docs, current } = Astro.props;
+const groups = [...new Set(docs.map((d) => d.data.group))];
+---
+
+<nav class="docs-nav" aria-label="Docs">
+	{groups.map((group) => (
+		<p>{group}</p>
+		<ul>
+			{docs.filter((d) => d.data.group === group).map((d) => (
+				<li><a href={`/docs/${d.id}/`} aria-current={d.id === current ? "page" : undefined}>{d.data.title}</a></li>
+			))}
+		</ul>
+	))}
+</nav>

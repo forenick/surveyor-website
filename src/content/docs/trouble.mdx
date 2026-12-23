@@ -1,0 +1,45 @@
+---
+title: Something's not working
+description: Fixes for the usual problems, and how to report a bug.
+group: Good to know
+order: 9
+---
+
+Open `/sv settings` and click **Bug reports**. Surveyor checks the usual problems there and says what to do.
+
+<Shot of="docs/checks" alt="The checks in Settings, Bug reports: what needs a look and what's fine" />
+
+## The game doesn't start
+
+Check the versions on the [Install](/docs/install/) page. Usually Fabric API or owo-lib is missing, or the jar is for another Minecraft version.
+
+## My gems or coins stay empty
+
+Surveyor reads what you mine from the Sacks messages in chat. Turn them back on in SkyBlock's settings.
+
+No coins at all? Then the prices may not be in yet. Surveyor tries again by itself and uses the last prices it got until then.
+
+## It doesn't see corpses
+
+Corpses come from the **Frozen Corpses** lines in your tab list. Make sure they show when you're in a shaft.
+
+## It doesn't notice that I'm mining
+
+Surveyor finds out where you are from the **Area** line in your tab list. Make sure it's there, and that your game is in English.
+
+## My HUD is gone
+
+Boxes only show where you set them to. Type `/sv hud`, click the box and look at **Show in**.
+
+## The Calculator looks wrong
+
+It needs a few shafts to learn your numbers. Until then it uses standard values, so the table is a rough guess. Look at **Your numbers** for anything strange and type your own if you know better.
+
+## Report a bug
+
+1. Type `/sv bug`.
+2. Pick what it's about and add a line about what happened.
+3. Click **Save report**. A folder opens with the file.
+4. Send that file to @forenick in a Discord DM, or add it to an [issue on GitHub](https://github.com/forenick/surveyor/issues/new/choose).
+
+You see everything in the report before you save it. Names are masked and nothing is sent by itself.

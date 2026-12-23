@@ -1,0 +1,58 @@
+---
+import Logo from "./Logo.astro";
+import site from "@/data/site.json";
+
+interface Props {
+	overPicture?: boolean;
+}
+const { overPicture = false } = Astro.props;
+const LINKS = [
+	{ href: "/#calculator", text: "Features" },
+	{ href: "/#safe", text: "Is it safe?" },
+	{ href: "/docs/install/", text: "Docs" },
+];
+const inDocs = Astro.url.pathname.startsWith("/docs/");
+const link = "text-foreground flex items-center gap-2 py-2 decoration-transparent decoration-2 underline-offset-[7px] hover:decoration-current";
+---
+
+<header class:list={["fixed inset-x-0 top-0 z-20 transition-colors duration-200", !overPicture && "bg-background"]} data-header={overPicture ? "" : undefined}>
+	<nav class="wrap flex h-16 items-center justify-between" aria-label="Site">
+		<a class="text-foreground flex items-center gap-2.5 text-lg font-semibold tracking-[-0.015em] no-underline" href="/">
+			<img src="/icon.png" alt="" width="28" height="28" />Surveyor
+		</a>
+		<ul class="flex gap-[30px] text-base font-medium max-[760px]:hidden">
+			{LINKS.map((l) => <li><a class={link} href={l.href} aria-current={inDocs && l.text === "Docs" ? "true" : undefined}>{l.text}</a></li>)}
+			<li><a class={link} href={site.discord}><Logo of="discord" /> Discord</a></li>
+			<li><a class={link} href={site.code}><Logo of="github" /> GitHub</a></li>
+		</ul>
+		<div class="flex items-center min-[761px]:hidden">
+			<a class="text-foreground p-3 text-[19px]" href={site.discord} aria-label="Discord"><Logo of="discord" /></a>
+			<a class="text-foreground p-3 text-[19px]" href={site.code} aria-label="GitHub"><Logo of="github" /></a>
+			<details class="relative ml-1.5" data-menu>
+				<summary class="text-foreground cursor-pointer list-none py-2.5 font-semibold [&::-webkit-details-marker]:hidden">Menu</summary>
+				<div class="bg-muted absolute top-12 right-0 min-w-[220px] rounded-md py-2 shadow-[0_20px_50px_rgb(0_0_0/.6)]">
+					{LINKS.map((l) => <a class="text-foreground block px-5 py-3 font-medium no-underline" href={l.href}>{l.text}</a>)}
+				</div>
+			</details>
+		</div>
+	</nav>
+</header>
+
+<script>
+	const header = document.querySelector("[data-header]");
+	if (header) {
+		const onScroll = () => header.classList.toggle("bg-background", scrollY > 24);
+		addEventListener("scroll", onScroll, { passive: true });
+		onScroll();
+	}
+	const menu = document.querySelector<HTMLDetailsElement>("[data-menu]")!;
+	document.addEventListener("click", (e) => {
+		const at = e.target as Element;
+		if (!menu.contains(at) || at.closest("[data-menu] a")) menu.open = false;
+	});
+	document.addEventListener("keydown", (e) => {
+		if (e.key !== "Escape" || !menu.open) return;
+		menu.open = false;
+		menu.querySelector("summary")!.focus();
+	});
+</script>

@@ -1,0 +1,69 @@
+---
+import scene from "@/assets/home/hud-scene.webp";
+import money from "@/assets/mod/hud-money.webp";
+import spawn from "@/assets/mod/hud-spawn.webp";
+import consumables from "@/assets/mod/hud-consumables.webp";
+---
+
+<section class="hud" id="hud" data-hud>
+	<img class="hud-scene" src={scene.src} alt="" width="1920" height="1000" loading="lazy" />
+	<header class="wrap">
+		<h2>Build your own HUD</h2>
+		<p>Spawn timer, time until you freeze, session profit, shaft pity, consumables, ping and a lot more. Drag these boxes around, it works like this in the game too.</p>
+	</header>
+	<button type="button" class="box desk" data-at="left bottom" aria-label="Session profit, move with the arrow keys"><img src={money.src} width="360" height="258" alt="" draggable="false" /></button>
+	<button type="button" class="box" data-at="right top" data-at-small="left 330" aria-label="Spawn timer, move with the arrow keys"><img src={spawn.src} width="160" height="104" alt="" draggable="false" /></button>
+	<button type="button" class="box" data-at="right bottom" aria-label="Active consumables, move with the arrow keys"><img src={consumables.src} width="218" height="110" alt="" draggable="false" /></button>
+</section>
+
+<script>
+	const EDGE = 24, SNAP = 8, STEP = 10;
+	const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-STEP, 0], ArrowRight: [STEP, 0], ArrowUp: [0, -STEP], ArrowDown: [0, STEP] };
+	const stage = document.querySelector<HTMLElement>("[data-hud]")!;
+	const boxes = [...stage.querySelectorAll<HTMLElement>(".box")].map((el) => ({ el, x: 0, y: 0, moved: false, grab: null as null | [number, number] }));
+	type Box = (typeof boxes)[number];
+
+	const inside = (v: number, room: number) => Math.max(EDGE, Math.min(room - EDGE, v));
+	function place(b: Box, x: number, y: number) {
+		b.x = inside(x, stage.clientWidth - b.el.offsetWidth);
+		b.y = inside(y, stage.clientHeight - b.el.offsetHeight);
+		b.el.style.transform = `translate(${Math.round(b.x)}px, ${Math.round(b.y)}px)`;
+	}
+	// a side close to another box's side lands on it
+	function snap(v: number, size: number, sides: number[]) {
+		for (const side of sides) for (const at of [side, side - size]) if (Math.abs(v - at) < SNAP) return at;
+		return v;
+	}
+	function layout() {
+		for (const b of boxes) {
+			const [side, height] = ((stage.clientWidth < 600 && b.el.dataset.atSmall) || b.el.dataset.at!).split(" ");
+			if (b.moved) place(b, b.x, b.y);
+			else place(b, side === "left" ? 0 : 1e4, height === "top" ? 0 : Number(height) || 1e4);
+		}
+	}
+	for (const b of boxes) {
+		b.el.addEventListener("pointerdown", (e) => {
+			if (e.button) return;
+			b.el.setPointerCapture(e.pointerId);
+			b.el.classList.add("held");
+			b.grab = [e.clientX - b.x, e.clientY - b.y];
+		});
+		b.el.addEventListener("pointermove", (e) => {
+			if (!b.grab) return;
+			const others = boxes.filter((o) => o !== b && o.el.offsetWidth);
+			b.moved = true;
+			place(b, snap(e.clientX - b.grab[0], b.el.offsetWidth, others.flatMap((o) => [o.x, o.x + o.el.offsetWidth])),
+				snap(e.clientY - b.grab[1], b.el.offsetHeight, others.flatMap((o) => [o.y, o.y + o.el.offsetHeight])));
+		});
+		for (const type of ["pointerup", "pointercancel"]) b.el.addEventListener(type, () => { b.grab = null; b.el.classList.remove("held"); });
+		b.el.addEventListener("keydown", (e) => {
+			const step = ARROWS[e.key];
+			if (!step) return;
+			e.preventDefault();
+			b.moved = true;
+			place(b, b.x + step[0], b.y + step[1]);
+		});
+	}
+	addEventListener("resize", layout);
+	layout();
+</script>
