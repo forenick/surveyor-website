@@ -36,14 +36,14 @@ import consumables from "@/assets/mod/hud-consumables.webp";
 	}
 	function layout() {
 		for (const b of boxes) {
-			const [side, height] = ((stage.clientWidth < 600 && b.el.dataset.atSmall) || b.el.dataset.at!).split(" ");
+			const [side, height] = ((stage.clientWidth <= 760 && b.el.dataset.atSmall) || b.el.dataset.at!).split(" ");
 			if (b.moved) place(b, b.x, b.y);
 			else place(b, side === "left" ? 0 : 1e4, height === "top" ? 0 : Number(height) || 1e4);
 		}
 	}
 	for (const b of boxes) {
 		b.el.addEventListener("pointerdown", (e) => {
-			if (e.button) return;
+			if (e.button || b.grab) return;
 			b.el.setPointerCapture(e.pointerId);
 			b.el.classList.add("held");
 			b.grab = [e.clientX - b.x, e.clientY - b.y];

@@ -54,6 +54,7 @@
 .gem-row label:hover img{filter:brightness(1.25)}
 .gem-row input:checked+span img{box-shadow:0 0 0 2px var(--dark),0 0 0 4px var(--gem)}
 .gem-row input:checked+span{font-weight:700}
+@media (forced-colors:active){.gem-row input:checked+span img{outline:3px solid Highlight}}
 .gem-row input:focus-visible+span{outline:2px solid var(--focus);outline-offset:3px}
 
 /* the mod's own windows, at their own size */
@@ -83,7 +84,9 @@ header p{max-width:36em;text-wrap:pretty}
 .hud::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(160deg,rgb(var(--dark-rgb)/.86) 0,rgb(var(--dark-rgb)/.6) 26%,rgb(var(--dark-rgb)/0) 50%)}
 .hud header{padding-top:clamp(56px,5vw,84px);color:#DCE4E8}
 .hud header p{max-width:27em}
-.box{position:absolute;left:0;top:0;cursor:grab;touch-action:none;user-select:none}
+.box{position:absolute;left:0;top:0;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
+/* the scene has snow in it, so the ring gets a dark edge */
+.box:focus-visible{outline-offset:6px;box-shadow:0 0 0 10px var(--dark)}
 .box img{pointer-events:none}
 .box::after{content:"";position:absolute;inset:-5px;border:1px solid transparent}
 .box:hover::after{border-color:rgb(255 255 255/.55)}
@@ -108,7 +111,7 @@ header p{max-width:36em;text-wrap:pretty}
 .install ol{counter-reset:n;color:var(--snow);font-size:clamp(20px,1.75vw,25px);line-height:1.4;letter-spacing:-.012em}
 .install li{counter-increment:n;padding-left:1.7em;position:relative;text-wrap:pretty}
 .install li+li{margin-top:.75em}
-.install li::before{content:counter(n);position:absolute;left:0;color:var(--muted)}
+.install li::before{content:counter(n);position:absolute;left:0;color:var(--grey)}
 .install code{color:var(--close);font-weight:500}
 .install .get{grid-column:2;margin-top:16px}
 
@@ -142,13 +145,16 @@ header p{max-width:36em;text-wrap:pretty}
 	.gem-row{display:flex;overflow-x:auto;margin-inline:calc(-1*var(--pad));padding:4px var(--pad) 10px;scrollbar-width:none}
 	.gem-row label{flex:0 0 112px}
 	.wide{display:none}
-	.small{display:block}
-	.calc .small{width:248px;height:346px}
+	.small{display:block;max-width:100%;height:auto}
+	.calc .small{width:248px}
 	.journal{padding-bottom:56px}
-	.journal .shot{margin:32px 0 0 calc(50% - 180.5px)}
+	/* a bit wider than the text on a normal phone, never wider than the screen */
+	.journal .small{max-width:calc(100% + 2*var(--pad));margin:32px 0 0 50%;translate:-50%}
 	.hud{height:600px}
 	.hud::before{background:linear-gradient(180deg,rgb(var(--dark-rgb)/.86) 0,rgb(var(--dark-rgb)/.74) 36%,rgb(var(--dark-rgb)/0) 60%)}
 	.safe dl{grid-template-columns:1fr;gap:4px}
 	.safe dd+dt{margin-top:16px}
 }
+/* nothing here works without a script, so don't show dead buttons */
+@media (scripting:none){.box,.corpses,.gems{display:none}}
 }

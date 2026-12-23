@@ -15,12 +15,12 @@ const inDocs = Astro.url.pathname.startsWith("/docs/");
 const link = "text-foreground flex items-center gap-2 py-2 decoration-transparent decoration-2 underline-offset-[7px] hover:decoration-current";
 ---
 
-<header class:list={["fixed inset-x-0 top-0 z-20 transition-colors duration-200", !overPicture && "bg-background"]} data-header={overPicture ? "" : undefined}>
+<header class:list={["fixed inset-x-0 top-0 z-20 transition-colors duration-200 print:hidden", !overPicture && "bg-background"]} data-header={overPicture ? "" : undefined}>
 	<nav class="wrap flex h-16 items-center justify-between" aria-label="Site">
 		<a class="text-foreground flex items-center gap-2.5 text-lg font-semibold tracking-[-0.015em] no-underline" href="/">
 			<img src="/icon.png" alt="" width="28" height="28" />Surveyor
 		</a>
-		<ul class="flex gap-[30px] text-base font-medium max-[760px]:hidden">
+		<ul class="flex gap-[30px] text-base font-medium max-[761px]:hidden">
 			{LINKS.map((l) => <li><a class={link} href={l.href} aria-current={inDocs && l.text === "Docs" ? "true" : undefined}>{l.text}</a></li>)}
 			<li><a class={link} href={site.discord}><Logo of="discord" /> Discord</a></li>
 			<li><a class={link} href={site.code}><Logo of="github" /> GitHub</a></li>
@@ -49,6 +49,9 @@ const link = "text-foreground flex items-center gap-2 py-2 decoration-transparen
 	document.addEventListener("click", (e) => {
 		const at = e.target as Element;
 		if (!menu.contains(at) || at.closest("[data-menu] a")) menu.open = false;
+	});
+	menu.addEventListener("focusout", (e) => {
+		if (e.relatedTarget && !menu.contains(e.relatedTarget as Node)) menu.open = false;
 	});
 	document.addEventListener("keydown", (e) => {
 		if (e.key !== "Escape" || !menu.open) return;

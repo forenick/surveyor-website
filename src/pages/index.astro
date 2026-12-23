@@ -23,25 +23,25 @@ if (from("Jade") !== "2 Lapis" || from("Opal") !== "Skip") throw new Error("the 
 
 <Base
 	title="Surveyor, an open source mining mod for Hypixel SkyBlock"
-	description="Surveyor is an open source Fabric mod for Glacite Mineshafts on Hypixel SkyBlock. It saves every shaft you enter, works out what it made you and tells you which ones to skip."
+	description="Open source Fabric mod for Glacite Mineshafts on Hypixel SkyBlock. Saves every shaft you enter, works out what it made you and tells you which to skip."
 	overPicture
 >
-	<section class="hero">
-		<div class="hero-scene" aria-hidden="true">
-			<img src={heroDim.src} alt="" width="1600" height="850" />
-			<img class="lit" src={hero.src} alt="" width="2560" height="1360" fetchpriority="high" />
-		</div>
-		<div class="wrap hero-in">
-			<div class="hero-copy">
-				<h1>An open source mining mod for Hypixel SkyBlock</h1>
-				<p class="lead">For now it's mostly about Glacite Mineshafts. Surveyor saves every shaft you enter, works out what it made you and tells you which ones to skip.</p>
-				<p class="get"><Download /><span>{site.version} for Fabric, Minecraft {site.minecraft}</span></p>
-			</div>
-			<img class="hero-hud" src={hudShaft.src} width="275" height="251" alt="The HUD in a Jade shaft: time inside, freeze timer, shaft gain, campfire, keys, coins and efficiency" />
-		</div>
-	</section>
-
 	<main id="main">
+		<section class="hero">
+			<div class="hero-scene" aria-hidden="true">
+				<img src={heroDim.src} alt="" width="1600" height="850" />
+				<img class="lit" src={hero.src} alt="" width="2560" height="1360" fetchpriority="high" />
+			</div>
+			<div class="wrap hero-in">
+				<div class="hero-copy">
+					<h1>An open source mining mod for Hypixel SkyBlock</h1>
+					<p class="lead">For now it's mostly about Glacite Mineshafts. Surveyor saves every shaft you enter, works out what it made you and tells you which ones to skip.</p>
+					<p class="get"><Download /><span>{site.version} for Fabric, Minecraft {site.minecraft}</span></p>
+				</div>
+				<img class="hero-hud" src={hudShaft.src} width="275" height="251" alt="The HUD in a Jade shaft: time inside, freeze timer, shaft gain, campfire, keys, coins and efficiency" />
+			</div>
+		</section>
+
 		<Try />
 
 		<section class="calc wrap" id="calculator">
@@ -59,7 +59,7 @@ if (from("Jade") !== "2 Lapis" || from("Opal") !== "Skip") throw new Error("the 
 			<div class="wrap journal-in">
 				<header>
 					<h2>All your shafts in one journal</h2>
-					<p>Open the Journal with <code>/sv</code> to see your sessions by day. Click one for its shafts, with the corpses, loot, powder and coins of each. You don't have to start or stop anything: 15 minutes without mining ends a session.</p>
+					<p>Open the Journal with <code>/sv</code> to see all your sessions. Click one for its shafts, with the corpses, loot, powder and coins of each. You don't have to start or stop anything: 15 minutes without mining ends a session.</p>
 				</header>
 				<img class="shot wide" src={journal.src} width="1200" height="686" loading="lazy" alt="The journal's overview: sessions by day with length, shafts, average spawn, powder, Lapis, coins and coins per hour" />
 				<img class="shot small" src={session.src} width="361" height="356" loading="lazy" alt="A session in the journal: length, shafts, shafts per hour, average spawn, corpses, powder, coins and coins per hour" />
@@ -103,7 +103,7 @@ if (from("Jade") !== "2 Lapis" || from("Opal") !== "Skip") throw new Error("the 
 					<dt>Block early entry</dt>
 					<dd>Stops your click on Enter Mineshaft while the shaft cooldown runs, so you don't waste your portal. Off by default, and it stops no other click.</dd>
 					<dt>Fossil and corpse waypoints</dt>
-					<dd>These show through walls. The spots come from Surveyor's own list of shaft layouts. A corpse gets a box once your pings prove it's there, or after you've had it in plain sight. You can turn both off.</dd>
+					<dd>These show through walls and are on by default. The spots come from Surveyor's own list of shaft layouts, and small cubes mark where a corpse can be. A corpse gets a box once your pings prove it's there, or after you've had it in plain sight. You can turn both off.</dd>
 				</dl>
 				<p>It downloads public price lists and sends nothing about you. No API key, no account. Your journal stays in your own .minecraft folder. Release jars are built by GitHub from the public source, and each release lists the jar's SHA&#8209;256. <a href="/docs/safety/">Read the full list.</a></p>
 			</div>

@@ -43,12 +43,14 @@
 
 	.search-found { max-height: 56vh; overflow-y: auto; }
 	.search-found:not(:empty) { border-top: 1px solid var(--line); padding: 8px; }
-	.search-found p { padding: 14px 12px; }
+	.search-found p { padding: 14px 12px; overflow-wrap: anywhere; }
 	.search-found a { display: block; padding: 11px 12px; border-radius: 8px; text-decoration: none; }
 	.search-found a:is(:hover, :focus-visible) { background: var(--line); outline-offset: -2px; }
 	.search-found strong { display: block; color: var(--snow); font-weight: 600; }
 	.search-found span { display: block; font-size: 15px; line-height: 1.45; }
 	.search-found mark { background: none; color: var(--close); }
+	/* Windows' high contrast colours: black on black without this */
+	@media (forced-colors: active) { .search-found mark { forced-color-adjust: none; color: Highlight; } }
 	input[type="search"]::-webkit-search-cancel-button { display: none; }
 
 	@media (max-width: 1180px) {
@@ -68,10 +70,20 @@
 		/* a wide picture keeps its size, so its text stays readable, and scrolls */
 		.docs-shot.scrolls { overflow-x: auto; margin-inline: calc(-1 * var(--pad)); padding-inline: var(--pad); }
 		.docs-shot.scrolls img { max-width: none; }
-		.docs-text td { overflow-wrap: anywhere; }
-		.docs-text td:not(:first-child) { min-width: 5.5em; }
+		.docs-text td { overflow-wrap: break-word; }
 		.docs-text td, .docs-text th { padding-right: 14px; }
-		.docs-text td:first-child { min-width: 8em; }
+		.docs-text :is(td, th):last-child { padding-right: 0; }
+		.docs-text td:first-child { min-width: 6.5em; }
 		.docs-end nav { flex-wrap: wrap; }
+	}
+	/* without a script there's no search */
+	@media (scripting: none) { search { display: none; } }
+
+	@media print {
+		:root { color-scheme: light; --dark: #fff; --snow: #000; --text: #222; --grey: #555; --line: #ccc; }
+		.docs { display: block; padding-top: 0; }
+		.docs-side, .docs-parts, .docs-end { display: none; }
+		.docs-shot { break-inside: avoid; }
+		.docs-shot img { max-width: 100%; }
 	}
 }

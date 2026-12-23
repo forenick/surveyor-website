@@ -64,7 +64,8 @@ if (cell.state !== "MINE") throw new Error("the page opens on a shaft to mine, p
 
 	const load = (i: number) => {
 		if (!pics[i].src) pics[i].src = pics[i].dataset.src!;
-		return pics[i].decode().catch(() => {});
+		// a picture that didn't come in may try again the next time you pick it
+		return pics[i].decode().then(() => true, () => { if (!pics[i].naturalWidth && pics[i].dataset.src) pics[i].removeAttribute("src"); return false; });
 	};
 
 	function draw() {
@@ -77,7 +78,7 @@ if (cell.state !== "MINE") throw new Error("the page opens on a shaft to mine, p
 		text("why").textContent = why(cell);
 		bodies.forEach((b, i) => b.setAttribute("aria-pressed", String(i < lapis)));
 		// the old shaft stays until the new one is there, unless another one was picked meanwhile
-		load(gem).then(() => { if (now === gem) pics.forEach((p, i) => p.classList.toggle("on", i === gem)); });
+		load(gem).then((ok) => { if (ok && now === gem) pics.forEach((p, i) => p.classList.toggle("on", i === gem)); });
 	}
 
 	gems.forEach((input, i) => {
