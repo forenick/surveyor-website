@@ -21,6 +21,7 @@ npm run preview
 ```
 
 `npm run check` opens the built site in Edge and checks the links, the texts that run off the side, the shaft to try, the HUD boxes and search.
+It also says when the site is behind on the newest release or the Discord invite stops working. `SITE=https://... npm run check` does the same for an address that's online.
 
 ## Where things are
 
@@ -37,7 +38,13 @@ npm run preview
 
 Cloudflare builds every push with `npm run build`, with the settings in `wrangler.jsonc`. Other branches get their own test address.
 
+Something wrong online? In Cloudflare, open the site's Deployments and roll back to the one before. Then undo the change here too, or the next push puts it back.
+
+The page only loads things from the site itself, see `security` in `astro.config.mjs`. Something from another address has to be added there first.
+
 ## After a Surveyor release
 
 1. Change the version and date in `src/data/site.json`.
-2. Read the docs pages of what changed.
+2. Other Minecraft, Fabric Loader, Fabric API or owo-lib version? Change `src/content/docs/install.mdx`, the Install part of `src/pages/index.astro` and `minecraft` in `src/data/site.json`.
+3. Read the docs pages of what changed.
+4. `npm run build` and `npm run check`.

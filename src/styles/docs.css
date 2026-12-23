@@ -80,10 +80,15 @@
 	@media (scripting: none) { search { display: none; } }
 
 	@media print {
-		:root { color-scheme: light; --dark: #fff; --snow: #000; --text: #222; --grey: #555; --line: #ccc; }
 		.docs { display: block; padding-top: 0; }
 		.docs-side, .docs-parts, .docs-end { display: none; }
 		.docs-shot { break-inside: avoid; }
-		.docs-shot img { max-width: 100%; }
+		.docs-shot, .docs-shot.scrolls { overflow: visible; margin-inline: 0; padding-inline: 0; }
+		.docs-shot img, .docs-shot.scrolls img { max-width: 100%; }
 	}
+}
+
+/* outside the layers, like the colours themselves in starwind.css */
+@media print {
+	:root:has(.docs-text) { color-scheme: light; --dark: #fff; --menu: #eee; --snow: #000; --text: #222; --grey: #555; --line: #ccc; }
 }
