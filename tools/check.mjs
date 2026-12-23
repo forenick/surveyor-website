@@ -29,7 +29,7 @@ await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const base = process.env.SITE ?? `http://127.0.0.1:${server.address().port}`;
 
 // links and texts, straight from the files
-const pages = ["/", "/privacy/", ...fs.readdirSync("dist/docs").filter((d) => fs.existsSync(`dist/docs/${d}/index.html`)).map((d) => `/docs/${d}/`)];
+const pages = ["/", "/changelog/", "/privacy/", ...fs.readdirSync("dist/docs").filter((d) => fs.existsSync(`dist/docs/${d}/index.html`)).map((d) => `/docs/${d}/`)];
 const html = Object.fromEntries(pages.map((p) => [p, fs.readFileSync(fileOf(p), "utf8")]));
 for (const page of pages) {
 	const ids = html[page].match(/<h1/g)?.length;
@@ -96,6 +96,8 @@ async function open(url, width, height) {
 
 async function look(page, width) {
 	const tab = await open(page, width, width < 600 ? 812 : 900);
+	// the older versions on What's new start closed
+	await tab.run(`document.querySelectorAll("main details").forEach((d) => (d.open = true))`);
 	expect(`${page} at ${width} scrolls sideways`, !(await tab.run(`document.documentElement.scrollWidth > ${width}`)));
 	const outside = await tab.run(`[...document.querySelectorAll("main :is(h1, h2, p, li, td, a, img)")].filter((e) => e.checkVisibility() && !e.closest(".swipe, .gem-row, .hero-scene, .try-pics") && e.getBoundingClientRect().right > ${width} + 1).map((e) => e.tagName + " " + e.textContent.slice(0, 30))`);
 	expect(`${page} at ${width} runs off the side`, !outside.length, outside.slice(0, 3).join(", "));
@@ -121,6 +123,8 @@ async function look(page, width) {
 		expect(`${page} has links too small to tap`, !small.length, small.join(", "));
 	}
 	if (shots) {
+		// all versions open is taller than a picture can be
+		await tab.run(`document.querySelectorAll("main details").forEach((d, i) => (d.open = !i))`);
 		await wait(page === "/" ? 1700 : 0);
 		const height = await tab.run("document.documentElement.scrollHeight");
 		const r = await tab.send("Page.captureScreenshot", { format: "jpeg", quality: 85, captureBeyondViewport: true, clip: { x: 0, y: 0, width, height, scale: 1 } });

@@ -31,6 +31,7 @@ It also says when the site is behind on the newest release or the Discord invite
 | Front page | `src/pages/index.astro` and `src/components/home/` |
 | Colours, font and sizes | top of `src/styles/starwind.css` |
 | Version, links and dates | `src/data/site.json` |
+| What's new and the names under Thanks to | `src/data/changelog.md`, fetched by `npm run changelog`. Don't edit it here |
 | The Calculator's numbers | `src/data/calculator.json`, written by `tools/pictures.mjs` from the mod's own table |
 | Pictures of the mod | cut by `tools/pictures.mjs`, all from one run so the numbers match |
 
@@ -44,7 +45,7 @@ The page only loads things from the site itself, see `security` in `astro.config
 
 ## After a Surveyor release
 
-1. Change the version and the date in `src/data/site.json`. The download buttons follow the version. Both jars are in one GitHub release, so both buttons go to the same page.
+1. Change the version and the date in `src/data/site.json`. Run `npm run changelog`, then pick three lines from the new version for `news` in the same file: the front page shows them, and the build stops when they're from an older version. The download buttons follow the version. Both jars are in one GitHub release, so both buttons go to the same page.
 2. Other Minecraft, Fabric Loader, Fabric API or owo-lib version? Change `src/content/docs/install.mdx`, and the hero and the Install part of `src/pages/index.astro`.
 3. Read the docs pages of what changed. New pictures? The texts next to Progression and the session card on the front page name amounts from them.
 4. `npm run build` and `npm run check`.

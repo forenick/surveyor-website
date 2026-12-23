@@ -37,6 +37,29 @@
 	.docs-shot { margin-top: 24px; }
 	.docs-shot img { height: auto; outline: 1px solid var(--line); outline-offset: -1px; }
 
+	/* the changelog: a version per row, a click opens it */
+	.versions { margin-block: 40px; border-bottom: 1px solid var(--line); }
+	.versions details { border-top: 1px solid var(--line); }
+	.versions details[open] { padding-bottom: 32px; }
+	.versions summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; padding-block: 16px; cursor: pointer; }
+	.versions summary::-webkit-details-marker { display: none; }
+	.versions .sign { align-self: center; width: 20px; height: 20px; margin-left: auto; color: var(--grey); transition: rotate 0.2s var(--ease); }
+	/* a plus on its side is a cross, so it says close */
+	.versions [open] > summary .sign { rotate: 45deg; }
+	.versions summary:hover :is(time, .sign) { color: var(--snow); }
+	@media (prefers-reduced-motion: no-preference) {
+		.versions [open]::details-content { animation: versions 0.25s var(--ease); }
+		@keyframes versions { from { opacity: 0; } }
+	}
+	.versions h2 { margin: 0; font-size: 20px; }
+	.versions time { color: var(--grey); font-size: 14px; }
+	/* smaller than the version they're in */
+	.versions h3 { margin: 32px 0 0; font-size: 17px; }
+	.versions summary + h3 { margin-top: 8px; }
+	.versions h4 { margin-top: 16px; color: var(--grey); font-size: 14px; }
+	.versions h3 + h4 { margin-top: 8px; }
+	.versions .who { color: var(--grey); }
+
 	.docs-end { margin-top: 72px; font-size: 16px; }
 	.docs-end nav { display: flex; justify-content: space-between; gap: 24px; margin-top: 20px; padding-top: 24px; border-top: 1px solid var(--line); }
 	.docs-end nav a { color: var(--snow); font-weight: 600; text-decoration: none; }

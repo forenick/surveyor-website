@@ -1,0 +1,24 @@
+---
+import "@/styles/docs.css";
+import Base from "@/layouts/Base.astro";
+import Plus from "@tabler/icons/outline/plus.svg";
+import ChangeLine from "@/components/ChangeLine.astro";
+import site from "@/data/site.json";
+import { day, versions } from "@/lib/changelog";
+---
+
+<Base title="What's new | Surveyor for Hypixel SkyBlock" description="What changed in every version of Surveyor, the open source mining mod for Hypixel SkyBlock.">
+	<main id="main" class="docs-text wrap max-w-[760px]! pt-[calc(var(--header)+40px)] print:pt-0">
+		<h1>What's new</h1>
+		<p>What changed in each version of Surveyor. You can get them on <a href={site.download}>GitHub</a>.</p>
+		<div class="versions">
+			{versions.map((v, i) => (
+				<details open={i === 0}>
+					<summary><h2>{v.name}</h2><time datetime={v.date}>{day(v.date)}</time><Plus class="sign" aria-hidden="true" /></summary>
+					{v.blocks.map(({ tag: Tag, text, lines }) => (Tag === "ul" ? <ul>{lines.map((l) => <li><ChangeLine text={l.what} />{l.who && <span class="who"><ChangeLine text={l.who} /></span>}</li>)}</ul> : <Tag>{text}</Tag>))}
+				</details>
+			))}
+		</div>
+		<p class="fine">Older versions are in <a href={`${site.code}/blob/main/CHANGELOG.md`}>the full changelog</a>.</p>
+	</main>
+</Base>

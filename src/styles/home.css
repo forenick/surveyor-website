@@ -105,8 +105,15 @@
 	.box.held::after { border-color: #fff; }
 
 	.pair { display: grid; grid-template-columns: 595px minmax(0, 1fr); gap: 48px; }
-	.more ul { margin-top: var(--head); }
-	.more li { text-wrap: pretty; padding-block: 12px; border-top: 1px solid var(--line); }
+	.even { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.lines { margin-top: var(--head); }
+	.lines li { text-wrap: pretty; padding-block: 12px; border-top: 1px solid var(--line); }
+	/* every name in its own column, two next to each other on a phone */
+	.names { display: grid; grid-template-columns: repeat(auto-fill, minmax(164px, 1fr)); gap: 8px 0; margin-top: var(--head); padding-top: 12px; border-top: 1px solid var(--line); }
+	.names :is(li, a) { display: flex; align-items: center; gap: 8px; }
+	.names a { padding-block: 0; text-decoration-color: transparent; }
+	.names a:hover { color: var(--snow); text-decoration-color: currentColor; }
+	.names svg { color: var(--grey); }
 	.thirds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 48px; margin-block: var(--head); counter-reset: n; }
 	.thirds li { padding-top: 16px; border-top: 1px solid var(--line); text-wrap: pretty; }
 	.thirds h3 { margin-bottom: 4px; font-size: 17px; letter-spacing: 0; line-height: inherit; }
@@ -114,7 +121,7 @@
 	ol.thirds li::before { content: counter(n); display: block; color: var(--snow); font-weight: 600; }
 
 	@media (max-width: 1000px) {
-		.pair { grid-template-columns: minmax(0, 1fr); gap: var(--gap); }
+		.pair, .even { grid-template-columns: minmax(0, 1fr); gap: var(--gap); }
 		.thirds { grid-template-columns: minmax(0, 1fr); }
 		.gem-row { grid-template-columns: repeat(6, 1fr); }
 		.try-stage { grid-template-columns: 420px minmax(0, 1fr); }

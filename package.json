@@ -8,7 +8,8 @@
 		"dev": "astro dev",
 		"build": "astro build && pagefind --site dist",
 		"preview": "astro preview",
-		"check": "node tools/check.mjs"
+		"check": "node tools/check.mjs",
+		"changelog": "node tools/changelog.mjs"
 	},
 	"dependencies": {
 		"@astrojs/mdx": "8.2.1",

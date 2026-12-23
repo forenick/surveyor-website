@@ -5,6 +5,7 @@ import Logo from "@/components/Logo.astro";
 import { Button } from "@/components/starwind/button";
 import Try from "@/components/home/Try.astro";
 import Hud from "@/components/home/Hud.astro";
+import News from "@/components/home/News.astro";
 import site from "@/data/site.json";
 import { pricesDay, rows } from "@/lib/shafts";
 import hero from "@/assets/home/hero.webp";
@@ -103,7 +104,7 @@ if (from("Jade") !== "2 Lapis" || from("Opal") !== "Skip") throw new Error("the 
 			</section>
 			<section class="more" id="more">
 				<h2>More features</h2>
-				<ul>
+				<ul class="lines">
 					<li>A box around the fossil in your shaft</li>
 					<li>Your own drop chances per corpse type</li>
 					<li>A countdown until your portal despawns</li>
@@ -142,6 +143,8 @@ if (from("Jade") !== "2 Lapis" || from("Opal") !== "Skip") throw new Error("the 
 			</p>
 			<p class="fine">{site.version}, {site.released}. It's a beta, so things can break. Tell me on the <a href={site.discord}>Discord</a> when they do.</p>
 		</section>
+
+		<News />
 	</main>
 </Base>
 

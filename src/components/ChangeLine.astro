@@ -1,0 +1,12 @@
+---
+// a line of the changelog, with its `code` and [links](...)
+interface Props {
+	text: string;
+}
+const parts = Astro.props.text.split(/(`[^`]+`|\[[^\]]+\]\([^)]+\))/).map((part) => {
+	const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+	return { link, code: !link && part.startsWith("`") ? part.slice(1, -1) : "", part };
+});
+---
+
+{parts.map(({ link, code, part }) => (link ? <a href={link[2]}>{link[1]}</a> : code ? <code>{code}</code> : part))}
