@@ -13,6 +13,8 @@ interface Props {
 }
 const { title, description, overPicture = false, noindex = false } = Astro.props;
 const url = new URL(Astro.url.pathname, Astro.site);
+// tells search engines that the name of the site is Surveyor
+const named = Astro.url.pathname === "/" && JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: "Surveyor", alternateName: ["Surveyor Mod", "surveyormod.com"], url });
 ---
 
 <!doctype html>
@@ -25,6 +27,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
 		<meta name="theme-color" content="#080a0d" />
 		{noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
 		<link rel="icon" type="image/png" href="/icon.png" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		<link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
 		<meta property="og:type" content="website" />
 		<meta property="og:site_name" content="Surveyor" />
@@ -32,10 +35,14 @@ const url = new URL(Astro.url.pathname, Astro.site);
 		<meta property="og:description" content={description} />
 		<meta property="og:url" content={url} />
 		<meta property="og:image" content={new URL("/share.jpg", Astro.site)} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content="An open source mining mod for Hypixel SkyBlock, over a mineshaft with green glass and Surveyor's HUD" />
 		<meta name="twitter:card" content="summary_large_image" />
+		{named && <script is:inline type="application/ld+json" set:html={named} />}
 	</head>
 	<body>
-		<a class="bg-foreground text-background fixed -top-24 left-6 z-50 rounded-md px-4 py-2.5 focus:top-3" href="#main">Skip to the page</a>
+		<a class="bg-foreground text-background fixed -top-24 left-6 z-50 rounded-md px-4 py-2.5 focus:top-3 print:hidden" href="#main">Skip to the page</a>
 		<Header overPicture={overPicture} />
 		<slot />
 		<Footer />
