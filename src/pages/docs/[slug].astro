@@ -16,10 +16,10 @@ const { Content, headings } = await render(doc);
 const parts = headings.filter((h) => h.depth === 2);
 ---
 
-<Base title={`${doc.data.title} | Surveyor docs`} description={doc.data.description}>
+<Base title={`${doc.data.title} | Surveyor for Hypixel SkyBlock`} description={doc.data.description}>
 	<div class="docs wrap">
 		<div class="docs-side">
-			<Search />
+			<search><Search /></search>
 			<details class="docs-pages">
 				<summary>All pages</summary>
 				<DocsNav docs={docs} current={doc.id} />
@@ -50,13 +50,32 @@ const parts = headings.filter((h) => h.depth === 2);
 	// marks the part you're reading in the list on the right
 	const links = new Map([...document.querySelectorAll<HTMLAnchorElement>(".docs-parts a")].map((a) => [a.hash.slice(1), a]));
 	const heads = [...document.querySelectorAll<HTMLElement>(".docs-text h2")];
+	// the last parts can't reach the top of the screen, so a part you picked counts until you scroll on by yourself
+	let picked = "";
 	function mark() {
-		const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
-		const now = atEnd ? heads.at(-1) : heads.findLast((h) => h.getBoundingClientRect().top < 140);
-		for (const [id, a] of links) a.toggleAttribute("aria-current", id === now?.id);
+		const atEnd = scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+		const now = picked || (atEnd ? heads.at(-1) : heads.findLast((h) => h.getBoundingClientRect().top < 140))?.id;
+		for (const [id, a] of links) id === now ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current");
 	}
+	const pick = () => { picked = links.has(location.hash.slice(1)) ? location.hash.slice(1) : ""; mark(); };
 	if (links.size) {
 		addEventListener("scroll", mark, { passive: true });
-		mark();
+		addEventListener("hashchange", pick);
+		for (const type of ["wheel", "touchmove", "keydown"]) addEventListener(type, () => { picked = ""; }, { passive: true });
+		for (const a of links.values()) a.addEventListener("click", () => setTimeout(pick));
+		pick();
 	}
+
+	// a wide picture scrolls on a phone. only then the keyboard has to reach it
+	const wide = [...document.querySelectorAll<HTMLElement>(".docs-shot.scrolls")];
+	const reach = () => {
+		for (const shot of wide) {
+			const scrolls = shot.scrollWidth > shot.clientWidth;
+			shot.toggleAttribute("tabindex", scrolls);
+			if (scrolls) shot.tabIndex = 0;
+			for (const [name, value] of [["role", "group"], ["aria-label", "Picture, scrolls sideways"]]) scrolls ? shot.setAttribute(name, value) : shot.removeAttribute(name);
+		}
+	};
+	addEventListener("resize", reach);
+	reach();
 </script>

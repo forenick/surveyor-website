@@ -15,6 +15,6 @@ const { src, width, height } = file.default;
 const SHRINKS = 560;
 ---
 
-<div class:list={["docs-shot", width > SHRINKS && "scrolls"]} tabindex={width > SHRINKS ? 0 : undefined}>
+<div class:list={["docs-shot", width > SHRINKS && "scrolls"]}>
 	<img {src} {width} {height} {alt} loading="lazy" />
 </div>

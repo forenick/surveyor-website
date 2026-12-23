@@ -6,12 +6,13 @@ import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/
 
 <Dialog>
 	<DialogTrigger class={button({ variant: "quiet", size: "sm", class: "w-full justify-start" })} data-search-open>
-		<Glass /> Search <kbd class="text-muted-foreground ml-auto font-sans text-sm max-[1000px]:hidden">Ctrl K</kbd>
+		<Glass /> Search <kbd class="text-muted-foreground ml-auto font-sans text-sm max-[1001px]:hidden">Ctrl K</kbd>
 	</DialogTrigger>
 	<DialogContent>
 		<DialogTitle class="sr-only">Search the docs</DialogTitle>
 		<input class="text-foreground placeholder:text-muted-foreground block h-15 w-full bg-transparent pr-14 pl-5 text-lg outline-none" type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false" autofocus data-search />
-		<div class="search-found" data-search-found aria-live="polite"></div>
+		<p class="sr-only" role="status" data-search-count></p>
+		<div class="search-found" data-search-found></div>
 	</DialogContent>
 </Dialog>
 
@@ -29,6 +30,8 @@ import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/
 	const open = document.querySelector<HTMLElement>("[data-search-open]")!;
 	const input = document.querySelector<HTMLInputElement>("[data-search]")!;
 	const found = document.querySelector<HTMLElement>("[data-search-found]")!;
+	// only the number is read out loud, not the whole list after every letter
+	const count = document.querySelector<HTMLElement>("[data-search-count]")!;
 	let engine: Promise<Pagefind> | undefined;
 	// built after the site, so the bundler can't know it
 	const index = "/pagefind/pagefind.js";
@@ -36,15 +39,16 @@ import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/
 
 	open.addEventListener("pointerenter", () => load().catch(() => {}));
 	document.addEventListener("keydown", (e) => {
-		if (e.key !== "k" || !(e.ctrlKey || e.metaKey)) return;
+		if (e.key.toLowerCase() !== "k" || !(e.ctrlKey || e.metaKey)) return;
 		e.preventDefault();
-		if (!input.checkVisibility()) open.click();
+		if (!input.getClientRects().length) open.click();
 	});
 
 	function say(text: string) {
 		const p = document.createElement("p");
 		p.textContent = text;
 		found.replaceChildren(p);
+		count.textContent = text;
 	}
 	input.addEventListener("input", async () => {
 		const words = input.value.trim();
@@ -55,6 +59,7 @@ import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/
 			const pages = await Promise.all(answer.results.slice(0, 6).map((r) => r.data()));
 			if (words !== input.value.trim()) return;
 			if (!pages.length) return say(`Nothing found for "${words}"`);
+			count.textContent = `${pages.length} ${pages.length === 1 ? "page" : "pages"} found`;
 			found.replaceChildren(...pages.map((page) => {
 				const part = page.sub_results[0] ?? { ...page, title: page.meta.title };
 				const a = document.createElement("a");
@@ -73,7 +78,17 @@ import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/
 	});
 	// a hit on this same page only moves it, so the dialog has to close by itself
 	found.addEventListener("click", (e) => {
-		if ((e.target as Element).closest("a")) document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+		const hit = (e.target as Element).closest("a");
+		if (!hit) return;
+		if (hit.pathname === location.pathname) {
+			// the dialog gives the focus back to its button, the reader belongs at the part they picked
+			const part = document.getElementById(decodeURIComponent(hit.hash.slice(1))) ?? document.querySelector("h1")!;
+			open.closest("[data-slot=dialog]")!.addEventListener("starwind:close-complete", () => {
+				part.tabIndex = -1;
+				part.focus({ preventScroll: true });
+			}, { once: true });
+		}
+		document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
 	});
 	const hits = () => [...found.querySelectorAll<HTMLAnchorElement>("a")];
 	input.addEventListener("keydown", (e) => {
