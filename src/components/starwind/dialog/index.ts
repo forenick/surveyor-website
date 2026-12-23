@@ -7,7 +7,6 @@ import DialogHeader from "./DialogHeader.astro";
 import DialogTitle from "./DialogTitle.astro";
 import DialogTrigger from "./DialogTrigger.astro";
 import {
-  dialogBackdrop,
   dialogCloseButton,
   dialogContent,
   dialogDescription,
@@ -17,7 +16,6 @@ import {
 } from "./variants";
 
 const DialogVariants = {
-  dialogBackdrop,
   dialogCloseButton,
   dialogContent,
   dialogDescription,

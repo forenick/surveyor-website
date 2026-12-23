@@ -47,6 +47,8 @@ const parts = headings.filter((h) => h.depth === 2);
 </Base>
 
 <script>
+	import "@/lib/swipe";
+
 	// marks the part you're reading in the list on the right
 	const links = new Map([...document.querySelectorAll<HTMLAnchorElement>(".docs-parts a")].map((a) => [a.hash.slice(1), a]));
 	const heads = [...document.querySelectorAll<HTMLElement>(".docs-text h2")];
@@ -65,17 +67,4 @@ const parts = headings.filter((h) => h.depth === 2);
 		for (const a of links.values()) a.addEventListener("click", () => setTimeout(pick));
 		pick();
 	}
-
-	// a wide picture scrolls on a phone. only then the keyboard has to reach it
-	const wide = [...document.querySelectorAll<HTMLElement>(".docs-shot.scrolls")];
-	const reach = () => {
-		for (const shot of wide) {
-			const scrolls = shot.scrollWidth > shot.clientWidth;
-			shot.toggleAttribute("tabindex", scrolls);
-			if (scrolls) shot.tabIndex = 0;
-			for (const [name, value] of [["role", "group"], ["aria-label", "Picture, scrolls sideways"]]) scrolls ? shot.setAttribute(name, value) : shot.removeAttribute(name);
-		}
-	};
-	addEventListener("resize", reach);
-	reach();
 </script>

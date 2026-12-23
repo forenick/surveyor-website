@@ -9,45 +9,50 @@ const cell = gem.cells[START.lapis];
 if (cell.state !== "MINE") throw new Error("the page opens on a shaft to mine, pick another one in shafts.ts");
 ---
 
-<section class="try scene" id="try" data-try>
-	<div class="scene-pic try-pics" aria-hidden="true">
-		{rows.map((r, i) => {
-			const src = pic(`gem-${r.name.toLowerCase()}`);
-			return i === START.gem ? <img class="on" src={src} alt="" loading="lazy" /> : <img data-src={src} alt="" />;
-		})}
-	</div>
-	<div class="wrap">
-		<header>
-			<h2>Pick a shaft</h2>
-			<p>Choose a gem and how many Lapis corpses you loot. In the game you get the same answer as a title when you enter a shaft, worked out from your own mining.</p>
-		</header>
-		<div class="try-say" aria-live="polite">
-			<p class="try-ask"><span data-article>{article(gem.name)}</span> <span data-gem>{gem.name}</span> shaft with <span data-lapis>{corpses(START.lapis)}</span>.</p>
-			<p class:list={["try-verdict", VERDICT_CLASS[cell.state]]} data-verdict>{VERDICT[cell.state]}</p>
-			<p class="try-why" data-why>{why(cell)}</p>
+<section class="wrap" id="try" data-try>
+	<header>
+		<h2>Pick a shaft</h2>
+		<p>Pick a gem and loot some Lapis corpses. When you enter a shaft in the game you get the same answer as a title, worked out from your own mining.</p>
+	</header>
+	<fieldset class="gems">
+		<legend class="sr-only">Gem</legend>
+		<div class="gem-row">
+			{rows.map((r, i) => (
+				<label style={`--gem:${GEM_COLOR[r.name]}`}>
+					<input type="radio" name="gem" value={i} checked={i === START.gem} autocomplete="off" />
+					<span><img src={pic(`thumb-${r.name.toLowerCase()}`)} alt="" width="160" height="100" loading="lazy" />{r.name}</span>
+				</label>
+			))}
 		</div>
-		<fieldset class="corpses">
-			<legend>Click the Lapis corpses you loot</legend>
-			<div>
-				{[0, 1, 2, 3].map((i) => (
-					<button type="button" class="corpse" aria-label={`Lapis corpse ${i + 1}, looted`} aria-pressed={i < START.lapis ? "true" : "false"}>
-						<img class="off" src={pic(`corpse-${i}-0`)} alt="" width="260" height="420" loading="lazy" />
-						<img class="on" src={pic(`corpse-${i}-1`)} alt="" width="260" height="420" loading="lazy" />
-					</button>
-				))}
+	</fieldset>
+	<div class="try-stage">
+		<div class="try-pics" aria-hidden="true">
+			{rows.map((r, i) => {
+				const src = pic(`gem-${r.name.toLowerCase()}`);
+				return i === START.gem ? <img class="on" src={src} alt="" loading="lazy" /> : <img data-src={src} alt="" />;
+			})}
+		</div>
+		<div class="try-panel">
+			<div aria-live="polite">
+				<p class="try-ask"><span data-article>{article(gem.name)}</span> <span data-gem>{gem.name}</span> shaft with <span data-lapis>{corpses(START.lapis)}</span>.</p>
+				<p class:list={["try-verdict", VERDICT_CLASS[cell.state]]} data-verdict>{VERDICT[cell.state]}</p>
+				<p class="try-why" data-why>{why(cell)}</p>
 			</div>
-		</fieldset>
-		<fieldset class="gems">
-			<legend class="sr-only">Gem</legend>
-			<div class="gem-row">
-				{rows.map((r, i) => (
-					<label style={`--gem:${GEM_COLOR[r.name]}`}>
-						<input type="radio" name="gem" value={i} checked={i === START.gem} autocomplete="off" />
-						<span><img src={pic(`thumb-${r.name.toLowerCase()}`)} alt="" width="160" height="100" loading="lazy" />{r.name}</span>
-					</label>
-				))}
-			</div>
-		</fieldset>
+			<fieldset class="corpses">
+				<legend>Click the corpses you loot</legend>
+				<div>
+					{[0, 1, 2, 3].map((i) => (
+						<button type="button" class="corpse" aria-pressed={i < START.lapis ? "true" : "false"}>
+							<img class="off" src={pic(`corpse-${i}-0`)} alt="" width="260" height="420" loading="lazy" />
+							<img class="on" src={pic(`corpse-${i}-1`)} alt="" width="260" height="420" loading="lazy" />
+							<span class="sr-only">Lapis corpse {i + 1}</span>
+							<small>With {i + 1}</small>
+							<span class={VERDICT_CLASS[gem.cells[i + 1].state]} data-gain>{gem.cells[i + 1].gain}</span>
+						</button>
+					))}
+				</div>
+			</fieldset>
+		</div>
 	</div>
 </section>
 
@@ -58,6 +63,7 @@ if (cell.state !== "MINE") throw new Error("the page opens on a shaft to mine, p
 	const text = (name: string) => root.querySelector<HTMLElement>(`[data-${name}]`)!;
 	const pics = [...root.querySelectorAll<HTMLImageElement>(".try-pics img")];
 	const bodies = [...root.querySelectorAll<HTMLButtonElement>(".corpse")];
+	const gains = [...root.querySelectorAll<HTMLElement>("[data-gain]")];
 	const gems = [...root.querySelectorAll<HTMLInputElement>(".gem-row input")];
 	const calm = matchMedia("(prefers-reduced-motion: reduce)");
 	let { gem, lapis } = START;
@@ -76,7 +82,12 @@ if (cell.state !== "MINE") throw new Error("the page opens on a shaft to mine, p
 		text("verdict").textContent = VERDICT[cell.state];
 		text("verdict").className = `try-verdict ${VERDICT_CLASS[cell.state]}`;
 		text("why").textContent = why(cell);
-		bodies.forEach((b, i) => b.setAttribute("aria-pressed", String(i < lapis)));
+		bodies.forEach((b, i) => {
+			b.setAttribute("aria-pressed", String(i < lapis));
+			// what you'd make with this one and the ones before it
+			gains[i].textContent = row.cells[i + 1].gain;
+			gains[i].className = VERDICT_CLASS[row.cells[i + 1].state];
+		});
 		// the old shaft stays until the new one is there, unless another one was picked meanwhile
 		load(gem).then((ok) => { if (ok && now === gem) pics.forEach((p, i) => p.classList.toggle("on", i === gem)); });
 	}

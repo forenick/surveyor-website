@@ -1,4 +1,5 @@
 {
+	"pricesDay": "23 December 2026",
 	"yellowUpTo": "5% of its coins",
 	"rows": [
 		{
@@ -7,15 +8,15 @@
 			"cells": [
 				{
 					"state": "CLOSE",
-					"gain": "+310.9k"
+					"gain": "+356.3k"
 				},
 				{
 					"state": "MINE",
-					"gain": "+961.2k"
+					"gain": "+1.0M"
 				},
 				{
 					"state": "MINE",
-					"gain": "+1.6M"
+					"gain": "+1.7M"
 				},
 				{
 					"state": "MINE",
@@ -23,7 +24,7 @@
 				},
 				{
 					"state": "MINE",
-					"gain": "+2.9M"
+					"gain": "+3.0M"
 				}
 			]
 		},
@@ -33,15 +34,15 @@
 			"cells": [
 				{
 					"state": "SKIP",
-					"gain": "-328.7k"
+					"gain": "-360.8k"
 				},
 				{
 					"state": "CLOSE",
-					"gain": "+282.4k"
+					"gain": "+253.5k"
 				},
 				{
 					"state": "MINE",
-					"gain": "+893.4k"
+					"gain": "+867.8k"
 				},
 				{
 					"state": "MINE",
@@ -59,15 +60,15 @@
 			"cells": [
 				{
 					"state": "SKIP",
-					"gain": "-270.1k"
+					"gain": "-289.9k"
 				},
 				{
 					"state": "CLOSE",
-					"gain": "+344.6k"
+					"gain": "+328.8k"
 				},
 				{
 					"state": "MINE",
-					"gain": "+959.2k"
+					"gain": "+947.4k"
 				},
 				{
 					"state": "MINE",
@@ -85,15 +86,15 @@
 			"cells": [
 				{
 					"state": "SKIP",
-					"gain": "-385.2k"
+					"gain": "-453.3k"
 				},
 				{
 					"state": "CLOSE",
-					"gain": "+217.0k"
+					"gain": "+149.9k"
 				},
 				{
 					"state": "MINE",
-					"gain": "+819.2k"
+					"gain": "+753.1k"
 				},
 				{
 					"state": "MINE",
@@ -111,15 +112,15 @@
 			"cells": [
 				{
 					"state": "SKIP",
-					"gain": "-378.6k"
+					"gain": "-392.4k"
 				},
 				{
 					"state": "CLOSE",
-					"gain": "+229.4k"
+					"gain": "+219.9k"
 				},
 				{
 					"state": "MINE",
-					"gain": "+837.4k"
+					"gain": "+832.3k"
 				},
 				{
 					"state": "MINE",
@@ -137,49 +138,49 @@
 			"cells": [
 				{
 					"state": "SKIP",
-					"gain": "-790.7k"
+					"gain": "-949.0k"
 				},
 				{
 					"state": "SKIP",
-					"gain": "-208.0k"
+					"gain": "-370.8k"
 				},
 				{
 					"state": "CLOSE",
-					"gain": "+374.7k"
+					"gain": "+207.4k"
 				},
 				{
 					"state": "MINE",
-					"gain": "+957.4k"
+					"gain": "+785.6k"
 				},
 				{
 					"state": "MINE",
-					"gain": "+1.5M"
+					"gain": "+1.4M"
 				}
 			]
 		},
 		{
 			"name": "Amber",
-			"mineFrom": "3 Lapis",
+			"mineFrom": "2 Lapis",
 			"cells": [
 				{
 					"state": "SKIP",
-					"gain": "-884.4k"
-				},
-				{
-					"state": "SKIP",
-					"gain": "-358.4k"
+					"gain": "-239.3k"
 				},
 				{
 					"state": "CLOSE",
-					"gain": "+167.7k"
+					"gain": "+331.1k"
 				},
 				{
 					"state": "MINE",
-					"gain": "+693.7k"
+					"gain": "+901.5k"
 				},
 				{
 					"state": "MINE",
-					"gain": "+1.2M"
+					"gain": "+1.5M"
+				},
+				{
+					"state": "MINE",
+					"gain": "+2.0M"
 				}
 			]
 		},
@@ -188,12 +189,12 @@
 			"mineFrom": "1 Lapis",
 			"cells": [
 				{
-					"state": "CLOSE",
-					"gain": "+8.8k"
+					"state": "SKIP",
+					"gain": "-17.2k"
 				},
 				{
 					"state": "MINE",
-					"gain": "+599.4k"
+					"gain": "+576.7k"
 				},
 				{
 					"state": "MINE",
@@ -215,23 +216,23 @@
 			"cells": [
 				{
 					"state": "SKIP",
-					"gain": "-2.0M"
+					"gain": "-1.8M"
 				},
 				{
 					"state": "SKIP",
-					"gain": "-1.5M"
+					"gain": "-1.4M"
 				},
 				{
 					"state": "SKIP",
-					"gain": "-994.0k"
+					"gain": "-859.6k"
 				},
 				{
 					"state": "SKIP",
-					"gain": "-513.7k"
+					"gain": "-367.5k"
 				},
 				{
-					"state": "SKIP",
-					"gain": "-33.3k"
+					"state": "CLOSE",
+					"gain": "+124.6k"
 				}
 			]
 		},
@@ -241,23 +242,23 @@
 			"cells": [
 				{
 					"state": "SKIP",
-					"gain": "-409.6k"
+					"gain": "-211.9k"
 				},
 				{
 					"state": "CLOSE",
-					"gain": "+196.5k"
+					"gain": "+411.6k"
 				},
 				{
 					"state": "MINE",
-					"gain": "+802.6k"
+					"gain": "+1.0M"
 				},
 				{
 					"state": "MINE",
-					"gain": "+1.4M"
+					"gain": "+1.7M"
 				},
 				{
 					"state": "MINE",
-					"gain": "+2.0M"
+					"gain": "+2.3M"
 				}
 			]
 		},
@@ -267,8 +268,30 @@
 			"cells": [
 				{
 					"state": "SKIP",
-					"gain": "-2.4M"
+					"gain": "-2.5M"
 				},
+				{
+					"state": "SKIP",
+					"gain": "-2.0M"
+				},
+				{
+					"state": "SKIP",
+					"gain": "-1.5M"
+				},
+				{
+					"state": "SKIP",
+					"gain": "-1.0M"
+				},
+				{
+					"state": "SKIP",
+					"gain": "-535.6k"
+				}
+			]
+		},
+		{
+			"name": "Ruby",
+			"mineFrom": "Skip",
+			"cells": [
 				{
 					"state": "SKIP",
 					"gain": "-1.9M"
@@ -279,37 +302,15 @@
 				},
 				{
 					"state": "SKIP",
-					"gain": "-935.3k"
+					"gain": "-926.5k"
 				},
 				{
 					"state": "SKIP",
-					"gain": "-450.7k"
-				}
-			]
-		},
-		{
-			"name": "Ruby",
-			"mineFrom": "4 Lapis",
-			"cells": [
-				{
-					"state": "SKIP",
-					"gain": "-1.3M"
-				},
-				{
-					"state": "SKIP",
-					"gain": "-741.4k"
-				},
-				{
-					"state": "SKIP",
-					"gain": "-198.1k"
+					"gain": "-418.4k"
 				},
 				{
 					"state": "CLOSE",
-					"gain": "+345.3k"
-				},
-				{
-					"state": "MINE",
-					"gain": "+888.7k"
+					"gain": "+89.7k"
 				}
 			]
 		}

@@ -3,26 +3,39 @@ import scene from "@/assets/home/hud-scene.webp";
 import money from "@/assets/mod/hud-money.webp";
 import spawn from "@/assets/mod/hud-spawn.webp";
 import consumables from "@/assets/mod/hud-consumables.webp";
+const BOXES = [
+	{ pic: money, name: "Session profit", at: "left bottom", desk: true },
+	{ pic: spawn, name: "Spawn timer", at: "right top", small: "left top" },
+	{ pic: consumables, name: "Active consumables", at: "right bottom" },
+];
+const move = "M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3";
 ---
 
-<section class="hud scene" id="hud" data-hud>
-	<div class="scene-pic"><img src={scene.src} alt="" width="1920" height="1000" loading="lazy" /></div>
-	<div class="wrap" data-head><header>
-		<h2>HUD editor</h2>
-		<p>Drag these boxes around. It works the same in the game, where you also pick which lines are in them.</p>
-	</header></div>
-	<button type="button" class="box desk" data-at="left bottom" aria-label="Session profit, move with the arrow keys"><img src={money.src} width="360" height="258" alt="" draggable="false" /></button>
-	<button type="button" class="box" data-at="right top" data-at-small="left middle" aria-label="Spawn timer, move with the arrow keys"><img src={spawn.src} width="160" height="104" alt="" draggable="false" /></button>
-	<button type="button" class="box" data-at="right bottom" aria-label="Active consumables, move with the arrow keys"><img src={consumables.src} width="218" height="110" alt="" draggable="false" /></button>
+<section id="hud">
+	<header class="wrap">
+		<h2>Your HUD, where you want it</h2>
+		<p>Drag a box, it snaps to the others. Edit HUD in the game works the same, and there you also pick the lines, from shaft pity to ping. The numbers here are examples.</p>
+	</header>
+	<div class="stage" data-hud>
+		<img src={scene.src} alt="" width="1920" height="1000" loading="lazy" />
+		{BOXES.map((b) => (
+			<button type="button" class:list={["box", b.desk && "desk"]} data-at={b.at} data-at-small={b.small} aria-label={`${b.name}, move with the arrow keys`}>
+				<img src={b.pic.src} width={b.pic.width} height={b.pic.height} alt="" draggable="false" />
+				<span class="grip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={move} /></svg>Drag</span>
+			</button>
+		))}
+	</div>
 </section>
 
 <script>
-	const EDGE = 16, SNAP = 8, STEP = 10;
+	const EDGE = 16, FROM = 40, SNAP = 8, STEP = 10;
 	const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-STEP, 0], ArrowRight: [STEP, 0], ArrowUp: [0, -STEP], ArrowDown: [0, STEP] };
 	const stage = document.querySelector<HTMLElement>("[data-hud]")!;
 	const boxes = [...stage.querySelectorAll<HTMLElement>(".box")].map((el) => ({ el, x: 0, y: 0, moved: false, grab: null as null | [number, number] }));
 	type Box = (typeof boxes)[number];
 
+	// the signs on the boxes go once you know
+	const known = () => stage.classList.add("known");
 	const inside = (v: number, room: number) => Math.max(EDGE, Math.min(room - EDGE, v));
 	function place(b: Box, x: number, y: number) {
 		b.x = inside(x, stage.clientWidth - b.el.offsetWidth);
@@ -35,13 +48,12 @@ import consumables from "@/assets/mod/hud-consumables.webp";
 		return v;
 	}
 	// the boxes start in line with the text, not at the side of the screen
-	const head = stage.querySelector<HTMLElement>("[data-head]")!;
+	const head = stage.previousElementSibling as HTMLElement;
 	function start(b: Box): [number, number] {
 		const [side, height] = ((stage.clientWidth <= 760 && b.el.dataset.atSmall) || b.el.dataset.at!).split(" ");
-		const bottom = stage.clientHeight - parseFloat(getComputedStyle(stage).paddingBottom) - b.el.offsetHeight;
 		return [
 			side === "left" ? head.offsetLeft : head.offsetLeft + head.offsetWidth - b.el.offsetWidth,
-			height === "top" ? head.offsetTop : height === "bottom" ? bottom : (head.offsetTop + head.offsetHeight + bottom) / 2 - b.el.offsetHeight / 2,
+			height === "top" ? FROM : stage.clientHeight - FROM - b.el.offsetHeight,
 		];
 	}
 	function layout() {
@@ -61,6 +73,7 @@ import consumables from "@/assets/mod/hud-consumables.webp";
 			if (!b.grab) return;
 			const others = boxes.filter((o) => o !== b && o.el.offsetWidth);
 			b.moved = true;
+			known();
 			place(b, snap(e.clientX - b.grab[0], b.el.offsetWidth, others.flatMap((o) => [o.x, o.x + o.el.offsetWidth])),
 				snap(e.clientY - b.grab[1], b.el.offsetHeight, others.flatMap((o) => [o.y, o.y + o.el.offsetHeight])));
 		});
@@ -70,9 +83,16 @@ import consumables from "@/assets/mod/hud-consumables.webp";
 			if (!step) return;
 			e.preventDefault();
 			b.moved = true;
+			known();
 			place(b, b.x + step[0], b.y + step[1]);
 		});
 	}
 	addEventListener("resize", layout);
 	layout();
+	// the boxes move a bit by themselves the first time you see them
+	new IntersectionObserver(([seen], watch) => {
+		if (!seen.isIntersecting) return;
+		stage.classList.add("seen");
+		watch.disconnect();
+	}, { threshold: 0.7 }).observe(stage);
 </script>

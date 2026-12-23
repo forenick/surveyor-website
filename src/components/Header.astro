@@ -2,21 +2,18 @@
 import Logo from "./Logo.astro";
 import site from "@/data/site.json";
 
-interface Props {
-	overPicture?: boolean;
-}
-const { overPicture = false } = Astro.props;
 const LINKS = [
 	{ href: "/#journal", text: "Features" },
 	{ href: "/#safe", text: "Is it safe?" },
 	{ href: "/docs/install/", text: "Docs" },
+	{ href: "/#install", text: "Download" },
 ];
 const inDocs = Astro.url.pathname.startsWith("/docs/");
 const link = "text-foreground flex items-center gap-2 py-2 decoration-transparent decoration-2 underline-offset-[7px] hover:decoration-current";
 ---
 
-<header class:list={["fixed inset-x-0 top-0 z-20 transition-colors duration-200 print:hidden", !overPicture && "bg-background"]} data-header={overPicture ? "" : undefined}>
-	<nav class="wrap flex h-16 items-center justify-between" aria-label="Site">
+<header class="bg-background fixed inset-x-0 top-0 z-20 print:hidden">
+	<nav class="wrap flex h-(--header) items-center justify-between" aria-label="Site">
 		<a class="text-foreground flex items-center gap-2.5 text-lg font-semibold tracking-[-0.015em] no-underline" href="/">
 			<img src="/icon.png" alt="" width="28" height="28" />Surveyor
 		</a>
@@ -39,12 +36,6 @@ const link = "text-foreground flex items-center gap-2 py-2 decoration-transparen
 </header>
 
 <script>
-	const header = document.querySelector("[data-header]");
-	if (header) {
-		const onScroll = () => header.classList.toggle("bg-background", scrollY > 24);
-		addEventListener("scroll", onScroll, { passive: true });
-		onScroll();
-	}
 	const menu = document.querySelector<HTMLDetailsElement>("[data-menu]")!;
 	document.addEventListener("click", (e) => {
 		const at = e.target as Element;

@@ -6,6 +6,8 @@ export interface Cell {
 	gain: string;
 }
 
+/** the day of the Bazaar prices in the pictures and the numbers */
+export const pricesDay = calculator.pricesDay;
 export const rows = calculator.rows as { name: string; mineFrom: string; cells: Cell[] }[];
 export const START = { gem: rows.findIndex((r) => r.name === "Amber"), lapis: 3 };
 

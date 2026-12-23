@@ -1,12 +1,10 @@
 {
 	"version": "0.30.0-beta.4",
 	"released": "20 December 2026",
-	"minecraft": "26.2 and 26.3",
 	"download": "https://github.com/forenick/surveyor/releases",
 	"code": "https://github.com/forenick/surveyor",
 	"discord": "https://discord.gg/5zt9YnW44d",
 	"maker": "https://github.com/forenick",
 	"email": "contact@surveyormod.com",
-	"siteRepo": "https://github.com/forenick/surveyor-website",
-	"pricesDay": "23 December 2026"
+	"siteRepo": "https://github.com/forenick/surveyor-website"
 }

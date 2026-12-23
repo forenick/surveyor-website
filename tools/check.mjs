@@ -7,6 +7,7 @@ import fs from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
+import sharp from "sharp";
 
 const EDGE = process.env.EDGE ?? "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".png": "image/png", ".woff2": "font/woff2", ".json": "application/json", ".wasm": "application/wasm", ".xml": "application/xml" };
@@ -96,7 +97,7 @@ async function open(url, width, height) {
 async function look(page, width) {
 	const tab = await open(page, width, width < 600 ? 812 : 900);
 	expect(`${page} at ${width} scrolls sideways`, !(await tab.run(`document.documentElement.scrollWidth > ${width}`)));
-	const outside = await tab.run(`[...document.querySelectorAll("main :is(h1, h2, p, li, td, a, img)")].filter((e) => e.checkVisibility() && !e.closest(".docs-shot, .gem-row, .hero-scene, .try-pics") && e.getBoundingClientRect().right > ${width} + 1).map((e) => e.tagName + " " + e.textContent.slice(0, 30))`);
+	const outside = await tab.run(`[...document.querySelectorAll("main :is(h1, h2, p, li, td, a, img)")].filter((e) => e.checkVisibility() && !e.closest(".swipe, .gem-row, .hero-scene, .try-pics") && e.getBoundingClientRect().right > ${width} + 1).map((e) => e.tagName + " " + e.textContent.slice(0, 30))`);
 	expect(`${page} at ${width} runs off the side`, !outside.length, outside.slice(0, 3).join(", "));
 	const bad = await tab.run(`(async () => { document.querySelectorAll("img[loading=lazy]").forEach((i) => (i.loading = "eager")); for (let n = 0; n < 40 && [...document.images].some((i) => i.src && !i.complete); n++) await new Promise((r) => setTimeout(r, 100));
 		return [...document.images].filter((i) => (i.src && !i.naturalWidth) || !i.hasAttribute("alt")).map((i) => i.src) })()`);
@@ -108,9 +109,11 @@ async function look(page, width) {
 	expect(`${page} at ${width} has text under a HUD box`, !covered.length, covered.join(", "));
 	const faint = await tab.run(`(() => {
 		const light = (c) => { const [r, g, b] = c.match(/[\\d.]+/g).map((v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05; };
-		const page = light(getComputedStyle(document.body).backgroundColor);
+		// the nearest background behind a text, the page's own if there's none
+		const behind = (e) => { for (let at = e; at; at = at.parentElement) { const c = getComputedStyle(at).backgroundColor; if (/^rgb\\(/.test(c)) return light(c); } };
+		const contrast = (a, b) => Math.max(a, b) / Math.min(a, b);
 		const texts = [...document.querySelectorAll("main :is(h1, h2, p, li, td, th, dd, dt, a, span, summary)")].filter((e) => e.checkVisibility() && !e.closest("[data-slot=button]")).flatMap((e) => [getComputedStyle(e).color, getComputedStyle(e, "::before").content.includes("counter") ? getComputedStyle(e, "::before").color : null].map((c) => [e, c]));
-		return [...new Set(texts.filter(([, c]) => c?.startsWith("rgb") && light(c) / page < 4.5).map(([e]) => e.textContent.trim().slice(0, 30)))];
+		return [...new Set(texts.filter(([e, c]) => c?.startsWith("rgb") && contrast(light(c), behind(e)) < 4.5).map(([e]) => e.textContent.trim().slice(0, 30)))];
 	})()`);
 	expect(`${page} at ${width} has text that's hard to read`, !faint.length, faint.slice(0, 3).join(", "));
 	if (width < 600) {
@@ -118,7 +121,7 @@ async function look(page, width) {
 		expect(`${page} has links too small to tap`, !small.length, small.join(", "));
 	}
 	if (shots) {
-		await wait(1700);
+		await wait(page === "/" ? 1700 : 0);
 		const height = await tab.run("document.documentElement.scrollHeight");
 		const r = await tab.send("Page.captureScreenshot", { format: "jpeg", quality: 85, captureBeyondViewport: true, clip: { x: 0, y: 0, width, height, scale: 1 } });
 		fs.mkdirSync(shots, { recursive: true });
@@ -147,6 +150,12 @@ async function tryShaft() {
 		const shown = () => tab.run(`[...document.querySelectorAll(".try-pics img")].map((p, i) => (p.classList.contains("on") ? i : "")).join("")`);
 		for (let i = 0; i < 40 && (await shown()) !== String(gem); i++) await wait(50);
 		expect("shaft picture", (await shown()) === String(gem), rows[gem].name);
+	}
+	for (const width of [1440, 1001, 820, 375, 320]) {
+		const page = await open("/", width, 900);
+		const heights = await page.run(`(() => { const part = document.querySelector("[data-try]"), seen = new Set(); for (const gem of part.querySelectorAll(".gem-row input")) { gem.click(); for (const body of [...part.querySelectorAll(".corpse")].reverse()) { body.click(); seen.add(part.offsetHeight); } } return [...seen]; })()`);
+		expect(`shaft to try keeps its height at ${width}`, heights.length === 1, heights.join(", "));
+		await page.close();
 	}
 	expect("shaft to try errors", !tab.errors.length, tab.errors.join());
 	await tab.close();
@@ -192,6 +201,10 @@ async function outside() {
 	const feed = await fetch(`${site.code}/releases.atom`).then((r) => r.text());
 	const newest = feed.match(/releases\/tag\/v?([^"+%]+)/)?.[1];
 	expect("site.json has the newest release", newest === site.version, `newest is ${newest}, the site says ${site.version}`);
+	for (const link of fs.readFileSync("dist/index.html", "utf8").match(/https:[^"]+\/releases\/tag\/[^"]+/g)) {
+		const { status } = await fetch(link);
+		expect("the download button's page exists", status === 200, `${link} gives ${status}`);
+	}
 	for (const [file, text] of [["site.json", JSON.stringify(site)], ...fs.readdirSync("src/content/docs").map((f) => [f, fs.readFileSync(`src/content/docs/${f}`, "utf8")])]) {
 		for (const [, code] of text.matchAll(/discord\.gg\/(\w+)/g)) {
 			const invite = await fetch(`https://discord.com/api/v10/invites/${code}?with_expiration=true`).then((r) => r.json());
@@ -210,9 +223,15 @@ async function outside() {
 async function search() {
 	const tab = await open("/docs/install/", 1440, 900);
 	const shown = () => tab.run(`document.querySelector("[data-search]").checkVisibility()`);
+	const bright = async () => {
+		const { data } = await tab.send("Page.captureScreenshot", { clip: { x: 0, y: 0, width: 1440, height: 64, scale: 1 } });
+		return (await sharp(Buffer.from(data, "base64")).greyscale().stats()).channels[0].max;
+	};
+	const before = await bright();
 	await tab.key("k", { modifiers: 2, code: "KeyK", windowsVirtualKeyCode: 75 });
 	await wait(300);
 	expect("Ctrl+K opens search", await shown());
+	expect("search darkens the header too", (await bright()) < before / 2);
 	expect("search field has focus", await tab.run(`document.activeElement === document.querySelector("[data-search]")`));
 	for (const [words, page] of [["owo", "/docs/install/"], ["hud", "/docs/hud/"], ["sacks", "/docs/trouble/"], ["ironman", "/docs/"]]) {
 		await tab.run(`document.querySelector("[data-search]").value = ""`);

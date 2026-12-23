@@ -14,11 +14,12 @@
 :root {
 	color-scheme: dark;
 	--dark: #080a0d;
-	--dark-rgb: 8 10 13;
 	--menu: #14181d;
 	--line: #232a31;
 	--snow: #f2f6f8;
 	--text: #bfc9cf;
+	/* text on a picture */
+	--soft: #dce4e8;
 	--grey: #8b979f;
 	--mine: #5fe374;
 	--close: #ffdf5e;
@@ -29,6 +30,9 @@
 	/* the room between two sections, and between a heading and what it's about */
 	--gap: clamp(80px, 8.4vw, 120px);
 	--head: 40px;
+	--header: 64px;
+	/* as wide as the mod's screenshots */
+	--page: 1200px;
 	--ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
 	/* the names Starwind's parts use */
@@ -60,7 +64,7 @@
 
 @layer base {
 	* { border-color: var(--border); }
-	html { text-size-adjust: 100%; scroll-padding-top: 88px; }
+	html { text-size-adjust: 100%; scroll-padding-top: calc(var(--header) + 24px); }
 	body { background: var(--dark); color: var(--text); font: 400 17px/1.55 var(--font-sans); -webkit-font-smoothing: antialiased; overflow-x: clip; }
 	h1, h2, h3 { color: var(--snow); font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; text-wrap: balance; }
 	h1 { font-size: clamp(40px, 4.6vw, 64px); letter-spacing: -0.025em; line-height: 1.06; }
@@ -76,31 +80,17 @@
 }
 
 @layer components {
-	/* as wide as the mod's screenshots */
-	.wrap { width: min(1200px, 100% - 2 * var(--pad)); margin-inline: auto; }
+	.wrap { width: min(var(--page), 100% - 2 * var(--pad)); margin-inline: auto; }
 	.lead { font-size: 20px; line-height: 1.45; text-wrap: pretty; }
 	.fine { font-size: 14px; color: var(--grey); }
 	.is-mine { color: var(--mine); }
 	.is-close { color: var(--close); }
 	.is-skip { color: var(--skip); }
-	.get { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
-	.get span { font-size: 16px; }
-
-	/* a shaft behind a section. every picture gets the same gradient: dark where the text is, and into the page at its top and bottom */
-	.scene { --text: #dce4e8; --top: var(--dark); position: relative; isolation: isolate; overflow: hidden; color: var(--text); }
-	.scene-pic, .scene-pic :is(picture, img) { position: absolute; inset: 0; width: 100%; height: 100%; }
-	.scene-pic { z-index: -1; }
-	.scene-pic img { object-fit: cover; }
-	.scene-pic::after {
-		--side: linear-gradient(90deg, rgb(var(--dark-rgb) / 0.88) 0, rgb(var(--dark-rgb) / 0.72) 30%, rgb(var(--dark-rgb) / 0) 60%);
-		content: "";
-		position: absolute;
-		inset: 0;
-		background:
-			linear-gradient(180deg, var(--top) 0, rgb(var(--dark-rgb) / 0) 200px),
-			linear-gradient(0deg, var(--dark) 0, rgb(var(--dark-rgb) / 0) 200px),
-			var(--side);
+	.get { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+	@media (max-width: 760px) {
+		.get > * { width: 100%; }
+		/* a wide picture keeps its own size and is as wide as the screen, so its letters stay readable. a finger moves it */
+		.swipe { margin-inline: calc(-1 * var(--pad)); padding-inline: var(--pad); overflow-x: auto; }
+		.swipe img { max-width: none; }
 	}
-	/* on a phone the text is as wide as the picture */
-	@media (max-width: 760px) { .scene-pic::after { --side: linear-gradient(rgb(var(--dark-rgb) / 0.6), rgb(var(--dark-rgb) / 0.6)); } }
 }

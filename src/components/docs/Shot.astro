@@ -5,16 +5,20 @@ interface Props {
 	/** file in src/assets, without .webp */
 	of: string;
 	alt: string;
+	/** too wide for the page: two pixels become one, so the letters stay even, and a click opens it whole */
+	half?: boolean;
 }
-const { of, alt } = Astro.props;
+const { of, alt, half } = Astro.props;
 const files = import.meta.glob<{ default: ImageMetadata }>("/src/assets/{docs,mod}/*.webp", { eager: true });
 const file = files[`/src/assets/${of}.webp`];
 if (!file) throw new Error(`no picture ${of}`);
 const { src, width, height } = file.default;
 // up to this width the mod's text is still readable when a phone shrinks it
-const SHRINKS = 560;
+const SHRINKS = 400;
 ---
 
-<div class:list={["docs-shot", width > SHRINKS && "scrolls"]}>
-	<img {src} {width} {height} {alt} loading="lazy" />
+<div class:list={["docs-shot", !half && width > SHRINKS && "swipe"]}>
+	{half
+		? <a href={src}><img {src} width={width / 2} height={height / 2} {alt} loading="lazy" /><span class="sr-only">Opens at full size</span></a>
+		: <img {src} {width} {height} {alt} loading="lazy" />}
 </div>

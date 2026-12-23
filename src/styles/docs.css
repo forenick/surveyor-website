@@ -2,14 +2,14 @@
 @layer theme, base, components, utilities;
 
 @layer components {
-	.docs { display: grid; grid-template-columns: 212px minmax(0, 760px) 168px; justify-content: space-between; gap: 24px; padding-top: 104px; }
-	.docs-side { position: sticky; top: 104px; align-self: start; max-height: calc(100vh - 124px); overflow-y: auto; }
+	.docs { display: grid; grid-template-columns: 212px minmax(0, 760px) 168px; justify-content: space-between; gap: 24px; padding-top: calc(var(--header) + 40px); }
+	.docs-side { position: sticky; top: calc(var(--header) + 40px); align-self: start; max-height: calc(100vh - var(--header) - 60px); overflow-y: auto; }
 	.docs-pages { display: none; }
 	.docs-nav > p { color: var(--grey); font-size: 14px; margin: 24px 0 8px; padding-left: 14px; }
 	.docs-nav a { display: block; padding: 8px 14px; border-radius: var(--r); font-size: 16px; line-height: 1.3; text-decoration: none; }
 	.docs-nav a:hover { color: var(--snow); }
 	.docs-nav a[aria-current] { background: var(--menu); color: var(--snow); font-weight: 500; }
-	.docs-parts { position: sticky; top: 112px; align-self: start; font-size: 14px; line-height: 1.4; }
+	.docs-parts { position: sticky; top: calc(var(--header) + 48px); align-self: start; font-size: 14px; line-height: 1.4; }
 	.docs-parts p { color: var(--grey); font-size: 14px; margin-bottom: 8px; }
 	.docs-parts a { display: block; padding: 4px 0; text-decoration: none; }
 	.docs-parts a:hover, .docs-parts a[aria-current] { color: var(--snow); }
@@ -35,7 +35,7 @@
 	.docs-text td { vertical-align: top; padding: 12px 24px 12px 0; border-top: 1px solid var(--line); }
 	.docs-text td:first-child { color: var(--snow); font-weight: 500; min-width: 9em; }
 	.docs-shot { margin-top: 24px; }
-	.docs-shot img { height: auto; }
+	.docs-shot img { height: auto; outline: 1px solid var(--line); outline-offset: -1px; }
 
 	.docs-end { margin-top: 72px; font-size: 16px; }
 	.docs-end nav { display: flex; justify-content: space-between; gap: 24px; margin-top: 20px; padding-top: 24px; border-top: 1px solid var(--line); }
@@ -61,7 +61,7 @@
 		.docs-parts { display: none; }
 	}
 	@media (max-width: 1000px) {
-		.docs { grid-template-columns: minmax(0, 760px); gap: 32px; padding-top: 80px; }
+		.docs { grid-template-columns: minmax(0, 760px); gap: 32px; padding-top: calc(var(--header) + 16px); }
 		.docs-side { position: static; max-height: none; overflow: visible; display: grid; gap: 8px; }
 		.docs-menu { display: none; }
 		.docs-pages { display: block; }
@@ -70,9 +70,6 @@
 		.docs-nav > p { margin-top: 16px; }
 	}
 	@media (max-width: 760px) {
-		/* a wide picture keeps its size, so its text stays readable, and scrolls */
-		.docs-shot.scrolls { overflow-x: auto; margin-inline: calc(-1 * var(--pad)); padding-inline: var(--pad); }
-		.docs-shot.scrolls img { max-width: none; }
 		.docs-text td { overflow-wrap: break-word; }
 		.docs-text td, .docs-text th { padding-right: 14px; }
 		.docs-text :is(td, th):last-child { padding-right: 0; }
@@ -86,8 +83,8 @@
 		.docs { display: block; padding-top: 0; }
 		.docs-side, .docs-parts, .docs-end { display: none; }
 		.docs-shot { break-inside: avoid; }
-		.docs-shot, .docs-shot.scrolls { overflow: visible; margin-inline: 0; padding-inline: 0; }
-		.docs-shot img, .docs-shot.scrolls img { max-width: 100%; }
+		.docs-shot, .docs-shot.swipe { overflow: visible; margin-inline: 0; padding-inline: 0; }
+		.docs-shot img, .docs-shot.swipe img { max-width: 100%; }
 	}
 }
 

@@ -10,6 +10,7 @@ export const button = tv({
 	variants: {
 		variant: {
 			default: "bg-foreground text-background hover:bg-white active:bg-[#cfd8dd]",
+			second: "bg-border text-foreground hover:bg-[#303942]",
 			quiet: "bg-muted text-text hover:text-foreground font-normal",
 			ghost: "text-muted-foreground hover:text-foreground",
 		},
