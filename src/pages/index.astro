@@ -120,28 +120,34 @@ if (from("Jade") !== "2 Lapis" || from("Opal") !== "Skip") throw new Error("the 
 			<header>
 				<h2>Is it safe?</h2>
 				<p>Surveyor reads what your game already receives and draws on your own screen. By itself it never sends chat, commands or clicks. Hypixel hasn't approved it, so like any mod there, you use it at your own risk.</p>
-				<p>Three parts do more than read:</p>
+				<p>It needs no account or API key and sends nothing about you. Everything it downloads and saves is in <a href="/docs/safety/">Safety and your data</a>.</p>
 			</header>
-			<ul class="thirds">
-				<li><h3>Menu buttons</h3>A button on the Progression tab opens a game menu for you, like <code>/pets</code>. One click sends that one command. Nothing else in Surveyor sends anything to Hypixel.</li>
-				<li><h3>Boxes through walls</h3>Fossils and corpses get a box that shows through walls. It's not ESP or x&#8209;ray: the spots come from Surveyor's own list of shaft layouts, or from a corpse you already saw. On by default, you can turn it off.</li>
-				<li><h3>Block early entry</h3>Stops your click on Enter Mineshaft while the shaft cooldown runs, because that click would waste your portal. Off by default.</li>
+			<h3 class="sub">Three parts do more than read</h3>
+			<ul class="rows">
+				<li><h4>Menu buttons</h4><p>A button on the Progression tab opens a game menu for you, like <code>/pets</code>. One click sends that one command.</p><span>Only when you click</span></li>
+				<li><h4>Boxes through walls</h4><p>Around fossils and corpses. It's not ESP or x&#8209;ray: the spots come from Surveyor's own shaft layouts, or a corpse you already saw.</p><span>On by default</span></li>
+				<li><h4>Block early entry</h4><p>Stops your click on Enter Mineshaft while the shaft cooldown runs. That click would waste your portal.</p><span>Off by default</span></li>
 			</ul>
-			<p>It needs no account or API key and sends nothing about you. Everything it downloads and saves is in <a href="/docs/safety/">Safety and your data</a>.</p>
 		</section>
 
 		<section class="wrap" id="install">
 			<h2>Install</h2>
-			<ol class="thirds">
-				<li>Set up Minecraft 26.2 or 26.3 with <a href="https://fabricmc.net/use/">Fabric Loader</a> 0.20.1 or newer.</li>
-				<li>Put <a href={site.download}>Surveyor</a> and <a href="https://modrinth.com/mod/fabric-api">Fabric API</a> in your <code>mods</code> folder. On 26.2 you also need <a href="https://modrinth.com/mod/owo-lib">owo-lib</a>.</li>
-				<li>Join Hypixel with your game in English and type <code>/sv</code>.</li>
-			</ol>
-			<p class="get">
-				<Button href={release}><Logo of="github" /> Download for Minecraft 26.2</Button>
-				<Button href={release} variant="second"><Logo of="github" /> Download for 26.3</Button>
-			</p>
-			<p class="fine">{site.version}, {site.released}. It's a beta, so things can break. Tell me on the <a href={site.discord}>Discord</a> when they do.</p>
+			<div class="install">
+				<div class="release">
+					<h3 class="sub">Surveyor {site.version}</h3>
+					<p class="fine">{site.released}</p>
+					<p class="get">
+						<Button href={release}><Logo of="github" /> Download for Minecraft 26.2</Button>
+						<Button href={release} variant="second"><Logo of="github" /> Download for 26.3</Button>
+					</p>
+					<p class="fine">It's a beta, so things can break. Tell me on the <a href={site.discord}>Discord</a> when they do.</p>
+				</div>
+				<ol class="steps">
+					<li><p>Set up Minecraft 26.2 or 26.3 with <a href="https://fabricmc.net/use/">Fabric Loader</a> 0.20.1 or newer.</p></li>
+					<li><p>Put <a href={site.download}>Surveyor</a> and <a href="https://modrinth.com/mod/fabric-api">Fabric API</a> in your <code>mods</code> folder. On 26.2 you also need <a href="https://modrinth.com/mod/owo-lib">owo-lib</a>.</p></li>
+					<li><p>Join Hypixel with your game in English and type <code>/sv</code>.</p></li>
+				</ol>
+			</div>
 		</section>
 
 		<News />

@@ -4,7 +4,7 @@
 /* the front page only. sizes and colours are in starwind.css */
 @layer components {
 	/* one --gap above every heading, one --head below its text. a picture is sharp on all sides and never has a layer over it, only the badge on the shaft to try */
-	main > :is(section, .pair) { padding-top: var(--gap); }
+	main > :is(section, .pair, .split) { padding-top: var(--gap); }
 	/* belongs to the section above it */
 	main > .part { padding-top: 64px; }
 	.part h3 { font-size: 28px; }
@@ -12,7 +12,7 @@
 	/* a title has its text right under it, never beside it */
 	main section p { text-wrap: pretty; }
 	main section h2 + *, section header p + p { margin-top: 16px; }
-	section header :is(p, div), #safe > p { max-width: 600px; }
+	section header :is(p, div) { max-width: 600px; }
 
 	/* the first shaft fills the window. it's rendered dark on the left and at the top, where the title and the menu are */
 	main > .hero { position: relative; isolation: isolate; display: grid; align-items: center; min-height: 100svh; padding-block: calc(var(--header) + 24px) 64px; }
@@ -109,24 +109,59 @@
 	.box.held::after { border-color: #fff; }
 
 	.pair { display: grid; grid-template-columns: 595px minmax(0, 1fr); gap: 48px; }
-	.even { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	.lines { margin-top: var(--head); }
 	.lines li { text-wrap: pretty; padding-block: 12px; border-top: 1px solid var(--line); }
-	/* every name in its own column, two next to each other on a phone */
-	.names { display: grid; grid-template-columns: repeat(auto-fill, minmax(164px, 1fr)); gap: 8px 0; margin-top: var(--head); padding-top: 12px; border-top: 1px solid var(--line); }
+	/* the last sections share a second edge: the panel of the shaft to try plus its padding, where the steps in the Install block start */
+	.split { display: grid; grid-template-columns: 472px minmax(0, 1fr); gap: 0 32px; }
+	/* a heading inside a section, or above small print. same line as .lead, so the two stand level next to each other */
+	.sub { font-size: 20px; letter-spacing: -0.01em; line-height: 1.45; }
+	main .sub + p { margin-top: 8px; }
+
+	/* a table under its heading: what it is and when it's on, then from the second edge on what it does */
+	section > header + .sub { margin-top: var(--head); }
+	.rows { margin-top: 16px; }
+	/* the label stays right under its title when the text next to it is longer */
+	.rows li { display: grid; grid-template: auto 1fr / 472px minmax(0, 1fr); column-gap: 32px; padding-block: 16px; border-top: 1px solid var(--line); }
+	.rows h4 { color: var(--snow); font-weight: 600; }
+	.rows li > span { grid-area: 2 / 1; color: var(--grey); font-size: 14px; }
+	.rows p { grid-area: 1 / 2 / span 2; max-width: 600px; }
+
+	/* one block like the shaft to try: the download left, what to do with it right */
+	.install { display: grid; grid-template-columns: 472px minmax(0, 1fr); background: var(--menu); }
+	main section h2 + .install { margin-top: var(--head); }
+	.release { padding: 28px 32px; border-right: 1px solid var(--line); }
+	main .release .sub + p { margin-top: 0; }
+	.release .get { margin-top: 24px; }
+	.release .get > * { width: 100%; }
+	.release .fine { text-wrap: balance; }
+	.steps { display: grid; grid-auto-rows: 1fr; padding-inline: 32px; counter-reset: n; }
+	.steps li { display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: center; padding-block: 16px; counter-increment: n; }
+	.steps li + li { border-top: 1px solid var(--line); }
+	.steps li::before { content: counter(n); color: var(--snow); font-size: 20px; font-weight: 600; }
+
+	/* small print: both lists start on one line, also when one text needs a second line */
+	main > .split { grid-template-rows: auto auto; }
+	main > .split section { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
+	.split .lines, .names { margin-top: 24px; }
+	/* names run down, who helped most first. three columns, two where the longest name wouldn't fit */
+	.names { columns: 150px 3; column-gap: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+	.names li { break-inside: avoid; padding-block: 4px; }
 	.names :is(li, a) { display: flex; align-items: center; gap: 8px; }
 	.names a { padding-block: 0; text-decoration-color: transparent; }
 	.names a:hover { color: var(--snow); text-decoration-color: currentColor; }
 	.names svg { color: var(--grey); }
-	.thirds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 48px; margin-block: var(--head); counter-reset: n; }
-	.thirds li { padding-top: 16px; border-top: 1px solid var(--line); text-wrap: pretty; }
-	.thirds h3 { margin-bottom: 4px; font-size: 17px; letter-spacing: 0; line-height: inherit; }
-	ol.thirds li { counter-increment: n; }
-	ol.thirds li::before { content: counter(n); display: block; color: var(--snow); font-weight: 600; }
 
 	@media (max-width: 1000px) {
-		.pair, .even { grid-template-columns: minmax(0, 1fr); gap: var(--gap); }
-		.thirds { grid-template-columns: minmax(0, 1fr); }
+		.pair { grid-template-columns: minmax(0, 1fr); gap: var(--gap); }
+		.split { grid-template-columns: minmax(0, 1fr); row-gap: 48px; }
+		/* the text goes under its title, when it's on stays beside it */
+		.rows li { grid-template: auto / minmax(0, 1fr) auto; align-items: baseline; row-gap: 4px; }
+		.rows li > span { grid-area: 1 / 2; }
+		.rows p { grid-area: 2 / 1 / auto / -1; }
+		main > .split section { display: block; }
+		.install { grid-template-columns: minmax(0, 1fr); }
+		.release { border-right: 0; border-bottom: 1px solid var(--line); }
+		.release .get > * { width: auto; }
 		.gem-row { grid-template-columns: repeat(6, 1fr); }
 		.try-stage { grid-template-columns: 420px minmax(0, 1fr); }
 		/* a long gem name takes a second line here */
@@ -141,6 +176,10 @@
 		.try-stage { display: block; margin-inline: calc(-1 * var(--pad)); }
 		.try-pics { height: 220px; }
 		.try-panel { padding: 24px var(--pad); }
+		.install { margin-inline: calc(-1 * var(--pad)); }
+		.release { padding: 24px var(--pad); }
+		.release .get > * { width: 100%; }
+		.steps { padding-inline: var(--pad); }
 		.try-verdict { font-size: 72px; }
 		.gem-row { display: flex; gap: 8px; overflow-x: auto; margin-inline: calc(-1 * var(--pad)); padding: 4px var(--pad) 8px; scrollbar-width: none; }
 		.gem-row label { flex: 0 0 112px; }

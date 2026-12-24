@@ -5,17 +5,17 @@ import site from "@/data/site.json";
 import { helpers } from "@/lib/changelog";
 ---
 
-<div class="wrap pair even">
+<div class="wrap split">
 	<section id="news">
 		<header>
-			<h2>What's new</h2>
+			<h2 class="sub">What's new</h2>
 			<p>A few things from the newest version. <a class="whitespace-nowrap" href="/changelog/">See all changes</a></p>
 		</header>
 		<ul class="lines">{site.news.map((line) => <li><ChangeLine text={line} /></li>)}</ul>
 	</section>
 	<section id="thanks">
 		<header>
-			<h2>Thanks to</h2>
+			<h2 class="sub">Thanks to</h2>
 			<p>These players found bugs, came up with features or sent code.</p>
 		</header>
 		<ul class="names">{helpers.map((h) => <li>{h.href ? <a href={h.href}><Logo of="github" /> {h.name}</a> : <><Logo of="discord" /> {h.name}</>}</li>)}</ul>
