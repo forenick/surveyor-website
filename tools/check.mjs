@@ -379,7 +379,7 @@ async function search() {
 	expect("Ctrl+K opens search", await shown());
 	expect("search darkens the header too", (await bright()) < before / 2);
 	expect("search field has focus", await tab.run(`document.activeElement === document.querySelector("[data-search]")`));
-	for (const [words, page] of [["owo", "/docs/install/"], ["hud", "/docs/hud/"], ["sacks", "/docs/trouble/"], ["ironman", "/docs/"]]) {
+	for (const [words, page] of [["owo", "/docs/install/"], ["hud", "/docs/hud/"], ["sacks", "/docs/trouble/"], ["ironman", "/docs/"], ["scatha", "/changelog/"]]) {
 		await tab.run(`document.querySelector("[data-search]").value = ""`);
 		await tab.send("Input.insertText", { text: words });
 		let hits = "";
