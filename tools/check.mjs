@@ -279,13 +279,16 @@ async function hudAndMenu() {
 		const top = await open(page, width, 900);
 		await top.run(`scrollTo({ top: ${y}, behavior: "instant" })`);
 		await wait(400);
-		const color = await top.run(`getComputedStyle(document.querySelector("body > header")).backgroundColor`);
+		const read = () => top.run(`getComputedStyle(document.querySelector("body > header")).backgroundColor`);
+		let color = await read();
+		// a busy browser draws late, and the header only hears of a scroll with the next frame
+		for (let i = 0; y && i < 26 && !/^rgb\(/.test(color); i++) { await wait(100); color = await read(); }
 		await top.close();
 		return color;
 	};
-	const [clear, solid, back, docs] = await Promise.all([bar("/", 1440, 0), bar("/", 1440, 300), bar("/#journal", 1440, 600), bar("/docs/install/", 1440, 0)]);
+	const [clear, phoneTop, narrowTop, solid, back, docs] = await Promise.all([bar("/", 1440, 0), bar("/", 375, 0), bar("/", 1000, 0), bar("/", 1440, 300), bar("/#journal", 1440, 600), bar("/docs/install/", 1440, 0)]);
 	expect("the header is clear at the top of the front page", clear === "rgba(0, 0, 0, 0)", clear);
-	for (const [where, color] of Object.entries({ "after a scroll": solid, "after a link to a part": back, "in the docs": docs })) expect(`the header is solid ${where}`, /^rgb\(/.test(color), color);
+	for (const [where, color] of Object.entries({ "at the top on a phone": phoneTop, "at the top at 1000 wide": narrowTop, "after a scroll": solid, "after a link to a part": back, "in the docs": docs })) expect(`the header is solid ${where}`, /^rgb\(/.test(color), color);
 
 	const phone = await open("/", 375, 812);
 	await phone.run(`document.querySelector("[data-menu] summary").click()`);

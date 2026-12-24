@@ -164,6 +164,8 @@
 		/* a long gem name takes a second line here */
 		.try-ask { min-height: 2.6em; }
 		main > .hero { display: flex; flex-direction: column; align-items: stretch; padding-block: calc(var(--header) + 24px) 0; }
+		/* solid from the start, the script comes too late when a phone is still loading */
+		[data-header] { background: var(--dark); }
 		.hero-scene { position: relative; inset: auto; order: 1; z-index: auto; flex: 1 0 320px; margin-top: var(--head); }
 		.hero-hud { bottom: 24px; right: auto; left: var(--pad); z-index: 1; }
 		/* the miner stands right of the HUD */
