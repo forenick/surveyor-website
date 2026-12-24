@@ -7,6 +7,7 @@ import Logo from "@/components/Logo.astro";
 import { Button } from "@/components/starwind/button";
 import hero from "@/assets/home/hero.webp";
 import site from "@/data/site.json";
+import { cases } from "@/calculator/cases.json";
 import { calculator } from "@/calculator";
 import { asked, coins, Gear, GEMS, gemIcon, LISTS, mainStats, signed, SLOTS, worthFrom } from "@/calculator/gear";
 
@@ -74,6 +75,11 @@ const day = new Date(calc.pricesOf).toLocaleDateString("en-GB", { day: "numeric"
 					<p class="fine">An estimate with the same maths as Surveyor's Calculator in the game. Bazaar prices <span data-prices>of {day}</span>.</p>
 				</section>
 			</div>
+
+			<section class="code">
+				<h2>The mod's own code</h2>
+				<p>This page has no formulas of its own. It runs Surveyor's real calculator code, compiled from Java to JavaScript with <a href="https://github.com/konsoletyper/teavm">TeaVM</a>. Every time the site is built, {cases.length} setups go through it and have to come out the same as in the mod. You can read <a href={`${site.code}/tree/main/web`}>the code on GitHub</a>.</p>
+			</section>
 
 			<section class="mod" aria-label="The mod">
 				<p>In the game Surveyor measures your own mining and says Mine or Skip the moment you enter a shaft.</p>

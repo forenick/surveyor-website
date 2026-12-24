@@ -134,6 +134,8 @@
 		.calc td { height: 22px; }
 	}
 
+	.calc .code { margin-top: var(--gap); }
+	.calc .code p { max-width: 37.5rem; margin-top: 16px; }
 	.calc .mod { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 40px; margin-top: var(--gap); }
 	.calc .mod p { max-width: 37.5rem; font-size: 1.25rem; line-height: 1.4; color: var(--snow); }
 
