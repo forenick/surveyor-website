@@ -22,6 +22,10 @@ function compare(where, mod, site) {
 	if (!same) problems.push(`${where}: the mod says ${mod}, the site ${site}`);
 }
 
+// everyone can read this file, and the mod's one says where each number comes from
+const notes = upgrades.match(/"(_readme|why|sources|note|assumed|left_out|perks_left_out)":/g);
+if (notes) problems.push(`upgrades.json still has the mod's notes: ${[...new Set(notes)].join(" ")}`);
+
 load(upgrades, sets);
 const byId = Object.fromEntries(JSON.parse(sets).sets.map((set) => [set.id, set]));
 for (const c of cases) {
