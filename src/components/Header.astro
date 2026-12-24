@@ -43,7 +43,6 @@ const link = "text-foreground flex items-center gap-2 py-2 decoration-transparen
 </header>
 
 <script>
-	// clear at the top of the front page, a solid bar as soon as the page moves under it
 	const header = document.querySelector("[data-header]");
 	if (header) {
 		const onScroll = () => header.classList.toggle("bg-background", scrollY > 24);

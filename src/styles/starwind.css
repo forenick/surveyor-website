@@ -10,9 +10,8 @@
 	font-display: swap;
 }
 
-/* text is in rem and the widths where the layout changes in em, so both follow the letter size someone set in their browser */
+/* text in rem and breakpoints in em, so both follow the letter size set in the browser */
 
-/* every colour of the site. they come from the shafts (stone, snow) and from the Calculator (green, yellow, red) */
 :root {
 	color-scheme: dark;
 	--dark: #080a0d;
@@ -29,13 +28,13 @@
 	--focus: #9ccbff;
 	--pad: 24px;
 	--r: 8px;
-	/* the room between two sections, and between a heading and what it's about */
+	/* between two sections, and between a heading and what it's about */
 	--gap: clamp(80px, 8.4vw, 120px);
 	--head: 40px;
 	--header: 64px;
 	/* as wide as the mod's screenshots */
 	--page: 1200px;
-	/* a line of text is at most this wide, 600 px at the normal size */
+	/* 600 px at the normal size */
 	--read: 35.3em;
 	--ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
@@ -96,7 +95,7 @@
 	.get { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 	@media (max-width: 47.5em) {
 		.get > * { width: 100%; }
-		/* a wide picture keeps its own size and is as wide as the screen, so its letters stay readable. a finger moves it */
+		/* keeps its own size, so the letters in it stay readable */
 		.swipe { margin-inline: calc(-1 * var(--pad)); padding-inline: var(--pad); overflow-x: auto; }
 		.swipe img { max-width: none; }
 	}

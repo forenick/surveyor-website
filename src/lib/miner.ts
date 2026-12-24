@@ -1,4 +1,4 @@
-// the miner in the first picture. he's in the picture itself too, so without this he just stands still
+// the miner is in the picture itself too, so without the videos he just stands still
 const scene = document.querySelector<HTMLElement>(".hero-scene")!;
 const videos = [...document.querySelectorAll<HTMLVideoElement>(".miner")];
 const still = matchMedia("(prefers-reduced-motion: reduce)");

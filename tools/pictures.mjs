@@ -1,6 +1,5 @@
-// cuts the docs' and front page's pictures out of the mod's own screenshots, without loss, so the pixel text stays sharp
-// run: node tools/pictures.mjs <folder of the website run> <folder of a full screenshot run of the release> [<screenshot of the HUD editor in a shaft>]
-// everything with coins in it comes from the website run, so one gem has one price on every page. it writes calculator.json too
+// run: node tools/pictures.mjs <website run> <full screenshot run> [<HUD editor in a shaft>]
+// what has coins in it comes from the website run, so one gem has one price on every page
 import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
@@ -8,7 +7,7 @@ import sharp from "sharp";
 const [web, full, editor] = process.argv.slice(2);
 const save = (img, out) => img.webp({ lossless: true, effort: 6 }).toFile(`src/assets/${out}.webp`);
 
-// name in the run, then left, top, width, height. a picture ends on a whole row and has the window's own edge or the same room on every side
+// name in the run, left, top, width, height. a picture ends on a whole row
 const cut = async (folder, list) => {
 	const shots = fs.readdirSync(folder);
 	for (const [out, [name, left, top, width, height]] of Object.entries(list)) {

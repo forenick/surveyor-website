@@ -28,7 +28,6 @@ import { day, versions } from "@/lib/changelog";
 </Base>
 
 <script>
-	// every version has its own address, to send to someone: /changelog/#v0.30.0-beta.5
 	const versions = [...document.querySelectorAll<HTMLDetailsElement>(".versions details")];
 	const nameOf = (version: HTMLDetailsElement) => version.querySelector("h2")!.id;
 	const show = () => {
@@ -45,7 +44,6 @@ import { day, versions } from "@/lib/changelog";
 	}
 
 	const find = document.querySelector<HTMLInputElement>("[data-find]")!, count = document.querySelector<HTMLElement>("[data-find-count]")!;
-	// only the changes with every word in them stay, in versions that are open. an empty box brings back the page as it was
 	function filter() {
 		const words = find.value.toLowerCase().split(/\s+/).filter(Boolean);
 		let changes = 0, inVersions = 0;
@@ -78,7 +76,6 @@ import { day, versions } from "@/lib/changelog";
 	}
 	find.addEventListener("input", () => {
 		filter();
-		// so what you found can be sent to someone
 		history.replaceState(null, "", find.value.trim() ? `?find=${encodeURIComponent(find.value.trim())}` : location.pathname);
 	});
 	const asked = new URLSearchParams(location.search).get("find");

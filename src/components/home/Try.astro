@@ -72,7 +72,7 @@ if (cell.state !== "MINE") throw new Error("the page opens on a shaft to mine, p
 
 	const load = (i: number) => {
 		if (!pics[i].src) pics[i].src = pics[i].dataset.src!;
-		// a picture that didn't come in may try again the next time you pick it
+		// without its src a failed picture is tried again the next time you pick it
 		return pics[i].decode().then(() => true, () => { if (!pics[i].naturalWidth && pics[i].dataset.src) pics[i].removeAttribute("src"); return false; });
 	};
 
@@ -86,7 +86,6 @@ if (cell.state !== "MINE") throw new Error("the page opens on a shaft to mine, p
 		text("why").textContent = why(cell);
 		bodies.forEach((b, i) => {
 			b.setAttribute("aria-pressed", String(i < lapis));
-			// what you'd make with this one and the ones before it
 			gains[i].textContent = row.cells[i + 1].gain;
 			gains[i].className = VERDICT_CLASS[row.cells[i + 1].state];
 		});
@@ -103,10 +102,9 @@ if (cell.state !== "MINE") throw new Error("the page opens on a shaft to mine, p
 			label.scrollIntoView({ block: "nearest", inline: "center", behavior: calm.matches ? "auto" : "smooth" });
 		});
 	});
-	// a corpse you click is looted, with every one before it. the last looted one goes back
+	// a click loots every corpse before it too, and puts the last looted one back
 	bodies.forEach((b, i) => b.addEventListener("click", () => { lapis = lapis === i + 1 ? i : i + 1; draw(); }));
 
-	// on a phone the row of gems scrolls: open it on the picked one
 	const row = root.querySelector<HTMLElement>(".gem-row")!, picked = gems[gem].closest("label")!;
 	row.scrollLeft = picked.offsetLeft - (row.clientWidth - picked.offsetWidth) / 2;
 </script>

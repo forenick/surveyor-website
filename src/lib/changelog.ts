@@ -4,7 +4,6 @@ import site from "@/data/site.json";
 // older ones came out several times a day, before the mod was public
 const OLDEST = "0.21.1";
 
-// who it came from stands apart, so a page can show it dimmer
 export interface Line { what: string; who: string }
 export interface Version { name: string; date: string; blocks: { tag: "h3" | "h4" | "ul"; text: string; lines: Line[] }[] }
 
@@ -36,7 +35,6 @@ for (const line of site.news) {
 
 export const day = (date: string) => new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
-// everyone the changelog names, who helped most first
 const times = new Map<string, number>();
 for (const [, github, discord] of text.matchAll(/\bby (?:@([\w-]+)|(\S+) on Discord)/g)) {
 	const key = github ? `@${github}` : discord;

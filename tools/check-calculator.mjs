@@ -1,4 +1,3 @@
-// the calculator page: every item and list open at every width, and what it shows against the maths itself
 import fs from "node:fs";
 import { answer, load, read, sold } from "../src/calculator/model.js";
 
@@ -13,7 +12,7 @@ const placed = (picks) => Object.fromEntries(Object.entries(picks).map(([id, pic
 	const at = byId[id].tiers.findIndex((t) => t.name === pick);
 	return [id, typeof pick === "number" ? pick : at >= 0 ? at : (byId[id].replaces?.find((r) => r.name === pick)?.is ?? pick)];
 }));
-// what the local copy of the site says for /prices.json: everything 10% dearer than the day it was built, two minutes old
+// 10% dearer than the prices in the build, so a page that still shows those fails
 export const samplePrices = () => JSON.stringify({ at: Date.now() - 125_000, prices: Object.fromEntries(Object.entries(JSON.parse(sets).prices).map(([id, price]) => [id, price * 1.1])) });
 const coins = (v) => (Math.abs(v) >= 950_000 ? `${(Math.abs(v) / 1e6).toFixed(1)}M` : `${Math.round(Math.abs(v) / 1000)}k`);
 
@@ -29,7 +28,6 @@ export async function calculatorPage(open, expect, base) {
 		await tab.run(`(() => { const keep = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { window.kept = v; if (${JSON.stringify(own)}) keep.call(this, k, v); }; })()`);
 		return tab;
 	};
-	// what the page shows, and the gear it saved
 	const shown = (tab) => tab.run(`({ coins: [...document.querySelectorAll("[data-coins]")].map((e) => e.textContent), rows: Object.fromEntries([...document.querySelectorAll("tr[data-gem]")].map((r) => [r.dataset.gem, [...r.querySelectorAll("td")].map((b) => b.className + " " + b.firstChild.data)])), saved: JSON.parse(window.kept ?? localStorage.calculator ?? '{"from":"maxed","state":"NONE"}') })`);
 	const compare = async (tab, what, prices = JSON.parse(sold(JSON.stringify(today.prices)))) => {
 		const { coins: big, rows, saved } = await shown(tab);
@@ -81,7 +79,7 @@ export async function calculatorPage(open, expect, base) {
 
 	const playing = async () => {
 		const tab = await opened(1440, 900, true);
-		// anything that can be changed, a fixed row of picks so a mistake comes back the same way
+		// a fixed row of picks, so a mistake comes back the same way
 		let dice = 7;
 		const roll = (n) => (dice = (dice * 48271) % 2147483647) % n;
 		for (let i = 0; i < 120; i++) {
@@ -110,14 +108,12 @@ export async function calculatorPage(open, expect, base) {
 				await compare(tab, what);
 			} else expect(what, JSON.stringify(await shown(tab)) === JSON.stringify(before));
 		}
-		// a set changed by accident gives your gear back
 		const gear = async () => JSON.stringify((await shown(tab)).saved.yours);
 		const mine = await gear();
 		await tab.run(`document.querySelector('[data-set="655"]').click(); document.querySelector('[data-show="mammoth_pet"]').click(); document.querySelector('.editor [role=switch], .editor select').matches("select") ? 0 : document.querySelector('.editor [role=switch]').click()`);
 		expect("a changed set takes the place of your gear", (await gear()) !== mine && (await tab.run(`document.querySelector(".undo").checkVisibility()`)));
 		await tab.run(`document.querySelector(".undo button").click()`);
 		expect("Undo gives your gear back", (await gear()) === mine && !(await tab.run(`document.querySelector(".undo").checkVisibility()`)));
-		// new prices while the page is open, and gear another tab saved in the meantime
 		await tab.run(`document.querySelector('[data-set="maxed"]').click(); document.querySelector('[data-show="Your numbers"]').click(); document.querySelector('[data-k="fiesta"]').focus()`);
 		const field = () => tab.run(`document.querySelector('[data-k="num:coins_per_spawn"]').value`);
 		const old = await field();
@@ -126,7 +122,6 @@ export async function calculatorPage(open, expect, base) {
 		for (let i = 0; i < 40 && (await field()) === old; i++) await wait(100);
 		expect("new prices show in Your numbers, also with a control in use", (await field()) !== old, old);
 		expect("new prices don't save", (await tab.run(`localStorage.calculator`)) === "newer");
-		// a row of gems: one stop for Tab, the arrow keys move in it
 		await tab.run(`document.querySelector('[data-set="maxed"]').click(); document.querySelector('[data-show="divan_helmet"]').click(); document.querySelector('.gems [tabindex="0"]').focus()`);
 		await tab.key("ArrowLeft", { windowsVirtualKeyCode: 37 });
 		expect("the arrow keys move a gem", (await tab.run(`document.activeElement.ariaLabel + document.activeElement.ariaChecked`)) === "Flawless Ambertrue", await tab.run(`document.activeElement.outerHTML.slice(0, 80)`));

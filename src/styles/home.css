@@ -1,27 +1,23 @@
 /* same order as Tailwind, or its reset wins when this file loads first */
 @layer theme, base, components, utilities;
 
-/* the front page only. sizes and colours are in starwind.css */
 @layer components {
-	/* one --gap above every heading, one --head below its text. a picture is sharp on all sides and never has a layer over it, only the badge on the shaft to try */
 	main > :is(section, .pair, .split) { padding-top: var(--gap); }
-	/* belongs to the section above it */
 	main > .part { padding-top: 64px; }
 	.part h3 { font-size: 1.75rem; }
 	.part h3 + p { margin-top: 12px; }
-	/* a title has its text right under it, never beside it */
 	main section p { text-wrap: pretty; }
 	main section h2 + *, section header p + p { margin-top: 16px; }
 	section header :is(p, div) { max-width: var(--read); }
 
-	/* the first shaft fills the window. it's rendered dark on the left and at the top, where the title and the menu are */
+	/* the picture is rendered dark on the left and at the top, for the title and the menu */
 	main > .hero { position: relative; isolation: isolate; display: grid; align-items: center; min-height: 100svh; padding-block: calc(var(--header) + 24px) 64px; }
 	.hero-scene, .hero-frame :is(.torches, .torches > div, picture, img) { position: absolute; inset: 0; width: 100%; height: 100%; }
 	.hero-scene { z-index: -1; overflow: hidden; container-type: size; }
-	/* the whole picture, as large as it takes to fill the scene: the miner's video has to stay on its own spot in it */
+	/* the whole picture, as the miner's video has to stay on its own spot in it */
 	.hero { --w: max(100vw, 100svh * 2560 / 1360); }
 	.hero-frame { --w: max(100cqw, 100cqh * 2560 / 1360); --h: calc(var(--w) * 1360 / 2560); position: absolute; left: calc((100cqw - var(--w)) * 0.58); top: calc((100cqh - var(--h)) * 0.4); width: var(--w); height: var(--h); }
-	/* starts on the same frame as the picture under it. the soft edge hides the small colour difference between a video and a picture */
+	/* the soft edge hides the small colour difference between a video and a picture */
 	.miner { position: absolute; left: 70.3125%; top: 36.0294%; width: 13.75%; height: 35.2941%; visibility: hidden; mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent) intersect, linear-gradient(transparent, #000 6%, #000 94%, transparent); }
 	.is-moving .miner { visibility: visible; }
 	.hero-copy { max-width: 620px; color: var(--soft); }
@@ -32,9 +28,8 @@
 	.other { margin-top: 16px; color: var(--snow); font-size: 1rem; }
 	/* exactly twice its 14 pixels, so they stay square. the margins keep the line as high as its text */
 	.other svg { display: inline-block; margin: -6px 8px -6px 0; vertical-align: middle; }
-	/* in the corner like in the game, but in line with the page */
 	.hero-hud { position: absolute; right: max(var(--pad), 50% - var(--page) / 2); bottom: 40px; }
-	/* a low window: the HUD would cover the miner's legs, so it stands left of him. he's between 72% and 82% of the picture */
+	/* a low window: the HUD would cover the miner, who stands between 72% and 82% of the picture */
 	@media (min-width: 1001px) and (max-height: 850px), (min-width: 1601px) and (max-height: 939px), (min-width: 1921px) and (max-height: 1100px) {
 		/* little room next to the buttons in a narrow one */
 		.hero { --room: clamp(4px, 100vw - 1090px, 16px); }
@@ -42,8 +37,8 @@
 		.hero-hud { right: calc(100% + var(--room) - var(--w) * 0.7215 - clamp(100vw - var(--w), 100vw - var(--room) - var(--w) * 0.8215, 0px)); }
 	}
 	@media (prefers-reduced-motion: no-preference) {
-		/* the torches light up once and keep flickering. the picture with their light lies over the one without. two loops of
-		   different lengths, so you never see it start over, each on its own element or the processor stays busy */
+		/* two loops of different lengths, so you never see it start over */
+		/* each on its own element, or the processor stays busy */
 		.torches { animation: burn 6.1s 1.8s infinite; }
 		.torches > div { animation: light 1.5s 0.35s cubic-bezier(0.3, 0, 0.2, 1) backwards, flicker 2.3s 1.8s linear infinite; }
 		@keyframes light { 0% { opacity: 0; } 18% { opacity: 0.5; } 26% { opacity: 0.28; } 60% { opacity: 0.85; } 100% { opacity: 1; } }
@@ -51,10 +46,10 @@
 		@keyframes flicker { 0%, 100% { opacity: 1; } 7% { opacity: 0.86; } 13% { opacity: 0.97; } 24% { opacity: 0.8; } 31% { opacity: 0.93; } 45% { opacity: 1; } 52% { opacity: 0.84; } 60% { opacity: 0.95; } 71% { opacity: 0.78; } 79% { opacity: 0.98; } 90% { opacity: 0.88; } }
 	}
 
-	/* the shaft to try: one block as wide as the mod's windows, the answer left and the shaft right. the pictures have their gem right of the middle */
 	.try-stage { position: relative; display: grid; grid-template-columns: 472px minmax(0, 1fr); margin-top: 24px; }
 	.try-panel { padding: 28px 32px; background: var(--menu); border-radius: var(--r) 0 0 var(--r); }
 	.try-pics { position: relative; overflow: hidden; order: 1; border-radius: 0 var(--r) var(--r) 0; }
+	/* the gem is right of the middle in every picture */
 	.try-pics img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 85% 50%; opacity: 0; transition: opacity 0.35s var(--ease); }
 	.try-pics img.on { opacity: 1; }
 	/* the picture has an order, so without the z-index it lies over the badge */
@@ -67,13 +62,11 @@
 	.try-why { min-height: 3.1em; text-wrap: pretty; }
 	.corpses { margin-top: 20px; }
 	.corpses legend { color: var(--snow); font-weight: 500; }
-	/* the pictures have empty room on their sides */
 	.corpses div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 	.corpse { position: relative; text-align: center; font-size: 1rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 	.corpse small { display: block; color: var(--grey); font-size: 0.875rem; font-weight: 400; line-height: 1.3; }
 	.corpse img { display: block; width: 100%; height: auto; margin-bottom: 8px; transition: opacity 0.18s; }
 	.corpse img.on { position: absolute; left: 0; top: 0; opacity: 0; }
-	/* the amounts of corpses you leave are dimmer */
 	.corpse span { opacity: 0.75; }
 	.corpse[aria-pressed="true"] span { opacity: 1; }
 	.corpse[aria-pressed="true"] img.on { opacity: 1; }
@@ -93,14 +86,11 @@
 	.gem-row input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 3px; }
 	@media (forced-colors: active) { .gem-row input:checked + span img { outline: 3px solid Highlight; } }
 
-	/* the mod's own windows. they're as wide as the page, so the game's pixels stay sharp and the sides line up */
 	.shot { margin-top: var(--head); }
 	.small { display: none; }
-	/* half size, so two pixels become one and the letters stay even. a click opens it whole */
 	a.shot { display: block; }
 	:is(.shot, .get) ~ .fine { margin-top: 16px; }
 
-	/* the HUD to drag */
 	.stage { position: relative; margin-top: var(--head); height: clamp(520px, 46vw, 760px); overflow: hidden; }
 	.stage > img { width: 100%; height: 100%; object-fit: cover; }
 	.box { position: absolute; left: 0; top: 0; cursor: grab; touch-action: none; user-select: none; }
@@ -109,7 +99,6 @@
 	.box img { pointer-events: none; }
 	.box::after { content: ""; position: absolute; inset: -5px; border: 1px solid rgb(255 255 255 / 0.6); }
 	.box:hover::after { border-color: #fff; }
-	/* until you moved one, every box says that you can */
 	.grip { position: absolute; left: -5px; bottom: calc(100% + 5px); display: flex; align-items: center; gap: 6px; padding: 3px 10px 3px 8px; background: var(--snow); color: var(--dark); font-size: 0.875rem; font-weight: 600; border-radius: var(--r) var(--r) 0 0; transition: opacity 0.3s; }
 	.grip svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 	.known .grip { opacity: 0; }
@@ -125,13 +114,11 @@
 	.pair { display: grid; grid-template-columns: 595px minmax(0, 1fr); gap: 48px; }
 	.lines { margin-top: var(--head); }
 	.lines li { text-wrap: pretty; padding-block: 12px; border-top: 1px solid var(--line); }
-	/* the last sections share a second edge: the panel of the shaft to try plus its padding, where the steps in the Install block start */
+	/* 472px is the panel of the shaft to try, so the sections share a second edge */
 	.split { display: grid; grid-template-columns: 472px minmax(0, 1fr); gap: 0 32px; }
-	/* a heading inside a section, or above small print. same line as .lead, so the two stand level next to each other */
 	.sub { font-size: 1.25rem; letter-spacing: -0.01em; line-height: 1.45; }
 	main .sub + p { margin-top: 8px; }
 
-	/* a table under its heading: what it is and when it's on, then from the second edge on what it does */
 	section > header + .sub { margin-top: var(--head); }
 	.rows { margin-top: 16px; }
 	/* the label stays right under its title when the text next to it is longer */
@@ -140,7 +127,6 @@
 	.rows li > span { grid-area: 2 / 1; color: var(--grey); font-size: 0.875rem; }
 	.rows p { grid-area: 1 / 2 / span 2; max-width: var(--read); }
 
-	/* one block like the shaft to try: the download left, what to do with it right */
 	.install { display: grid; grid-template-columns: 472px minmax(0, 1fr); background: var(--menu); border-radius: var(--r); }
 	main section h2 + .install { margin-top: var(--head); }
 	.release { padding: 28px 32px; border-right: 1px solid var(--line); }
@@ -153,11 +139,11 @@
 	.steps li + li { border-top: 1px solid var(--line); }
 	.steps li::before { content: counter(n); color: var(--snow); font-size: 1.25rem; font-weight: 600; }
 
-	/* small print: both lists start on one line, also when one text needs a second line */
+	/* both lists start on one line, also when one text needs a second line */
 	main > .split { grid-template-rows: auto auto; }
 	main > .split section { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
 	.split .lines, .names { margin-top: 24px; }
-	/* names run down, who helped most first. three columns, two where the longest name wouldn't fit */
+	/* three columns, two where the longest name wouldn't fit */
 	.names { columns: 9.375rem 3; column-gap: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
 	.names li { break-inside: avoid; padding-block: 4px; }
 	.names :is(li, a) { display: flex; align-items: center; gap: 8px; }
@@ -167,7 +153,6 @@
 	@media (max-width: 62.5em) {
 		.pair { grid-template-columns: minmax(0, 1fr); gap: var(--gap); }
 		.split { grid-template-columns: minmax(0, 1fr); row-gap: 48px; }
-		/* the text goes under its title, when it's on stays beside it */
 		.rows li { grid-template: auto / minmax(0, 1fr) auto; align-items: baseline; row-gap: 4px; }
 		.rows li > span { grid-area: 1 / 2; }
 		.rows p { grid-area: 2 / 1 / auto / -1; }
@@ -178,7 +163,6 @@
 		.try-stage { grid-template-columns: 26.25rem minmax(0, 1fr); }
 		/* a long gem name takes a second line here */
 		.try-ask { min-height: 2.6em; }
-		/* the text is as wide as the screen here, so the shaft goes under it */
 		main > .hero { display: flex; flex-direction: column; align-items: stretch; padding-block: calc(var(--header) + 24px) 0; }
 		.hero-scene { position: relative; inset: auto; order: 1; z-index: auto; flex: 1 0 320px; margin-top: var(--head); }
 		.hero-hud { bottom: 24px; right: auto; left: var(--pad); z-index: 1; }
@@ -187,7 +171,6 @@
 	}
 	@media (max-width: 47.5em) {
 		.try-stage { display: block; margin-inline: calc(-1 * var(--pad)); }
-		/* these two run from edge to edge here, and what touches the screen's sides has no corners */
 		.try-pics { height: 220px; border-radius: 0; }
 		.try-panel { padding: 24px var(--pad); border-radius: 0; }
 		.install { margin-inline: calc(-1 * var(--pad)); border-radius: 0; }
@@ -201,12 +184,10 @@
 		.small { display: block; }
 		.stage { height: 440px; }
 		.box.desk { display: none; }
-		/* a finger that goes up or down scrolls the page */
 		.box { touch-action: pan-y; }
 	}
 	@media (max-width: 22.5em) { .try-why { min-height: 4.65em; } .corpses div { gap: 8px; } }
 	/* a phone with very big letters: the amounts don't fit next to each other */
 	@media (max-width: 18em) { .corpses div { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-	/* nothing here works without a script, so don't show dead buttons */
 	@media (scripting: none) { .box, .corpses, .gems { display: none; } }
 }

@@ -34,7 +34,6 @@ const move = "M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 
 	const boxes = [...stage.querySelectorAll<HTMLElement>(".box")].map((el) => ({ el, x: 0, y: 0, moved: false, grab: null as null | [number, number] }));
 	type Box = (typeof boxes)[number];
 
-	// the signs on the boxes go once you know
 	const known = () => stage.classList.add("known");
 	const inside = (v: number, room: number) => Math.max(EDGE, Math.min(room - EDGE, v));
 	function place(b: Box, x: number, y: number) {
@@ -42,12 +41,10 @@ const move = "M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 
 		b.y = inside(y, stage.clientHeight - b.el.offsetHeight);
 		b.el.style.transform = `translate(${Math.round(b.x)}px, ${Math.round(b.y)}px)`;
 	}
-	// a side close to another box's side lands on it
 	function snap(v: number, size: number, sides: number[]) {
 		for (const side of sides) for (const at of [side, side - size]) if (Math.abs(v - at) < SNAP) return at;
 		return v;
 	}
-	// the boxes start in line with the text, not at the side of the screen
 	const head = stage.previousElementSibling as HTMLElement;
 	function start(b: Box): [number, number] {
 		const [side, height] = ((stage.clientWidth <= 760 && b.el.dataset.atSmall) || b.el.dataset.at!).split(" ");
@@ -89,7 +86,6 @@ const move = "M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 
 	}
 	addEventListener("resize", layout);
 	layout();
-	// the boxes move a bit by themselves the first time you see them
 	new IntersectionObserver(([seen], watch) => {
 		if (!seen.isIntersecting) return;
 		stage.classList.add("seen");

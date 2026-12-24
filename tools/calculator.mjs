@@ -1,5 +1,3 @@
-// runs every case of src/calculator/cases.json, answered by the mod, through the site's own copy of the maths
-// run: npm test
 import fs from "node:fs";
 import { answer, load } from "../src/calculator/model.js";
 

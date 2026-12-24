@@ -1,4 +1,4 @@
-// a wide picture scrolls on a phone. only then the keyboard has to reach it
+// the keyboard has to reach a picture that scrolls, one that fits is no stop for Tab
 const wide = [...document.querySelectorAll<HTMLElement>(".swipe")];
 const reach = () => {
 	for (const shot of wide) {

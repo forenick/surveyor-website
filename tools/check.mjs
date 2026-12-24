@@ -1,6 +1,4 @@
-// checks the built site in headless Edge: links, sideways scroll, errors, the shaft to try, the HUD boxes, the menu, search and the docs menu
-// "outside" looks at what changes without us: the newest release, the Discord invite and, with SITE, the headers
-// run: npm run build && npm run check [-- <part> [folder for pictures]], parts: pages, picture, letters, gems, try, hud, calculator, search, docs, news, outside
+// run: npm run check [-- <part> [folder for pictures]], the parts are at the bottom
 // SITE=https://... checks that address instead of the local build
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -31,7 +29,6 @@ const server = http.createServer((req, res) => {
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const base = process.env.SITE ?? `http://127.0.0.1:${server.address().port}`;
 
-// links and texts, straight from the files
 const pages = ["/", "/calculator/", "/changelog/", "/privacy/", ...fs.readdirSync("dist/docs").filter((d) => fs.existsSync(`dist/docs/${d}/index.html`)).map((d) => `/docs/${d}/`)];
 const html = Object.fromEntries(pages.map((p) => [p, fs.readFileSync(fileOf(p), "utf8")]));
 for (const page of pages) {
@@ -100,7 +97,6 @@ async function open(url, width, height, letters = 16) {
 
 async function look(page, width) {
 	const tab = await open(page, width, width < 600 ? 812 : 900);
-	// the older versions on What's new start closed
 	await tab.run(`document.querySelectorAll("main details").forEach((d) => (d.open = true))`);
 	expect(`${page} at ${width} scrolls sideways`, !(await tab.run(`document.documentElement.scrollWidth > ${width}`)));
 	const outside = await tab.run(`[...document.querySelectorAll("main :is(h1, h2, p, li, td, a, img)")].filter((e) => e.checkVisibility() && !e.closest(".swipe, .gem-row, .hero-scene, .try-pics, .calc > .top") && e.getBoundingClientRect().right > ${width} + 1).map((e) => e.tagName + " " + e.textContent.slice(0, 30))`);
@@ -115,7 +111,6 @@ async function look(page, width) {
 	expect(`${page} at ${width} has text under a HUD box`, !covered.length, covered.join(", "));
 	const faint = await tab.run(`(() => {
 		const light = (c) => { const [r, g, b] = c.match(/[\\d.]+/g).map((v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05; };
-		// the nearest background behind a text, the page's own if there's none
 		const behind = (e) => { for (let at = e; at; at = at.parentElement) { const c = getComputedStyle(at).backgroundColor; if (/^rgb\\(/.test(c)) return light(c); } };
 		const contrast = (a, b) => Math.max(a, b) / Math.min(a, b);
 		const texts = [...document.querySelectorAll("main :is(h1, h2, p, li, td, th, dd, dt, a, span, summary)")].filter((e) => e.checkVisibility() && e.textContent.trim() && !e.closest("[data-slot=button]")).flatMap((e) => [getComputedStyle(e).color, getComputedStyle(e, "::before").content.includes("counter") ? getComputedStyle(e, "::before").color : null].map((c) => [e, c]));
@@ -141,7 +136,7 @@ async function look(page, width) {
 	await tab.close();
 }
 
-// the header and the title lie on the first picture, so their contrast is measured on the pixels behind the letters
+// the header and the title lie on the picture, so this measures the pixels behind the letters
 async function overPicture() {
 	const light = (r, g, b) => { const [x, y, z] = [r, g, b].map((v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * x + 0.7152 * y + 0.0722 * z + 0.05; };
 	const lowest = {};
@@ -187,7 +182,6 @@ async function overPicture() {
 	return `lowest contrast ${worst[1].contrast.toFixed(1)}, "${worst[0]}" at ${worst[1].width} by ${worst[1].height}`;
 }
 
-// someone with big letters set in their browser: the text grows along, and nothing leaves the screen or lies over something else
 async function bigLetters() {
 	const views = ["/", "/calculator/", "/changelog/", "/docs/commands/"].flatMap((page) => [20, 24].flatMap((letters) => [375, 761, 820, 1001, 1200, 1440, 1920].map((width) => ({ page, letters, width }))));
 	const one = async ({ page, letters, width }) => {
@@ -198,7 +192,6 @@ async function bigLetters() {
 			for (let node; (node = walk.nextNode()); ) {
 				const at = node.parentElement;
 				if (!node.data.trim() || !at.checkVisibility() || at.closest(".sr-only, .swipe, script, style, [href='#main']")) continue;
-				// on a phone the row of gems scrolls
 				if (at.closest(".gem-row") && getComputedStyle(at.closest(".gem-row")).overflowX === "auto") continue;
 				const b = box(node);
 				if (b.right > innerWidth + 1 || b.left < -1) off.push(node.data.trim().slice(0, 30));
@@ -362,7 +355,7 @@ async function outside() {
 			expect(`Discord invite in ${file}`, invite.code === code && !invite.expires_at, invite.expires_at ? `stops working on ${invite.expires_at.slice(0, 10)}` : invite.message);
 		}
 	}
-	// read stops when Hypixel's answer looks different
+	// read throws when Hypixel's answer looks different
 	const { at, prices } = read(await (await fetch("https://api.hypixel.net/v2/skyblock/bazaar")).text());
 	expect("Hypixel's Bazaar prices", at > Date.now() - 20 * 60_000 && prices.FLAWLESS_JADE_GEM > 0, new Date(at).toISOString());
 	if (!process.env.SITE) return;
@@ -402,7 +395,6 @@ async function search() {
 	await tab.key("Escape", { windowsVirtualKeyCode: 27 });
 	for (let i = 0; i < 20 && (await shown()); i++) await wait(100);
 	expect("Escape closes search", !(await shown()));
-	// a hit on the page you're on: the focus goes along to that part
 	await tab.key("K", { modifiers: 10, code: "KeyK", windowsVirtualKeyCode: 75 });
 	await wait(300);
 	await tab.run(`document.querySelector("[data-search]").value = ""; document.querySelector("[data-search-found]").replaceChildren()`);

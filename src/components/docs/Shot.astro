@@ -2,10 +2,10 @@
 import type { ImageMetadata } from "astro";
 
 interface Props {
-	/** file in src/assets, without .webp */
+	// in src/assets, without .webp
 	of: string;
 	alt: string;
-	/** too wide for the page: two pixels become one, so the letters stay even, and a click opens it whole */
+	// for a picture too wide for the page: exactly half, so its letters stay even
 	half?: boolean;
 }
 const { of, alt, half } = Astro.props;

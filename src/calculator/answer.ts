@@ -1,4 +1,3 @@
-// the right side: coins an hour, from how many Lapis corpses each gem is worth it, and the table
 import type { Answer, Said, State } from "./index";
 import { el } from "./dom";
 import { coins, GEMS, signed, worthFrom } from "./gear";

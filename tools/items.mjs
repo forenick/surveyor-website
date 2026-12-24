@@ -1,5 +1,5 @@
-// puts the item pictures in one file, src/assets/items.webp, and where each one is in src/calculator/items.json
-// run: node tools/items.mjs <icons.json>, a list of { kind: "flat", png } or { kind: "head", skin } by item id, in base64
+// run: node tools/items.mjs <icons.json>, by item id in base64
+// either { kind: "flat", png } or { kind: "head", skin }
 import fs from "node:fs";
 import sharp from "sharp";
 
@@ -16,14 +16,14 @@ async function flat(png) {
 	return out;
 }
 
-// a head as the game draws it in a slot: turned 45 degrees and seen from 30 above. every point of the picture asks each face what's there
+// a head as in a slot: turned 45 degrees, seen from 30 above. each pixel asks every face what's there
 async function head(skin) {
 	const { data, info } = await pixels(skin);
 	const side = CELL * 0.56, FINE = 4;
 	const [cy, sy, cx, sx] = [Math.cos(Math.PI / 4), Math.sin(Math.PI / 4), Math.cos(Math.PI / 6), Math.sin(Math.PI / 6)];
-	// where a point of the cube ends up: turned left, then tipped to you
+	// turned left, then tipped to you
 	const at = ([x, y, z]) => { const [a, b] = [x * cy - z * sy, x * sy + z * cy]; return [a, y * cx + b * sx]; };
-	// face: its middle, right and down, the skin's corner and how light it is
+	// u and v are the face's corner in the skin
 	const faces = [
 		{ mid: [0, 0, 0.5], right: [1, 0, 0], down: [0, 1, 0], u: 8, v: 8, light: 0.92 },
 		{ mid: [0.5, 0, 0], right: [0, 0, -1], down: [0, 1, 0], u: 16, v: 8, light: 0.72 },

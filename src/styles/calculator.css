@@ -1,7 +1,6 @@
 /* same order as Tailwind, or its reset wins when this file loads first */
 @layer theme, base, components, utilities;
 
-/* the calculator page only. sizes and colours are in starwind.css */
 @layer components {
 	.calc { --ctl: 40px; --field: 176px; padding-top: var(--header); }
 	.calc :is(button, input, select) { font: inherit; color: inherit; }
@@ -10,7 +9,6 @@
 	.calc .panel { background: var(--menu); border-radius: var(--r); padding: 20px; }
 	.calc [hidden] { display: none; }
 
-	/* the front page's shaft from side to side, short, so the tool starts on the first screen */
 	.calc .top { position: relative; isolation: isolate; overflow: hidden; padding-block: 40px; }
 	.calc .top img { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; max-width: none; object-fit: cover; }
 	.calc .top :is(h1, p) { text-shadow: 0 0 2px rgb(8 10 13 / 0.7), 0 1px 12px rgb(8 10 13 / 0.8); }
@@ -20,7 +18,6 @@
 	.calc .tool { display: grid; grid-template-columns: 328px minmax(0, 1fr) 428px; column-gap: 24px; margin-top: 40px; align-items: start; }
 	.calc .is-waiting :is(.answer, .gives, .slots, .lists) { visibility: hidden; }
 
-	/* left: the gear. tiles for items, plain rows for what isn't one */
 	.calc .sets { display: flex; gap: 8px; margin-top: 4px; }
 	.calc .sets button { flex: 1 1 auto; min-height: 44px; padding: 0 8px; border-radius: var(--r); border: 2px solid transparent; background: var(--menu); color: var(--snow); font-weight: 600; white-space: nowrap; }
 	.calc .sets button:disabled { color: var(--grey); }
@@ -40,13 +37,12 @@
 	.calc .lists button:hover { background: var(--menu); }
 	.calc :is(.sets, .slots, .lists) button[aria-pressed="true"] { border-color: var(--snow); }
 
-	/* all item pictures are in one file, 8 in a row. see tools/items.mjs */
+	/* 8 pictures in a row, see tools/items.mjs */
 	.calc .pic { --s: 48px; display: block; flex: none; width: var(--s); height: var(--s); background: url("../assets/items.webp") calc(var(--x) * -1 * var(--s)) calc(var(--y) * -1 * var(--s)) / calc(8 * var(--s)) auto no-repeat; }
 	.calc .pic.none { background: none; border: 2px dashed var(--line); border-radius: var(--r); }
 
-	/* middle: the picked thing. its picture and name on top are also where you pick which one */
 	.calc .editor { min-height: 480px; }
-	/* gets the focus from the page itself, so a screen reader goes along. it isn't a control */
+	/* gets the focus from the script for screen readers, it isn't a control */
 	.calc .panel:focus-visible { outline: none; }
 	.calc .head { display: flex; align-items: center; gap: 12px; min-height: 48px; }
 	.calc .head h2 { flex: 1; min-width: 0; }
@@ -57,7 +53,6 @@
 	.calc .part { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; margin-top: 24px; }
 	.calc .row { display: flex; align-items: center; gap: 12px; min-height: var(--ctl); text-align: left; }
 	.calc .row > .name { flex: 1; min-width: 0; color: var(--snow); font-weight: 500; line-height: 1.3; }
-	/* dropdowns, levels and typed numbers are one width, so a list of them has one left edge */
 	.calc .row > :is(select, .typed), .calc .step { flex: none; width: var(--field); }
 	.calc .gems { display: flex; flex: none; gap: 4px; }
 	.calc .gems button { display: grid; place-items: center; min-width: 36px; height: 36px; padding: 0 6px; border-radius: var(--r); border: 2px solid transparent; background: var(--dark); font-size: 0.875rem; font-weight: 500; }
@@ -66,7 +61,6 @@
 	.calc .gems button:hover { border-color: var(--line); }
 	.calc .gems button[aria-checked="true"] { border-color: var(--snow); color: var(--snow); }
 	.calc .gems button:not([aria-checked="true"], :hover) .pic { opacity: 0.45; }
-	/* yes or no: the whole row is the switch */
 	.calc .toggle { width: calc(100% + 16px); margin-inline: -8px; padding-inline: 8px; border-radius: var(--r); }
 	.calc .toggle:hover { background: rgb(8 10 13 / 0.5); }
 	.calc .track { position: relative; flex: none; width: 44px; height: 24px; border-radius: var(--r); background: var(--dark); border: 1px solid var(--grey); }
@@ -92,7 +86,6 @@
 	.calc summary { color: var(--snow); font-weight: 500; cursor: pointer; }
 	.calc details dl { display: grid; gap: 8px; margin-top: 8px; }
 	.calc details dt { color: var(--snow); font-weight: 500; }
-	/* what's on an item you don't have keeps its place but not its white */
 	.calc fieldset:disabled :is(.name, .field, input, .gems button, .step button) { color: var(--grey); }
 	.calc fieldset:disabled :is(.field, .box, .track) { border-color: var(--line); }
 	.calc fieldset:disabled .pic { opacity: 0.25; }
@@ -103,7 +96,6 @@
 	.calc fieldset:disabled :is(.toggle, .step button):hover { background: none; }
 	.calc .sheet-only { display: none; }
 
-	/* right: the answer */
 	.calc .answer { position: sticky; top: calc(var(--header) + 24px); }
 	.calc .answer h2 { font-size: 1.0625rem; font-weight: 500; letter-spacing: 0; line-height: 1.55; }
 	.calc .big { font-size: 1.25rem; font-weight: 500; letter-spacing: -0.01em; line-height: 4.4rem; white-space: nowrap; }
@@ -111,7 +103,6 @@
 	.calc .words { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0 16px; margin-top: 12px; line-height: 1.5rem; }
 	.calc .words dt { font-weight: 600; }
 	.calc .words dd { color: var(--snow); }
-	/* the cells look like the mod's: square, against each other, a dark line under each row */
 	.calc table { width: 100%; margin-top: 12px; border-collapse: separate; border-spacing: 0; table-layout: fixed; font-variant-numeric: tabular-nums; }
 	.calc col.gem { width: 132px; }
 	.calc thead th { padding: 0 6px 4px 0; border-bottom: 1px solid var(--line); font-size: 0.875rem; font-weight: 500; color: var(--grey); text-align: right; }
@@ -141,7 +132,6 @@
 	.calc .mod { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 40px; margin-top: var(--gap); }
 	.calc .mod p { max-width: 37.5rem; font-size: 1.25rem; line-height: 1.4; color: var(--snow); }
 
-	/* phones and narrow windows: coins an hour in a bar at the bottom until you reach the answer */
 	.calc .dock { display: none; }
 	.calc dialog { padding: 0; border: 0; background: var(--menu); color: inherit; }
 	.calc dialog::backdrop { background: rgb(8 10 13 / 0.75); }
@@ -160,7 +150,6 @@
 		.calc .tool > .editor { display: none; }
 		.calc .answer { grid-area: auto; position: static; scroll-margin-top: calc(var(--header) + 16px); }
 		.calc .slots button { min-height: 88px; }
-		/* the picked thing opens over the gear, so the slots stay where they were */
 		.calc dialog { margin: auto auto 0; width: 100%; max-width: 560px; max-height: 88dvh; border-radius: var(--r) var(--r) 0 0; overflow: auto; overscroll-behavior: contain; }
 		.calc dialog .editor { margin: 0; border-radius: 0; padding-bottom: 0; }
 		.calc .sheet-only { display: flex; align-items: center; }

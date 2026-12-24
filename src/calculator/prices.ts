@@ -1,4 +1,4 @@
-// today's Bazaar prices from the site's own /prices.json, see worker/index.js
+// /prices.json comes from worker/index.js
 export interface Bazaar {
 	// when Hypixel made them, in milliseconds
 	at: number;
@@ -21,7 +21,6 @@ async function ask(): Promise<Bazaar | undefined> {
 
 export const first = ask();
 
-// new ones every 5 minutes, only while someone looks
 export function watch(got: (bazaar: Bazaar) => void, tick: () => void) {
 	let asked = Date.now();
 	const look = async () => {

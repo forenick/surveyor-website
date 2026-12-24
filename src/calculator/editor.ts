@@ -1,4 +1,3 @@
-// the picked thing: one item with everything on it, or one list
 import type { Answer, Calculator, State } from "./index";
 import { arrow, el, hasPic, pic } from "./dom";
 import { asked, FIESTA, Gear, gemIcon, GEM_TIER, labels, LISTS, NUMBERS, NUMS, PERKS, SLOTS, statsIn, type Setup, type Upgrade } from "./gear";
@@ -8,10 +7,10 @@ export interface Shared {
 	gear: Gear;
 	setup: Setup;
 	state: State;
-	// what a player gets for one of each today. empty = the prices of the day the site was built
+	// empty = the prices of the day the site was built
 	sold: Record<string, number>;
 	answer: Answer;
-	// the setup's typed numbers the maths can read
+	// only the typed numbers the maths can read
 	typed: Record<string, number>;
 	changed(): void;
 	close(): void;
@@ -23,7 +22,6 @@ const wordOf = (key: string) => SLOTS.find((s) => s.id === key)?.word ?? key;
 export class Editor {
 	shown = SLOTS[0].id;
 	private stats: () => Record<string, number> = () => ({});
-	// new prices change what the numbers start from
 	refresh = () => {};
 
 	constructor(private readonly box: HTMLElement, private readonly s: Shared) {}
@@ -62,7 +60,7 @@ export class Editor {
 		const { gear, setup } = this.s;
 		const head = el("div", { class: "head" }, el("h2", { id: "edit-h" }, name), done);
 		if (name === PERKS) {
-			// what the whole gear gives, less what isn't a perk
+			// gives() leaves perks out, so they're the whole gear less this
 			this.stats = () => {
 				const rest = this.s.calc.gives(this.ask(), gear.upgrades.map((u) => u.id));
 				return Object.fromEntries(Object.entries(this.s.answer.gives).map(([k, v]) => [k, v - (rest[k] ?? 0)]));
@@ -186,7 +184,7 @@ export class Editor {
 			this.s.changed();
 			this.draw("fiesta");
 		};
-		// what the gear says, also for a number that's typed over
+		// s.answer has the typed numbers in it, these are the gear's own
 		const own = () => calc.answer(asked(setup, this.s.state, this.s.sold, {})).numbers;
 		const fields = NUMS.map(({ key, name }) => {
 			let base = "";
@@ -200,7 +198,6 @@ export class Editor {
 			const fill = (numbers: Record<string, number>) => {
 				base = calc.show(key, numbers[key]);
 				back.textContent = `Back to ${base}`;
-				// never under someone's hands
 				if (isOwn() && document.activeElement !== input) input.value = base;
 			};
 			input.value = setup.typed[key] ?? "";
@@ -212,7 +209,6 @@ export class Editor {
 				show();
 				this.s.changed();
 			};
-			// left empty = the gear's own again
 			input.onchange = () => { if (!input.value.trim()) back.click(); };
 			back.onclick = () => {
 				delete setup.typed[key];
@@ -241,7 +237,6 @@ export class Editor {
 		this.box.querySelector(".foot")!.replaceChildren(...block("Gives, in a shaft", "shaft"), ...block("Gives, only in the tunnels", "tunnel"));
 	}
 
-	// in the sheet: on to the one before or after, without going back to the slots
 	private nav(): HTMLElement {
 		const go = (d: number, text: string) => {
 			const to = ORDER[(ORDER.indexOf(this.shown) + d + ORDER.length) % ORDER.length];

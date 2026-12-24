@@ -1,4 +1,4 @@
-// what a player can pick, from the mod's upgrade data. nothing here knows about the page
+// calculator.astro runs this at build too, so nothing here may touch the page
 import type { Answer, Asked, State } from "./index";
 
 interface Tier {
@@ -24,7 +24,7 @@ export interface GearData {
 	upgrades: Upgrade[];
 	perks: Perk[];
 }
-// a number is a place in the upgrade's list of tiers, a word another reforge or omelette in its place
+// a number is an index in the upgrade's tiers, a word another reforge or omelette in its place
 export type Pick = number | string | undefined;
 export interface Option {
 	value: number | string;
@@ -34,7 +34,6 @@ export interface Option {
 export interface Setup {
 	upgrades: Record<string, number | string>;
 	perks: Record<string, number>;
-	// as the player typed them, by the number's key
 	typed: Record<string, string>;
 }
 
@@ -60,7 +59,7 @@ export const SLOTS: Slot[] = [
 ];
 const SLOT_IDS = new Set(SLOTS.map((s) => s.id));
 
-// what isn't one item. each inner list of groups is a part of its own
+// each inner list of groups is a part of its own
 export const LISTS: { name: string; groups: string[][] }[] = [
 	{ name: "Accessories", groups: [["Accessory"]] },
 	{ name: "Shards", groups: [["Attribute"]] },
@@ -83,7 +82,7 @@ export const NUMS: { key: string; name: string; text: string }[] = [
 ];
 export const FIESTA: { state: State; name: string }[] = [{ state: "NONE", name: "Off" }, { state: "COLE", name: "On" }, { state: "FLASK", name: "On, with a Flask" }];
 
-// shafting is endgame: no drill under the DR-X655, only Divan's armor, no Mithril equipment, only a Legendary Golem
+// shafting is endgame, so weaker drills, armor, equipment and Golems aren't offered
 const offered = (u: Upgrade, t: Tier, i: number) =>
 	u.id === "drill_base" ? i >= u.tiers.findIndex((x) => x.items?.includes("TITANIUM_DRILL_4"))
 	: u.group === "Armor" ? i === u.tiers.length - 1
@@ -106,7 +105,7 @@ export const GEM_TIER = /^(Rough|Flawed|Fine|Flawless|Perfect) (\w+)$/;
 const KINDS = ["Pick", "Gems", "Have", "Level"] as const;
 export type Kind = (typeof KINDS)[number];
 
-// the part of each name the others don't share: "Polarvoid Books IV" is "IV", "Haste Ring" is "Ring"
+// the part of each name the others don't share: "Haste Ring" is "Ring"
 export function labels(options: Option[]): string[] {
 	const names = options.map((o) => o.name.split(" "));
 	let a = 0, b = 0;
@@ -143,7 +142,7 @@ export class Gear {
 		return this.options.get(u)!;
 	}
 
-	// for a save: names, a tier's place in the list moves when the game gets a new one
+	// a save holds names: a tier's index moves when the game gets a new one
 	named(setup: Setup): Setup {
 		const upgrades = Object.entries(setup.upgrades).map(([id, pick]) => [id, this.optionAt(this.get(id), pick)!.name]);
 		return { ...setup, upgrades: Object.fromEntries(upgrades) };
@@ -160,7 +159,6 @@ export class Gear {
 		return labels(options).every((x) => ROMAN.includes(x)) ? "Level" : "Pick";
 	}
 
-	// the levels an upgrade has: Fortune has no I or II
 	levels(u: Upgrade): number[] {
 		return labels(this.optionsOf(u)).map((x) => ROMAN.indexOf(x) + 1);
 	}
@@ -169,7 +167,6 @@ export class Gear {
 		return this.upgrades.filter((u) => u.group === group && !SLOT_IDS.has(u.id) && u.id !== "drill_sunny_lustrous");
 	}
 
-	// what goes on the item in a slot, only what the picked item takes
 	rowsOf(s: Slot, setup: Setup): Upgrade[] {
 		const base = this.get(s.id);
 		const shown = this.optionAt(base, setup.upgrades[s.id]) ?? this.optionsOf(base).at(-1)!;
@@ -204,7 +201,7 @@ export class Gear {
 		return same.length > 1 ? `${gem} ${same.indexOf(u) + 1}` : gem;
 	}
 
-	// drops what this version of the data doesn't have, so an old save never breaks the page
+	// an old save can have things this version of the data doesn't
 	clean(saved: Partial<Setup> | undefined): Setup {
 		const upgrades = Object.entries(saved?.upgrades ?? {}).flatMap(([id, pick]) => {
 			const u = this.byId.get(id), option = u && this.optionsOf(u).find((o) => o.value === pick || o.name === pick);
@@ -213,7 +210,7 @@ export class Gear {
 		const perks = this.perks.map((p) => [p.id, Math.min(p.max, Math.max(0, Math.round(Number(saved?.perks?.[p.id]) || 0)))]);
 		const typed = Object.entries(saved?.typed ?? {}).filter(([key, text]) => typeof text === "string" && NUMS.some((n) => n.key === key));
 		const setup: Setup = { upgrades: Object.fromEntries(upgrades), perks: Object.fromEntries(perks), typed: Object.fromEntries(typed) };
-		// there's no shafting without a drill, and the page has no way to pick one back
+		// the page has no way to pick a drill back
 		setup.upgrades.drill_base ??= this.optionsOf(this.get("drill_base"))[0].value;
 		return setup;
 	}
@@ -221,7 +218,6 @@ export class Gear {
 
 export const asked = (setup: Setup, state: State, sold: Record<string, number>, typed: Record<string, number>): Asked => ({ upgrades: setup.upgrades, perks: setup.perks, state, sold, typed });
 
-// what a player reads as his stats. "in" = where they count: a shaft, or the tunnels only
 const STATS: [string, string][] = [
 	["mining_speed", "Mining Speed"], ["mining_fortune", "Mining Fortune"], ["gemstone_fortune", "Gemstone Fortune"], ["pristine", "Pristine"], ["cold_resistance", "Cold Resistance"],
 	["gemstone_spread", "Gemstone Spread"], ["gem_speed", "Mining Speed on gems"], ["cooldown_reduction", "Ability cooldown"], ["shaft_chance", "Shaft chance"], ["extra_corpse_chance", "Extra corpse chance"],
@@ -235,17 +231,17 @@ export function statsIn(where: "shaft" | "tunnel", gives: Record<string, number>
 	return STATS.map(([key, name]) => ({ key, name, v: (gives[`${where}:${key}`] ?? 0) + (where === "shaft" ? (gives[key] ?? 0) : 0) }))
 		.filter(({ v }) => round(v)).map(({ key, name, v }) => ({ name, value: written(key, v) }));
 }
-// the five a player knows from the game's own stats, also when they're 0
+// players know these five from the game's own stats, so they show at 0 too
 export const mainStats = (gives: Record<string, number>): Stat[] =>
 	STATS.slice(0, 5).map(([key, name]) => ({ name, value: written(key, (gives[key] ?? 0) + (gives[`shaft:${key}`] ?? 0)) }));
 
 export const coins = (v: number) => (Math.abs(v) >= 950_000 ? `${(Math.abs(v) / 1e6).toFixed(1)}M` : `${Math.round(Math.abs(v) / 1000)}k`);
 export const signed = (v: number) => (v < 0 ? "\u2212" : "") + coins(v);
 
-// the table in words: which gems are worth mining, by the number of Lapis corpses that takes
 export function worthFrom(answer: Answer): { from: string; never: boolean; gems: string }[] {
 	const groups = new Map<number, string[]>();
 	for (const [code, row] of Object.entries(answer.rows)) {
+		// 9 = never, so it sorts last
 		const k = row.mine_from ?? 9;
 		groups.set(k, [...(groups.get(k) ?? []), GEMS[code]]);
 	}

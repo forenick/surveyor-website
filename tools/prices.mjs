@@ -1,5 +1,3 @@
-// tries worker/index.js without Cloudflare: Hypixel up, down, slow to come back and with an answer that looks different
-// run: npm test
 import sets from "../src/calculator/sets.json" with { type: "json" };
 
 const problems = [];
@@ -8,7 +6,7 @@ const items = Object.keys(sets.prices);
 const product = (id, orders) => `"${id}":{"product_id":"${id}","sell_summary":[${orders.map((p) => `{"amount":5,"pricePerUnit":${p},"orders":1}`).join()}],"buy_summary":[{"amount":1,"pricePerUnit":999999.9,"orders":1}],"quick_status":{}}`;
 const bazaar = (part = items) => `{"success":true,"lastUpdated":1798119386441,"products":{${[product("STICK", [1]), product("NOBODY_BUYS", []), ...part.map((id, i) => product(id, i ? [i + 0.5, 0.1] : [1.35000003e7]))].join()}}}`;
 
-// a fresh copy of the Worker with its own clock, cache and Hypixel
+// the query makes a fresh copy, the Worker keeps its last prices in the module
 let copy = 0;
 async function worker(hypixel, kept = new Map(), now = 1_800_000_000_000) {
 	const { default: site } = await import(`../worker/index.js?copy=${copy++}`);

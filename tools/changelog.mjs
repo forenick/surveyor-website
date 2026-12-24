@@ -1,5 +1,3 @@
-// after a release of the mod: puts its version, date and changelog on the site
-// run: npm run changelog, then npm run changelog -- 1 4 9 with the numbers of the three lines for the front page
 import fs from "node:fs";
 
 const SITE = "src/data/site.json", CHANGELOG = "src/data/changelog.md";
@@ -10,7 +8,6 @@ const get = async (url) => {
 	if (!answer.ok) throw new Error(`${url} gives ${answer.status}`);
 	return answer.text();
 };
-// the lines of one version, without who they came from and without the full stop
 const linesOf = (changelog, version) => {
 	const part = changelog.split(/^## /m).find((p) => p.startsWith(`${version} (`));
 	if (!part) throw new Error(`the changelog has no ${version}`);

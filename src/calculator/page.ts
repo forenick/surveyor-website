@@ -9,7 +9,7 @@ const tool = document.querySelector<HTMLElement>("[data-calculator]")!;
 const find = <E extends HTMLElement = HTMLElement>(query: string) => document.querySelector<E>(query)!;
 const answerBox = find(".answer"), editorBox = find(".editor"), sheet = find<HTMLDialogElement>(".sheet"), status = find("[role=status]");
 
-// what was picked stays in this browser. a browser that keeps nothing (private windows) still works
+// localStorage can be full or blocked, the page works without it
 const KEY = "calculator";
 interface Saved {
 	from: string;
@@ -20,7 +20,7 @@ function load(): Saved | undefined {
 	try { return JSON.parse(localStorage.getItem(KEY) ?? "null") ?? undefined; } catch { return undefined; }
 }
 function save(saved: Saved) {
-	try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch { /* full or not allowed */ }
+	try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {}
 }
 
 const saved = load();
@@ -34,14 +34,14 @@ function start(calc: Calculator, bazaar: Bazaar | undefined) {
 	// a set can be gone since the save
 	let from = saved && setOf(saved.from) ? saved.from : saved?.yours ? "yours" : sets.at(-1)!.id;
 	let yours = saved?.yours && gear.clean(saved.yours);
-	// your gear from before a changed set took its place
+	// for Undo: your gear from before a changed set took its place
 	let replaced: Setup | undefined;
 	const s: Shared = {
 		calc, gear,
 		setup: setOf(from)?.setup() ?? yours!,
 		state: FIESTA.find((f) => f.state === saved?.state)?.state ?? "NONE",
 		sold: {}, typed: {}, answer: undefined!,
-		// every change of gear or a number makes it yours, the Fiesta isn't gear
+		// a changed set becomes yours. the Fiesta isn't gear, so that doesn't count
 		changed() {
 			const set = setOf(from)?.setup();
 			if (set && !same(set, s.setup)) {
@@ -114,7 +114,6 @@ function start(calc: Calculator, bazaar: Bazaar | undefined) {
 		startFrom("yours");
 		find('[data-set="yours"]').focus();
 	};
-	// gear filled in in another tab
 	addEventListener("storage", (e) => {
 		if (e.key !== KEY || from === "yours") return;
 		const other = load()?.yours;
@@ -122,7 +121,6 @@ function start(calc: Calculator, bazaar: Bazaar | undefined) {
 		board();
 	});
 
-	// a phone gets the picked thing as a sheet over the gear, a window with two columns gets it under the gear
 	buttons.forEach((b) => (b.onclick = () => {
 		editor.shown = b.dataset.show!;
 		editor.draw();
@@ -139,7 +137,7 @@ function start(calc: Calculator, bazaar: Bazaar | undefined) {
 		sheet.close();
 	}
 	sheet.onclick = (e) => { if (e.target === sheet) shut(); };
-	// back on the slot of what was open, also after Previous or Next
+	// not the slot that opened it: Previous and Next change what's shown
 	sheet.onclose = () => buttons.find((b) => b.dataset.show === editor.shown)?.focus();
 	function seat() {
 		if (narrow.matches) sheet.append(editorBox);

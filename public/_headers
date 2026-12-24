@@ -5,7 +5,7 @@
 	Strict-Transport-Security: max-age=31536000
 	Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
 
-# an hour, not a year: a file that's missing for a moment during an update gets this too, and the browser remembers it
+# an hour, not a year: a browser also remembers a file that's missing for a moment in an update
 /_astro/*
 	Cache-Control: public, max-age=3600
 

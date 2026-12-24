@@ -9,7 +9,7 @@ export function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<
 	return e;
 }
 
-// a picture's place in the one file, the same as Pic.astro
+// Pic.astro does the same at build, change both
 export function setPic(e: HTMLElement, id: string | undefined) {
 	const at = items.indexOf(id ?? "");
 	e.classList.toggle("none", at < 0);

@@ -50,7 +50,6 @@ const parts = headings.filter((h) => h.depth === 2);
 <script>
 	import "@/lib/swipe";
 
-	// marks the part you're reading in the list on the right
 	const links = new Map([...document.querySelectorAll<HTMLAnchorElement>(".docs-parts a")].map((a) => [a.hash.slice(1), a]));
 	const heads = [...document.querySelectorAll<HTMLElement>(".docs-text h2")];
 	// the last parts can't reach the top of the screen, so a part you picked counts until you scroll on by yourself
