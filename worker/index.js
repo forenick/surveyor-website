@@ -24,15 +24,18 @@ export default {
 		}
 		if (isFresh()) return answer(last.body);
 		if (Date.now() >= wait) {
+			// one visitor asks, also while Hypixel is down. the others get the last prices
+			wait = Date.now() + 30_000;
 			try {
 				last = { asked: Date.now(), body: JSON.stringify(await bazaar()) };
 				// kept for longer than it's fresh, for when Hypixel goes down
 				context.waitUntil(caches.default.put(key, new Response(last.body, { headers: { "Cache-Control": "max-age=86400", "X-Asked": last.asked } })));
 			} catch (error) {
 				console.error(error);
-				// not once per visitor while Hypixel is down
-				wait = Date.now() + 30_000;
 			}
+		} else {
+			// no prices yet: look if they're in. Cloudflare can stop a request that waits on another visitor's
+			for (let i = 0; i < 40 && !last.body; i++) await new Promise((done) => setTimeout(done, 200));
 		}
 		return last.body ? answer(last.body) : answer("{}", 503);
 	},

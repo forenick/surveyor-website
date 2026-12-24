@@ -46,6 +46,21 @@ console.error = () => {};
 	const late = await worker(down, shared, start + 60 * 60_000);
 	expect("Hypixel down: a copy that never asked has the last prices too", (await late.get()).status === 200 && late.asked() === 1, late.asked());
 }
+{
+	// the test's clock stands still, so waiting goes by the real one
+	const slowly = (hypixel) => () => new Promise((done) => setTimeout(() => done(hypixel()), 50));
+	const crowd = (w) => Promise.all(Array.from({ length: 50 }, () => w.get()));
+	const w = await worker(slowly(up));
+	expect("50 at once, no prices yet: everyone gets them", (await crowd(w)).every((r) => r.status === 200));
+	expect("50 at once, no prices yet: Hypixel is asked once", w.asked() === 1, w.asked());
+	w.later(6 * 60_000);
+	await crowd(w);
+	expect("50 at once, old prices: Hypixel is asked once", w.asked() === 2, w.asked());
+	w.later(6 * 60_000);
+	w.sees(slowly(down));
+	expect("50 at once, Hypixel down: the last prices stay", (await crowd(w)).every((r) => r.status === 200));
+	expect("50 at once, Hypixel down: asked once", w.asked() === 3, w.asked());
+}
 for (const [what, hypixel] of [["Hypixel down from the start", down], ["no answer from Hypixel", () => Promise.reject(new Error("off"))], ["an answer that looks different", () => new Response(`{"lastUpdated":5,"products":[]}`)], ["most items missing", () => new Response(bazaar(items.slice(0, 5)))]]) {
 	const r = await (await worker(hypixel)).get();
 	expect(what, r.status === 503 && r.headers.get("Cache-Control") === "no-store", r.status);
