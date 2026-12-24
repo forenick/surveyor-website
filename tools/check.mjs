@@ -319,6 +319,26 @@ async function whatsNew() {
 	expect("opening a version puts it in the address", (await older.run("location.hash")) === "#v0.28.0");
 	expect("What's new errors", !older.errors.length, older.errors.join());
 	await older.close();
+
+	const tab = await open("/changelog/?find=vanguard", 375, 812);
+	const lines = () => tab.run(`[...document.querySelectorAll(".versions li")].filter((l) => l.checkVisibility()).map((l) => l.textContent)`);
+	const count = () => tab.run(`document.querySelector("[data-find-count]").textContent`);
+	const type = async (words) => {
+		await tab.run(`document.querySelector("[data-find]").focus(); document.querySelector("[data-find]").select()`);
+		await tab.send("Input.insertText", { text: words });
+		await wait(50);
+	};
+	const found = await lines();
+	expect("find in What's new shows only the hits", found.length > 1 && found.every((l) => /vanguard/i.test(l)), found.length);
+	expect("find in What's new counts them", (await count()).startsWith(`${found.length} changes in `), await count());
+	expect("find in What's new leaves no empty headings", !(await tab.run(`[...document.querySelectorAll(".versions details")].some((v) => { const seen = [...v.children].slice(1).filter((e) => e.checkVisibility()).map((e) => e.tagName); return seen.some((tag, i) => tag !== "UL" && !(seen[i + 1] > tag)); })`)));
+	await type("zzzqx");
+	expect("find in What's new without hits says so", (await count()).startsWith("Nothing found") && !(await lines()).length);
+	await tab.run(`document.querySelector("[data-find]").select()`);
+	await tab.key("Delete", { windowsVirtualKeyCode: 46 });
+	expect("an empty box brings What's new back", (await shown(tab)).join() === version && (await tab.run("location.href")).endsWith("/changelog/"), (await shown(tab)).join());
+	expect("What's new errors", !tab.errors.length, tab.errors.join());
+	await tab.close();
 	return version;
 }
 

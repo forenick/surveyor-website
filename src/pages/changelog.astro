@@ -11,6 +11,10 @@ import { day, versions } from "@/lib/changelog";
 	<main id="main" class="docs-text wrap max-w-(--read)! pt-[calc(var(--header)+40px)] print:pt-0">
 		<h1>What's new</h1>
 		<p>What changed in each version of Surveyor. You can get them on <a href={site.download}>GitHub</a>.</p>
+		<search class="print:hidden">
+			<input class="bg-muted text-foreground placeholder:text-muted-foreground mt-8 block h-11 w-full rounded-md px-3.5 text-base" type="search" placeholder="Find a change" aria-label="Find a change" autocomplete="off" spellcheck="false" data-find />
+			<p class="fine mt-2! empty:hidden" role="status" data-find-count></p>
+		</search>
 		<div class="versions">
 			{versions.map((v, i) => (
 				<details open={i === 0}>
@@ -38,5 +42,48 @@ import { day, versions } from "@/lib/changelog";
 		version.querySelector("summary")!.addEventListener("click", () => {
 			if (!version.open) history.replaceState(null, "", `#${nameOf(version)}`);
 		});
+	}
+
+	const find = document.querySelector<HTMLInputElement>("[data-find]")!, count = document.querySelector<HTMLElement>("[data-find-count]")!;
+	// only the changes with every word in them stay, in versions that are open. an empty box brings back the page as it was
+	function filter() {
+		const words = find.value.toLowerCase().split(/\s+/).filter(Boolean);
+		let changes = 0, inVersions = 0;
+		versions.forEach((version, i) => {
+			let found = 0, under = false, inPart = false;
+			// from the bottom up: a heading stays when something under it does
+			for (const block of [...version.children].reverse()) {
+				if (block.matches("ul")) {
+					const hits = [...block.children].filter((line) => {
+						const text = line.textContent!.toLowerCase();
+						return !((line as HTMLElement).hidden = !words.every((w) => text.includes(w)));
+					}).length;
+					(block as HTMLElement).hidden = !hits;
+					found += hits;
+					if (hits) under = inPart = true;
+				} else if (block.matches("h4")) {
+					(block as HTMLElement).hidden = !under;
+					under = false;
+				} else if (block.matches("h3")) {
+					(block as HTMLElement).hidden = !inPart;
+					under = inPart = false;
+				}
+			}
+			version.hidden = !found;
+			version.open = words.length ? found > 0 : i === 0;
+			changes += found;
+			inVersions += found ? 1 : 0;
+		});
+		count.textContent = !words.length ? "" : changes ? `${changes} ${changes === 1 ? "change" : "changes"} in ${inVersions} ${inVersions === 1 ? "version" : "versions"}` : `Nothing found for "${find.value.trim()}"`;
+	}
+	find.addEventListener("input", () => {
+		filter();
+		// so what you found can be sent to someone
+		history.replaceState(null, "", find.value.trim() ? `?find=${encodeURIComponent(find.value.trim())}` : location.pathname);
+	});
+	const asked = new URLSearchParams(location.search).get("find");
+	if (asked) {
+		find.value = asked;
+		filter();
 	}
 </script>

@@ -54,8 +54,9 @@
 	.versions h2 { margin: 0; font-size: 1.25rem; }
 	.versions time { color: var(--grey); font-size: 0.875rem; }
 	/* smaller than the version they're in */
-	.versions h3 { margin: 32px 0 0; font-size: 1.0625rem; }
-	.versions summary + h3 { margin-top: 8px; }
+	.versions h3 { margin: 8px 0 0; font-size: 1.0625rem; }
+	/* the find box hides lists, so the first heading you see isn't always the first one there is */
+	.versions ul:not([hidden]) ~ h3 { margin-top: 32px; }
 	.versions h4 { margin-top: 16px; color: var(--grey); font-size: 0.875rem; }
 	.versions h3 + h4 { margin-top: 8px; }
 	.versions li { text-wrap: pretty; }
