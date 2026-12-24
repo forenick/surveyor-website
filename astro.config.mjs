@@ -9,6 +9,8 @@ export default defineConfig({
 	// the pages outside the docs have straight quotes too
 	markdown: { smartypants: false },
 	devToolbar: { enabled: false },
+	// a page carries its own styles: right after an update a cached page can ask for a stylesheet the new version no longer has
+	build: { inlineStylesheets: "always" },
 	vite: { plugins: [tailwindcss()] },
 	security: {
 		// only what's on the site itself may run or load. visitor counts from somewhere else need a line here first
