@@ -1,6 +1,6 @@
 // checks the built site in headless Edge: links, sideways scroll, errors, the shaft to try, the HUD boxes, the menu, search and the docs menu
 // "outside" looks at what changes without us: the newest release, the Discord invite and, with SITE, the headers
-// run: npm run build && npm run check [-- <part> [folder for pictures]], parts: pages, picture, letters, gems, try, hud, search, docs, outside
+// run: npm run build && npm run check [-- <part> [folder for pictures]], parts: pages, picture, letters, gems, try, hud, calculator, search, docs, outside
 // SITE=https://... checks that address instead of the local build
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -8,6 +8,7 @@ import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import sharp from "sharp";
+import { calculatorPage } from "./check-calculator.mjs";
 
 const EDGE = process.env.EDGE ?? "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".png": "image/png", ".woff2": "font/woff2", ".json": "application/json", ".wasm": "application/wasm", ".xml": "application/xml", ".mp4": "video/mp4" };
@@ -29,7 +30,7 @@ await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const base = process.env.SITE ?? `http://127.0.0.1:${server.address().port}`;
 
 // links and texts, straight from the files
-const pages = ["/", "/changelog/", "/privacy/", ...fs.readdirSync("dist/docs").filter((d) => fs.existsSync(`dist/docs/${d}/index.html`)).map((d) => `/docs/${d}/`)];
+const pages = ["/", "/calculator/", "/changelog/", "/privacy/", ...fs.readdirSync("dist/docs").filter((d) => fs.existsSync(`dist/docs/${d}/index.html`)).map((d) => `/docs/${d}/`)];
 const html = Object.fromEntries(pages.map((p) => [p, fs.readFileSync(fileOf(p), "utf8")]));
 for (const page of pages) {
 	const ids = html[page].match(/<h1/g)?.length;
@@ -100,7 +101,7 @@ async function look(page, width) {
 	// the older versions on What's new start closed
 	await tab.run(`document.querySelectorAll("main details").forEach((d) => (d.open = true))`);
 	expect(`${page} at ${width} scrolls sideways`, !(await tab.run(`document.documentElement.scrollWidth > ${width}`)));
-	const outside = await tab.run(`[...document.querySelectorAll("main :is(h1, h2, p, li, td, a, img)")].filter((e) => e.checkVisibility() && !e.closest(".swipe, .gem-row, .hero-scene, .try-pics") && e.getBoundingClientRect().right > ${width} + 1).map((e) => e.tagName + " " + e.textContent.slice(0, 30))`);
+	const outside = await tab.run(`[...document.querySelectorAll("main :is(h1, h2, p, li, td, a, img)")].filter((e) => e.checkVisibility() && !e.closest(".swipe, .gem-row, .hero-scene, .try-pics, .calc > .top") && e.getBoundingClientRect().right > ${width} + 1).map((e) => e.tagName + " " + e.textContent.slice(0, 30))`);
 	expect(`${page} at ${width} runs off the side`, !outside.length, outside.slice(0, 3).join(", "));
 	const bad = await tab.run(`(async () => { document.querySelectorAll("img[loading=lazy]").forEach((i) => (i.loading = "eager")); for (let n = 0; n < 40 && [...document.images].some((i) => i.src && !i.complete); n++) await new Promise((r) => setTimeout(r, 100));
 		return [...document.images].filter((i) => (i.src && !i.naturalWidth) || !i.hasAttribute("alt")).map((i) => i.src) })()`);
@@ -115,7 +116,7 @@ async function look(page, width) {
 		// the nearest background behind a text, the page's own if there's none
 		const behind = (e) => { for (let at = e; at; at = at.parentElement) { const c = getComputedStyle(at).backgroundColor; if (/^rgb\\(/.test(c)) return light(c); } };
 		const contrast = (a, b) => Math.max(a, b) / Math.min(a, b);
-		const texts = [...document.querySelectorAll("main :is(h1, h2, p, li, td, th, dd, dt, a, span, summary)")].filter((e) => e.checkVisibility() && !e.closest("[data-slot=button]")).flatMap((e) => [getComputedStyle(e).color, getComputedStyle(e, "::before").content.includes("counter") ? getComputedStyle(e, "::before").color : null].map((c) => [e, c]));
+		const texts = [...document.querySelectorAll("main :is(h1, h2, p, li, td, th, dd, dt, a, span, summary)")].filter((e) => e.checkVisibility() && e.textContent.trim() && !e.closest("[data-slot=button]")).flatMap((e) => [getComputedStyle(e).color, getComputedStyle(e, "::before").content.includes("counter") ? getComputedStyle(e, "::before").color : null].map((c) => [e, c]));
 		return [...new Set(texts.filter(([e, c]) => c?.startsWith("rgb") && contrast(light(c), behind(e)) < 4.5).map(([e]) => e.textContent.trim().slice(0, 30)))];
 	})()`);
 	expect(`${page} at ${width} has text that's hard to read`, !faint.length, faint.slice(0, 3).join(", "));
@@ -186,7 +187,7 @@ async function overPicture() {
 
 // someone with big letters set in their browser: the text grows along, and nothing leaves the screen or lies over something else
 async function bigLetters() {
-	const views = ["/", "/changelog/", "/docs/commands/"].flatMap((page) => [20, 24].flatMap((letters) => [375, 761, 820, 1001, 1200, 1440, 1920].map((width) => ({ page, letters, width }))));
+	const views = ["/", "/calculator/", "/changelog/", "/docs/commands/"].flatMap((page) => [20, 24].flatMap((letters) => [375, 761, 820, 1001, 1200, 1440, 1920].map((width) => ({ page, letters, width }))));
 	const one = async ({ page, letters, width }) => {
 		const tab = await open(page, width, 900, letters);
 		const { size, off, over } = await tab.run(`(() => {
@@ -384,7 +385,7 @@ try {
 		const lane = async () => { for (let v; (v = views.shift()); ) await v(); };
 		await Promise.all([lane(), lane(), lane(), lane()]);
 		return `${pages.length} pages at 5 widths`;
-	}, picture: overPicture, letters: bigLetters, gems: gemNames, try: async () => `${await tryShaft()} corpse clicks`, hud: hudAndMenu, search, docs: docsMenu, outside };
+	}, picture: overPicture, letters: bigLetters, gems: gemNames, try: async () => `${await tryShaft()} corpse clicks`, hud: hudAndMenu, calculator: () => calculatorPage(open, expect), search, docs: docsMenu, outside };
 	await Promise.all(Object.entries(parts).filter(([name]) => !only || only === name).map(async ([name, run]) => {
 		const start = Date.now();
 		try { console.log(name, (await run()) ?? "", `${((Date.now() - start) / 1000).toFixed(1)} s`); } catch (e) { problems.push(`${name} stopped, ${e.message}`); }

@@ -1,0 +1,212 @@
+/* same order as Tailwind, or its reset wins when this file loads first */
+@layer theme, base, components, utilities;
+
+/* the calculator page only. sizes and colours are in starwind.css */
+@layer components {
+	.calc { --ctl: 40px; --field: 176px; padding-top: var(--header); }
+	.calc :is(button, input, select) { font: inherit; color: inherit; }
+	.calc button:disabled { cursor: default; }
+	.calc h2 { font-size: 1.25rem; letter-spacing: -0.01em; line-height: 1.15; }
+	.calc .panel { background: var(--menu); border-radius: var(--r); padding: 20px; }
+	.calc [hidden] { display: none; }
+
+	/* the front page's shaft from side to side, short, so the tool starts on the first screen */
+	.calc .top { position: relative; isolation: isolate; overflow: hidden; padding-block: 40px; }
+	.calc .top img { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+	.calc .top :is(h1, p) { text-shadow: 0 0 2px rgb(8 10 13 / 0.7), 0 1px 12px rgb(8 10 13 / 0.8); }
+	.calc h1 { font-size: 2.5rem; letter-spacing: -0.02em; line-height: 1.15; }
+	.calc .top p { margin-top: 8px; max-width: 30rem; font-size: 1.25rem; line-height: 1.4; color: var(--snow); }
+
+	.calc .tool { display: grid; grid-template-columns: 328px minmax(0, 1fr) 428px; column-gap: 24px; margin-top: 40px; align-items: start; }
+	.calc .is-waiting :is(.answer, .gives, .slots, .lists) { visibility: hidden; }
+
+	/* left: the gear. tiles for items, plain rows for what isn't one */
+	.calc .sets { display: flex; gap: 8px; margin-top: 4px; }
+	.calc .sets button { flex: 1 1 auto; min-height: 44px; padding: 0 8px; border-radius: var(--r); border: 2px solid transparent; background: var(--menu); color: var(--snow); font-weight: 600; white-space: nowrap; }
+	.calc .sets button:disabled { color: var(--grey); }
+	.calc .slots { display: grid; grid-template: repeat(4, auto) / repeat(4, 1fr); grid-auto-flow: column; gap: 8px; margin-top: 16px; }
+	.calc .slots button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; min-height: 84px; padding: 4px 0; border-radius: var(--r); border: 2px solid transparent; background: var(--menu); color: var(--snow); font-size: 0.875rem; font-weight: 500; line-height: 1.55; }
+	.calc .slots .off { color: var(--grey); }
+	.calc .off > .pic { opacity: 0.3; }
+	.calc .lists { display: grid; margin-top: 24px; }
+	.calc .lists button { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; padding: 0 10px; border-radius: var(--r); border: 2px solid transparent; color: var(--snow); font-weight: 500; text-align: left; }
+	.calc .lists span { font-size: 0.875rem; font-weight: 400; color: var(--grey); }
+	.calc .gives { margin-top: 24px; padding-inline: 12px; }
+	.calc .stats div { display: flex; justify-content: space-between; line-height: 1.75rem; }
+	.calc .stats dd { color: var(--snow); font-weight: 600; font-variant-numeric: tabular-nums; }
+	.calc :is(.sets, .slots) button:enabled:hover { border-color: var(--line); }
+	.calc .lists button:hover { background: var(--menu); }
+	.calc :is(.sets, .slots, .lists) button[aria-pressed="true"] { border-color: var(--snow); }
+
+	/* all item pictures are in one file, 8 in a row. see tools/items.mjs */
+	.calc .pic { --s: 48px; display: block; flex: none; width: var(--s); height: var(--s); background: url("../assets/items.webp") calc(var(--x) * -1 * var(--s)) calc(var(--y) * -1 * var(--s)) / calc(8 * var(--s)) auto no-repeat; }
+	.calc .pic.none { background: none; border: 2px dashed var(--line); border-radius: var(--r); }
+
+	/* middle: the picked thing. its picture and name on top are also where you pick which one */
+	.calc .editor { min-height: 480px; }
+	/* gets the focus from the page itself, so a screen reader goes along. it isn't a control */
+	.calc .panel:focus-visible { outline: none; }
+	.calc .head { display: flex; align-items: center; gap: 12px; min-height: 48px; }
+	.calc .head h2 { flex: 1; min-width: 0; }
+	.calc .field { height: var(--ctl); min-width: 0; background-color: var(--dark); border: 1px solid var(--grey); border-radius: var(--r); color: var(--snow); font-weight: 500; }
+	.calc .field:hover { border-color: var(--snow); }
+	.calc select.field { appearance: none; padding: 0 30px 0 12px; text-overflow: ellipsis; background-image: linear-gradient(45deg, transparent 50%, var(--text) 50%), linear-gradient(135deg, var(--text) 50%, transparent 50%); background-position: calc(100% - 19px) 50%, calc(100% - 14px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
+	.calc .head select { flex: 1; height: 48px; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.01em; }
+	.calc .part { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; margin-top: 24px; }
+	.calc .row { display: flex; align-items: center; gap: 12px; min-height: var(--ctl); text-align: left; }
+	.calc .row > .name { flex: 1; min-width: 0; color: var(--snow); font-weight: 500; line-height: 1.3; }
+	/* dropdowns, levels and typed numbers are one width, so a list of them has one left edge */
+	.calc .row > :is(select, .typed), .calc .step { flex: none; width: var(--field); }
+	.calc .gems { display: flex; flex: none; gap: 4px; }
+	.calc .gems button { display: grid; place-items: center; min-width: 36px; height: 36px; padding: 0 6px; border-radius: var(--r); border: 2px solid transparent; background: var(--dark); font-size: 0.875rem; font-weight: 500; }
+	.calc .gems button:has(.pic) { width: 36px; padding: 0; }
+	.calc .gems .pic { --s: 32px; }
+	.calc .gems button:hover { border-color: var(--line); }
+	.calc .gems button[aria-checked="true"] { border-color: var(--snow); color: var(--snow); }
+	.calc .gems button:not([aria-checked="true"], :hover) .pic { opacity: 0.45; }
+	/* yes or no: the whole row is the switch */
+	.calc .toggle { width: calc(100% + 16px); margin-inline: -8px; padding-inline: 8px; border-radius: var(--r); }
+	.calc .toggle:hover { background: rgb(8 10 13 / 0.5); }
+	.calc .track { position: relative; flex: none; width: 44px; height: 24px; border-radius: var(--r); background: var(--dark); border: 1px solid var(--grey); }
+	.calc .track::after { content: ""; position: absolute; top: 4px; left: 4px; width: 14px; height: 14px; border-radius: 4px; background: var(--grey); transition: transform 0.12s; }
+	.calc :is([aria-checked="true"] > .track, .track[aria-checked="true"]) { background: var(--snow); border-color: var(--snow); }
+	.calc :is([aria-checked="true"] > .track, .track[aria-checked="true"])::after { background: var(--dark); transform: translateX(20px); }
+	.calc .step { display: flex; align-items: center; gap: 8px; }
+	.calc .step .box { display: flex; flex: 1; min-width: 0; height: var(--ctl); border: 1px solid var(--grey); border-radius: var(--r); background: var(--dark); overflow: hidden; }
+	.calc .step .box:hover { border-color: var(--snow); }
+	.calc .step button { width: 32px; color: var(--snow); font-weight: 500; }
+	.calc .step button:hover { background: var(--menu); }
+	.calc .step input { flex: 1; width: 0; min-width: 0; background: none; text-align: center; color: var(--snow); font-weight: 500; font-variant-numeric: tabular-nums; appearance: textfield; }
+	.calc .step input::-webkit-inner-spin-button { appearance: none; }
+	.calc .step .of { flex: none; width: 4ch; font-size: 0.875rem; color: var(--grey); font-variant-numeric: tabular-nums; }
+	.calc .step .box:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+	.calc .step input:focus-visible { outline: none; }
+	.calc .typed { padding: 0 12px; text-align: right; font-variant-numeric: tabular-nums; }
+	.calc .typed[aria-invalid="true"] { border-color: var(--skip); }
+	.calc .link { display: block; padding-block: 3px; font-size: 0.875rem; text-decoration: underline; text-decoration-color: rgb(200 215 225 / 0.4); text-underline-offset: 4px; }
+	.calc .link:hover { text-decoration-color: currentColor; }
+	.calc :is(details, .note, .foot:not(:empty)) { margin-top: 24px; }
+	.calc .foot dl + p { margin-top: 16px; }
+	.calc summary { color: var(--snow); font-weight: 500; cursor: pointer; }
+	.calc details dl { display: grid; gap: 8px; margin-top: 8px; }
+	.calc details dt { color: var(--snow); font-weight: 500; }
+	/* what's on an item you don't have keeps its place but not its white */
+	.calc fieldset:disabled :is(.name, .field, input, .gems button, .step button) { color: var(--grey); }
+	.calc fieldset:disabled :is(.field, .box, .track) { border-color: var(--line); }
+	.calc fieldset:disabled .pic { opacity: 0.25; }
+	.calc fieldset:disabled [aria-checked="true"] > .track { background: var(--line); }
+	.calc fieldset:disabled [aria-checked="true"] > .track::after { background: var(--grey); }
+	.calc fieldset:disabled .gems button { border-color: transparent; }
+	.calc fieldset:disabled .gems button[aria-checked="true"] { border-color: var(--line); }
+	.calc fieldset:disabled :is(.toggle, .step button):hover { background: none; }
+	.calc .sheet-only { display: none; }
+
+	/* right: the answer */
+	.calc .answer { position: sticky; top: calc(var(--header) + 24px); }
+	.calc .answer h2 { font-size: 1.0625rem; font-weight: 500; letter-spacing: 0; line-height: 1.55; }
+	.calc .big { font-size: 1.25rem; font-weight: 500; letter-spacing: -0.01em; line-height: 4.4rem; white-space: nowrap; }
+	.calc .big b { margin: 0 4px 0 -0.04em; color: var(--snow); font-size: 4rem; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+	.calc .words { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0 16px; margin-top: 12px; line-height: 1.5rem; }
+	.calc .words dt { font-weight: 600; }
+	.calc .words dd { color: var(--snow); }
+	.calc table { width: calc(100% + 4px); margin: 10px -2px -2px; border-collapse: separate; border-spacing: 2px; table-layout: fixed; font-variant-numeric: tabular-nums; }
+	.calc col.gem { width: 132px; }
+	.calc thead th { padding-bottom: 2px; font-size: 0.875rem; font-weight: 500; color: var(--grey); text-align: center; }
+	.calc thead th:first-child { text-align: left; white-space: nowrap; }
+	.calc tbody th { font-weight: 500; color: var(--snow); line-height: 1.2; text-align: left; }
+	.calc tbody th > span { display: flex; align-items: center; gap: 6px; }
+	.calc tbody .pic { --s: 16px; }
+	.calc td button { display: block; width: 100%; height: 30px; border-radius: var(--r); font-size: 0.875rem; font-weight: 500; text-align: center; }
+	.calc .MINE { background: rgb(95 227 116 / 0.16); color: var(--mine); }
+	.calc .CLOSE { box-shadow: inset 0 0 0 1px rgb(255 223 94 / 0.6); color: var(--close); }
+	.calc .SKIP { color: var(--skip); }
+	.calc td button:hover { outline: 1px solid rgb(242 246 248 / 0.5); outline-offset: -1px; }
+	.calc td button[aria-pressed="true"] { outline: 2px solid var(--snow); outline-offset: -2px; }
+	.calc td button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+	.calc .picked { margin-top: 12px; min-height: 3.1em; max-width: var(--read); }
+	.calc .picked :is(b, span) { font-weight: 600; }
+	.calc .picked b { color: var(--snow); }
+	.calc .answer > .fine:last-child { margin-top: 8px; }
+
+	/* a low window: the answer gets shorter, so its number and its last line both stay in view */
+	@media (min-width: 60em) and (max-height: 1080px) {
+		.calc .top { padding-block: 24px; }
+		.calc .answer { padding-block: 12px; }
+		.calc .big { line-height: 2.75rem; }
+		.calc .big b { font-size: 2.5rem; }
+		.calc .words { margin-top: 4px; font-size: 0.875rem; line-height: 1.25rem; }
+		.calc td button { height: 22px; }
+		.calc .picked { margin-top: 8px; }
+	}
+
+	.calc .mod { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 40px; margin-top: var(--gap); }
+	.calc .mod p { max-width: 37.5rem; font-size: 1.25rem; line-height: 1.4; color: var(--snow); }
+
+	/* phones and narrow windows: coins an hour in a bar at the bottom until you reach the answer */
+	.calc .dock { display: none; }
+	.calc dialog { padding: 0; border: 0; background: var(--menu); color: inherit; }
+	.calc dialog::backdrop { background: rgb(8 10 13 / 0.75); }
+
+	@media (max-width: 74.9375em) {
+		.calc .tool { grid-template-columns: minmax(0, 1fr) 428px; }
+		.calc .gear { grid-area: 1 / 1; }
+		.calc .editor { grid-area: 2 / 1; margin-top: 24px; min-height: 0; }
+		.calc .answer { grid-area: 1 / 2 / span 2; }
+	}
+	@media (max-width: 59.9375em) {
+		.calc { --ctl: 44px; --field: 188px; }
+		/* the left of the picture, or the words would cross its bright side */
+		.calc .top img { width: 200%; }
+		.calc .tool { grid-template-columns: minmax(0, 1fr); row-gap: 40px; }
+		.calc .tool > .editor { display: none; }
+		.calc .answer { grid-area: auto; position: static; scroll-margin-top: calc(var(--header) + 16px); }
+		.calc .slots button { min-height: 88px; }
+		/* the picked thing opens over the gear, so the slots stay where they were */
+		.calc dialog { margin: auto auto 0; width: 100%; max-width: 560px; max-height: 88dvh; border-radius: var(--r) var(--r) 0 0; overflow: auto; overscroll-behavior: contain; }
+		.calc dialog .editor { margin: 0; border-radius: 0; padding-bottom: 0; }
+		.calc .sheet-only { display: flex; align-items: center; }
+		.calc .sheet-nav { position: sticky; bottom: 0; gap: 8px; margin-top: 24px; padding-block: 16px 20px; background: var(--menu); }
+		.calc .sheet-nav button { display: grid; flex: 1 1 0; min-width: 0; min-height: 44px; padding: 6px 8px; border-radius: var(--r); background: var(--dark); color: var(--snow); font-weight: 500; line-height: 1.3; text-align: center; }
+		.calc .done { min-height: 44px; margin-right: -8px; padding: 0 8px; color: var(--snow); font-weight: 600; }
+		.calc .row.gem { flex-direction: column; align-items: flex-start; gap: 4px; margin-top: 8px; }
+		.calc .gems button, .calc .gems button:has(.pic) { min-width: 44px; height: 44px; }
+		.calc .step button { width: 44px; }
+		.calc .track { height: 28px; }
+		.calc .track::after { top: 6px; }
+		.calc .dock { position: fixed; inset: auto 0 0; z-index: 3; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; min-height: 56px; padding: 12px var(--pad); background: var(--menu); border-top: 1px solid var(--line); text-decoration: none; }
+		.calc .dock b { color: var(--snow); font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+		.calc .dock u { color: var(--snow); font-weight: 500; text-underline-offset: 4px; }
+		body:has(.calc) { padding-bottom: 56px; }
+	}
+	@media (max-width: 47.5em) {
+		.calc .top { padding-block: 32px; }
+		.calc .top p { font-size: 1.0625rem; }
+		.calc .top img { width: 300%; }
+		.calc .answer { margin-inline: -12px; padding-inline: 12px; }
+		.calc col.gem { width: 112px; }
+		.calc tbody th { font-size: 0.875rem; }
+		.calc td button { height: 44px; }
+	}
+	@media (max-width: 22.4375em) {
+		.calc { --field: 168px; }
+		.calc .big b { font-size: 3.25rem; }
+		.calc .head > .pic { display: none; }
+		.calc .gems { width: 100%; }
+		.calc .gems button, .calc .gems button:has(.pic) { flex: 1 1 0; min-width: 0; }
+		.calc .slots { grid-template: none / repeat(3, 1fr); grid-auto-flow: row; }
+		/* too narrow for a picture and a 5 character number in one row: the gem's name stays */
+		.calc col.gem { width: 82px; }
+		.calc table { border-spacing: 1px; margin-inline: -1px; width: calc(100% + 2px); }
+		.calc tbody .pic { display: none; }
+		.calc .answer { margin-inline: -16px; padding-inline: 8px; }
+	}
+	/* forced colours drop fills and edges, so picked and on get the system's highlight */
+	@media (forced-colors: active) {
+		.calc .pic { forced-color-adjust: none; }
+		.calc :is([aria-pressed="true"], [role="radio"][aria-checked="true"]) { outline: 3px solid Highlight; outline-offset: -3px; }
+		.calc .track, .calc .track::after { forced-color-adjust: none; }
+		.calc .track::after { background: ButtonText; }
+		.calc :is([aria-checked="true"] > .track, .track[aria-checked="true"]) { background: Highlight; border-color: Highlight; }
+		.calc :is([aria-checked="true"] > .track, .track[aria-checked="true"])::after { background: HighlightText; }
+	}
+}

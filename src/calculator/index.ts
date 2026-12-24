@@ -1,3 +1,5 @@
+import type { GearData } from "./gear";
+
 // the Calculator's maths: model.js is the mod's own code, compiled. it's big, so it loads when a page asks for it
 export type State = "NONE" | "COLE" | "FLASK";
 export type Said = "MINE" | "CLOSE" | "SKIP";
@@ -23,8 +25,21 @@ export interface Answer {
 	gives: Record<string, number>;
 }
 
+export interface SetData {
+	id: string;
+	name: string;
+	upgrades: Record<string, number | string>;
+	perks: Record<string, number>;
+}
+
 export interface Calculator {
+	data: GearData;
+	sets: SetData[];
+	// the day the prices in sets.json are from
+	pricesOf: string;
 	answer(asked: Asked): Answer;
+	// what these upgrades give in that gear, perks left out
+	gives(asked: Asked, ids: string[]): Record<string, number>;
 	// "1.5M" or "2:00" as the mod reads it, null when it can't
 	read(number: string, text: string): number | null;
 	show(number: string, value: number): string;
@@ -39,7 +54,12 @@ export function calculator(): Promise<Calculator> {
 async function start(): Promise<Calculator> {
 	const [model, upgrades, sets] = await Promise.all([import("./model.js"), import("./upgrades.json?raw"), import("./sets.json?raw")]);
 	model.load(upgrades.default, sets.default);
+	const { sets: list, built } = JSON.parse(sets.default);
 	return {
+		data: JSON.parse(upgrades.default),
+		sets: list,
+		pricesOf: built,
+		gives: (asked, ids) => JSON.parse(model.gives(JSON.stringify(asked), ids)),
 		answer: (asked) => JSON.parse(model.answer(JSON.stringify(asked))),
 		read: (number, text) => {
 			const value = model.read(number, text);

@@ -1,0 +1,11 @@
+---
+import items from "@/calculator/items.json";
+
+interface Props {
+	of?: string;
+}
+// its place in the one file with all pictures, see tools/items.mjs
+const at = items.indexOf(Astro.props.of ?? "");
+---
+
+<span class:list={["pic", at < 0 && "none"]} style={at < 0 ? undefined : `--x:${at % 8};--y:${Math.floor(at / 8)}`}></span>

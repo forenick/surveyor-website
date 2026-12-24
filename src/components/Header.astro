@@ -8,11 +8,13 @@ interface Props {
 const { overPicture = false } = Astro.props;
 const LINKS = [
 	{ href: "/#journal", text: "Features" },
+	{ href: "/calculator/", text: "Calculator" },
 	{ href: "/#safe", text: "Is it safe?" },
 	{ href: "/docs/install/", text: "Docs" },
 	{ href: "/#install", text: "Download" },
 ];
-const inDocs = Astro.url.pathname.startsWith("/docs/");
+const at = Astro.url.pathname;
+const isHere = (href: string) => (href.startsWith("/docs/") ? at.startsWith("/docs/") : href === at);
 const link = "text-foreground flex items-center gap-2 py-2 decoration-transparent decoration-2 underline-offset-[7px] hover:decoration-current";
 ---
 
@@ -22,12 +24,12 @@ const link = "text-foreground flex items-center gap-2 py-2 decoration-transparen
 			<img src="/icon.png" alt="" width="28" height="28" />Surveyor
 			{site.version.includes("beta") && <span class="badge beta">Beta</span>}
 		</a>
-		<ul class="flex gap-8 text-base font-medium max-[53.125em]:hidden">
-			{LINKS.map((l) => <li><a class={link} href={l.href} aria-current={inDocs && l.text === "Docs" ? "true" : undefined}>{l.text}</a></li>)}
+		<ul class="flex gap-[32px] text-base font-medium max-[58em]:hidden">
+			{LINKS.map((l) => <li><a class={link} href={l.href} aria-current={isHere(l.href) ? "true" : undefined}>{l.text}</a></li>)}
 			<li><a class={link} href={site.discord}><Logo of="discord" /> Discord</a></li>
 			<li><a class={link} href={site.code}><Logo of="github" /> GitHub</a></li>
 		</ul>
-		<div class="flex items-center min-[53.125em]:hidden">
+		<div class="flex items-center min-[58em]:hidden">
 			<a class="text-foreground p-3 text-[1.1875rem] max-[22em]:hidden" href={site.discord} aria-label="Discord"><Logo of="discord" /></a>
 			<a class="text-foreground p-3 text-[1.1875rem] max-[22em]:hidden" href={site.code} aria-label="GitHub"><Logo of="github" /></a>
 			<details class="relative ml-1.5" data-menu>

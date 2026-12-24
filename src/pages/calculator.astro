@@ -1,0 +1,92 @@
+---
+import { Image } from "astro:assets";
+import "@/styles/calculator.css";
+import Base from "@/layouts/Base.astro";
+import Pic from "@/components/calculator/Pic.astro";
+import Logo from "@/components/Logo.astro";
+import { Button } from "@/components/starwind/button";
+import hero from "@/assets/home/hero.webp";
+import site from "@/data/site.json";
+import { calculator } from "@/calculator";
+import { asked, Gear, GEMS, gemIcon, LISTS, mainStats, SLOTS } from "@/calculator/gear";
+
+// the page as it opens, worked out at build. page.ts takes these same parts over
+const calc = await calculator();
+const gear = new Gear(calc.data);
+const maxed = calc.sets.at(-1)!;
+const setup = gear.clean(maxed);
+const answer = calc.answer(asked(setup, "NONE", {}));
+const day = new Date(calc.pricesOf).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+---
+
+<Base title="Glacite Mineshaft calculator | Surveyor" description="Put in your gear and see which Glacite Mineshafts are worth mining in Hypixel SkyBlock, with the same maths as the Surveyor mod.">
+	<main id="main" class="calc">
+		<div class="top">
+			<Image src={hero} alt="" width={2560} height={720} fit="cover" widths={[1280, 1920, 2560]} sizes="(max-width: 47.5em) 300vw, 100vw" loading="eager" fetchpriority="high" />
+			<div class="wrap">
+				<h1>Calculator</h1>
+				<p>Put in your gear and see which Glacite Mineshafts are worth mining.</p>
+			</div>
+		</div>
+		<div class="wrap">
+			<div class="tool" data-calculator>
+				<section class="gear" aria-labelledby="gear-h">
+					<h2 id="gear-h" class="sr-only">Your gear</h2>
+					<p class="fine" id="sets-l">Start from</p>
+					<div class="sets" role="group" aria-labelledby="sets-l">
+						{[...calc.sets, { id: "yours", name: "Your gear" }].map((s) => <button type="button" data-set={s.id} aria-pressed={String(s === maxed)}>{s.name}</button>)}
+					</div>
+					<div class="slots">
+						{SLOTS.map((s) => <button type="button" data-show={s.id}><Pic of={gear.optionAt(gear.get(s.id), setup.upgrades[s.id])?.icon} />{s.word}</button>)}
+					</div>
+					<div class="lists">
+						{LISTS.map((l) => <button type="button" data-show={l.name}>{l.name}<span></span></button>)}
+					</div>
+					<div class="gives">
+						<p class="fine">This gear gives, in a shaft</p>
+						<dl class="stats">{mainStats(answer.gives).map((s) => <div><dt>{s.name}</dt><dd>{s.value}</dd></div>)}</dl>
+					</div>
+				</section>
+
+				<section class="editor panel" aria-labelledby="edit-h" tabindex="-1">
+					<noscript>Changing gear needs JavaScript.</noscript>
+				</section>
+
+				<section class="answer panel" id="answer" aria-labelledby="answer-h" tabindex="-1">
+					<h2 id="answer-h">A {maxed.name} setup makes</h2>
+					<p class="big"><b data-coins>{(answer.green_only / 1e6).toFixed(1)}M</b> coins / h</p>
+					<p class="fine" data-when>when you mine only the green shafts</p>
+					<dl class="words"></dl>
+					<table role="grid" aria-describedby="table-d">
+						<caption class="sr-only" id="table-d">What mining a shaft makes over leaving it, by gem and by Lapis corpses looted.</caption>
+						<colgroup><col class="gem" /><col span="5" /></colgroup>
+						<thead><tr><th scope="col"><span class="sr-only">Gem, by </span>Lapis corpses</th>{[0, 1, 2, 3, 4].map((n) => <th scope="col">{n}</th>)}</tr></thead>
+						<tbody>
+							{Object.keys(answer.rows).map((code) => (
+								<tr data-gem={code}>
+									<th scope="row"><span><Pic of={gemIcon(GEMS[code])} />{GEMS[code]}</span></th>
+									{[0, 1, 2, 3, 4].map(() => <td role="gridcell"><button type="button" tabindex="-1"></button></td>)}
+								</tr>
+							))}
+						</tbody>
+					</table>
+					<p class="picked"></p>
+					<p class="fine">An estimate with the same maths as Surveyor's Calculator in the game. Bazaar prices of {day}.</p>
+				</section>
+			</div>
+
+			<section class="mod" aria-label="The mod">
+				<p>In the game Surveyor measures your own mining and says Mine or Skip the moment you enter a shaft.</p>
+				<Button href={`${site.code}/releases/tag/v${site.version}`}><Logo of="github" /> Download for 26.2 or 26.3</Button>
+			</section>
+		</div>
+
+		<dialog class="sheet" aria-labelledby="edit-h"></dialog>
+		<a class="dock" href="#answer"><span><b data-coins>{(answer.green_only / 1e6).toFixed(1)}M</b> coins / h</span><u>Which shafts</u></a>
+		<p class="sr-only" role="status"></p>
+	</main>
+</Base>
+
+<script>
+	import "@/calculator/page";
+</script>

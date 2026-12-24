@@ -20,7 +20,7 @@ npm run build
 npm run preview
 ```
 
-`npm run check` opens the built site in Edge and checks the links, the texts that run off the side, big letters set in the browser, the shaft to try, the HUD boxes and search.
+`npm run check` opens the built site in Edge and checks the links, the texts that run off the side, big letters set in the browser, the shaft to try, the HUD boxes, the Calculator and search.
 It also says when the site is behind on the newest release or the Discord invite stops working. `SITE=https://... npm run check` does the same for an address that's online.
 
 ## Where things are
@@ -32,7 +32,9 @@ It also says when the site is behind on the newest release or the Discord invite
 | Colours, font and sizes | top of `src/styles/starwind.css` |
 | Version, links and dates | `src/data/site.json` |
 | What's new and the names under Thanks to | `src/data/changelog.md`, fetched by `npm run changelog`. Don't edit it here |
-| The Calculator's maths | `src/calculator/`. All but `index.ts` and `model.d.ts` is written by the mod's repo, see below |
+| The Calculator page | `src/pages/calculator.astro` is the page as it opens, `src/calculator/page.ts` and what it uses change it. `gear.ts` says which items it offers |
+| The Calculator's item pictures | `src/assets/items.webp` and `src/calculator/items.json`, written by `tools/items.mjs` |
+| The Calculator's maths | `src/calculator/`. `model.js`, `upgrades.json`, `sets.json` and `cases.json` are written by the mod's repo, see below |
 | The front page's shafts to try | `src/data/calculator.json`, written by `tools/pictures.mjs` from the mod's own table |
 | Pictures of the mod | cut by `tools/pictures.mjs`, all from one run so the numbers match |
 
