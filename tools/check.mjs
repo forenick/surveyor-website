@@ -152,7 +152,7 @@ async function overPicture() {
 				for (let node; (node = walk.nextNode()); ) {
 					const at = node.parentElement, range = document.createRange();
 					// buttons and the Beta label have their own background
-					if (!node.data.trim() || !at.checkVisibility() || at.closest("[data-slot=button], .beta span")) continue;
+					if (!node.data.trim() || !at.checkVisibility() || at.closest("[data-slot=button], .beta")) continue;
 					range.selectNodeContents(node);
 					const color = getComputedStyle(at).color.match(/[\\d.]+/g).map(Number);
 					for (const r of range.getClientRects()) if (r.width > 4) found.push({ text: node.data.trim().slice(0, 30), color, x: r.x, y: r.y, w: r.width, h: r.height });

@@ -8,6 +8,7 @@ import Hud from "@/components/home/Hud.astro";
 import News from "@/components/home/News.astro";
 import site from "@/data/site.json";
 import { pricesDay, rows } from "@/lib/shafts";
+import Fabric from "@/assets/home/fabric.svg";
 import hero from "@/assets/home/hero.webp";
 import heroDim from "@/assets/home/hero-dim.webp";
 import heroPhone from "@/assets/home/hero-phone.webp";
@@ -57,12 +58,11 @@ if (from("Jade") !== "2 Lapis" || from("Opal") !== "Skip") throw new Error("the 
 				<div class="hero-copy">
 					<h1>An open source mining mod for Hypixel SkyBlock</h1>
 					<p class="lead">Walk into a Glacite Mineshaft and Surveyor tells you if it's worth mining. It keeps a journal of every shaft you enter, and gets its numbers from them.</p>
-					<p class="beta"><span class="badge">Beta</span>Free, not finished yet. Needs Fabric API, <a href="#install">how to install</a></p>
 					<p class="get">
-						<Button href={release}><Logo of="github" /> Download for Minecraft 26.2</Button>
+						<Button href={release}><Logo of="github" /> Download for 26.2 or 26.3</Button>
 						<Button href={site.discord} variant="second"><Logo of="discord" /> Join the Discord</Button>
 					</p>
-					<p class="other">On Minecraft 26.3? <a href={release}>Get that version</a></p>
+					<p class="other"><Fabric width="28" height="28" aria-hidden="true" />Made for Fabric</p>
 				</div>
 				<img class="hero-hud" src={hudShaft.src} width={hudShaft.width} height={hudShaft.height} alt="The HUD in a Jade shaft: time inside, freeze timer, shaft gain, campfire, keys, coins and efficiency" />
 			</div>
@@ -145,9 +145,9 @@ if (from("Jade") !== "2 Lapis" || from("Opal") !== "Skip") throw new Error("the 
 					<h3 class="sub">Surveyor {site.version}</h3>
 					<p class="fine">{site.released}</p>
 					<p class="get">
-						<Button href={release}><Logo of="github" /> Download for Minecraft 26.2</Button>
-						<Button href={release} variant="second"><Logo of="github" /> Download for 26.3</Button>
+						<Button href={release}><Logo of="github" /> Download for 26.2 or 26.3</Button>
 					</p>
+					<p class="fine">For 26.3, take the file with +26.3 in its name.</p>
 					<p class="fine">It's a beta, so things can break. Tell me on the <a href={site.discord}>Discord</a> when they do.</p>
 				</div>
 				<ol class="steps">

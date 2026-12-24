@@ -88,6 +88,8 @@
 	.wrap { width: min(var(--page), 100% - 2 * var(--pad)); margin-inline: auto; }
 	.lead { font-size: 1.25rem; line-height: 1.45; text-wrap: pretty; }
 	.fine { font-size: 0.875rem; color: var(--grey); }
+	.badge { display: inline-block; padding: 1px 9px; border-radius: var(--r); background: var(--snow); color: var(--dark); font-weight: 600; }
+	.badge.beta { background: var(--close); font-size: 0.875rem; letter-spacing: 0; }
 	.is-mine { color: var(--mine); }
 	.is-close { color: var(--close); }
 	.is-skip { color: var(--skip); }

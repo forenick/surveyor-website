@@ -26,13 +26,12 @@
 	.is-moving .miner { visibility: visible; }
 	.hero-copy { max-width: 620px; color: var(--soft); }
 	/* keeps the letters sharp where they cross ice or snow */
-	.hero-copy :is(h1, .lead, .beta, .other) { text-shadow: 0 0 2px color-mix(in srgb, var(--dark) 50%, transparent), 0 1px 10px color-mix(in srgb, var(--dark) 60%, transparent); }
+	.hero-copy :is(h1, .lead, .other) { text-shadow: 0 0 2px color-mix(in srgb, var(--dark) 50%, transparent), 0 1px 10px color-mix(in srgb, var(--dark) 60%, transparent); }
 	.hero-copy .lead { margin-top: 24px; }
 	.hero-copy .get { margin-top: 24px; }
-	.beta { margin-top: 24px; color: var(--snow); }
-	.badge { display: inline-block; padding: 1px 9px; border-radius: var(--r); background: var(--snow); color: var(--dark); font-weight: 600; text-shadow: none; }
-	.beta .badge { margin-right: 10px; background: var(--close); }
 	.other { margin-top: 16px; color: var(--snow); font-size: 1rem; }
+	/* exactly twice its 14 pixels, so they stay square. the margins keep the line as high as its text */
+	.other svg { display: inline-block; margin: -6px 8px -6px 0; vertical-align: middle; }
 	/* in the corner like in the game, but in line with the page */
 	.hero-hud { position: absolute; right: max(var(--pad), 50% - var(--page) / 2); bottom: 40px; }
 	/* a low window: the HUD would cover the miner's legs, so it stands left of him. he's between 72% and 82% of the picture */

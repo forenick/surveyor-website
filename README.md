@@ -45,7 +45,7 @@ The page only loads things from the site itself, see `security` in `astro.config
 
 ## After a Surveyor release
 
-1. Change the version and the date in `src/data/site.json`. Run `npm run changelog`, then pick three lines from the new version for `news` in the same file: the front page shows them, and the build stops when they're from an older version. The download buttons follow the version. Both jars are in one GitHub release, so both buttons go to the same page.
+1. Change the version and the date in `src/data/site.json`. Run `npm run changelog`, then pick three lines from the new version for `news` in the same file: the front page shows them, and the build stops when they're from an older version. The download buttons follow the version. Both jars are in one GitHub release, so one button is enough.
 2. Other Minecraft, Fabric Loader, Fabric API or owo-lib version? Change `src/content/docs/install.mdx`, and the hero and the Install part of `src/pages/index.astro`.
 3. Read the docs pages of what changed. New pictures? The texts next to Progression and the session card on the front page name amounts from them.
 4. `npm run build` and `npm run check`.

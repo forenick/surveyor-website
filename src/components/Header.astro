@@ -20,15 +20,16 @@ const link = "text-foreground flex items-center gap-2 py-2 decoration-transparen
 	<nav class="wrap flex h-(--header) items-center justify-between" aria-label="Site">
 		<a class="text-foreground flex items-center gap-2.5 text-lg font-semibold tracking-[-0.015em] no-underline" href="/">
 			<img src="/icon.png" alt="" width="28" height="28" />Surveyor
+			{site.version.includes("beta") && <span class="badge beta">Beta</span>}
 		</a>
-		<ul class="flex gap-8 text-base font-medium max-[47.5625em]:hidden">
+		<ul class="flex gap-8 text-base font-medium max-[53.125em]:hidden">
 			{LINKS.map((l) => <li><a class={link} href={l.href} aria-current={inDocs && l.text === "Docs" ? "true" : undefined}>{l.text}</a></li>)}
 			<li><a class={link} href={site.discord}><Logo of="discord" /> Discord</a></li>
 			<li><a class={link} href={site.code}><Logo of="github" /> GitHub</a></li>
 		</ul>
-		<div class="flex items-center min-[47.5625em]:hidden">
-			<a class="text-foreground p-3 text-[1.1875rem] max-[18em]:hidden" href={site.discord} aria-label="Discord"><Logo of="discord" /></a>
-			<a class="text-foreground p-3 text-[1.1875rem] max-[18em]:hidden" href={site.code} aria-label="GitHub"><Logo of="github" /></a>
+		<div class="flex items-center min-[53.125em]:hidden">
+			<a class="text-foreground p-3 text-[1.1875rem] max-[22em]:hidden" href={site.discord} aria-label="Discord"><Logo of="discord" /></a>
+			<a class="text-foreground p-3 text-[1.1875rem] max-[22em]:hidden" href={site.code} aria-label="GitHub"><Logo of="github" /></a>
 			<details class="relative ml-1.5" data-menu>
 				<summary class="text-foreground cursor-pointer list-none py-2.5 font-semibold [&::-webkit-details-marker]:hidden">Menu</summary>
 				<div class="bg-muted absolute top-12 right-0 min-w-56 rounded-md py-2 shadow-[0_20px_50px_rgb(0_0_0/.6)]">
