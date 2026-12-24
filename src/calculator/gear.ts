@@ -140,6 +140,12 @@ export class Gear {
 		return this.options.get(u)!;
 	}
 
+	// for a save: names, a tier's place in the list moves when the game gets a new one
+	named(setup: Setup): Setup {
+		const upgrades = Object.entries(setup.upgrades).map(([id, pick]) => [id, this.optionAt(this.get(id), pick)!.name]);
+		return { ...setup, upgrades: Object.fromEntries(upgrades) };
+	}
+
 	optionAt(u: Upgrade, pick: Pick): Option | undefined {
 		return this.optionsOf(u).find((o) => o.value === pick);
 	}
@@ -197,10 +203,13 @@ export class Gear {
 
 	// drops what this version of the data doesn't have, so an old save never breaks the page
 	clean(saved: Partial<Setup> | undefined): Setup {
-		const upgrades = Object.entries(saved?.upgrades ?? {}).filter(([id, pick]) => this.byId.has(id) && this.optionAt(this.get(id), pick));
+		const upgrades = Object.entries(saved?.upgrades ?? {}).flatMap(([id, pick]) => {
+			const u = this.byId.get(id), option = u && this.optionsOf(u).find((o) => o.value === pick || o.name === pick);
+			return option ? [[id, option.value]] : [];
+		});
 		const perks = this.perks.map((p) => [p.id, Math.min(p.max, Math.max(0, Math.round(Number(saved?.perks?.[p.id]) || 0)))]);
 		const typed = Object.entries(saved?.typed ?? {}).filter(([key, text]) => typeof text === "string" && NUMS.some((n) => n.key === key));
-		const setup = { upgrades: Object.fromEntries(upgrades), perks: Object.fromEntries(perks), typed: Object.fromEntries(typed) };
+		const setup: Setup = { upgrades: Object.fromEntries(upgrades), perks: Object.fromEntries(perks), typed: Object.fromEntries(typed) };
 		// there's no shafting without a drill, and the page has no way to pick one back
 		setup.upgrades.drill_base ??= this.optionsOf(this.get("drill_base"))[0].value;
 		return setup;

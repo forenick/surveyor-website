@@ -5,8 +5,8 @@ const BAZAAR = "https://api.hypixel.net/v2/skyblock/bazaar";
 const FRESH = 5 * 60_000;
 const ITEMS = Object.keys(sets.prices);
 
-// this copy of the Worker's last good answer, also used while Hypixel is down
-let last;
+// the last good prices, also used while Hypixel is down
+let last = { asked: 0, body: "" };
 let wait = 0;
 
 export default {
@@ -14,24 +14,28 @@ export default {
 		const url = new URL(request.url);
 		if (url.pathname !== "/prices.json") return env.ASSETS.fetch(request);
 		if (request.method !== "GET" && request.method !== "HEAD") return answer("{}", 405);
-		if (last && Date.now() - last.asked < FRESH) return answer(last.body);
-		if (Date.now() < wait) return last ? answer(last.body) : answer("{}", 503);
 
-		// shared by every copy in the same data centre. without the query, or each ?x= would ask Hypixel again
+		const isFresh = () => Date.now() - last.asked < FRESH;
+		// shared by every copy of the Worker in the same data centre. without the query, or each ?x= would ask Hypixel again
 		const key = new Request(url.origin + url.pathname);
-		const kept = await caches.default.match(key);
-		if (kept) return kept;
-		try {
-			last = { asked: Date.now(), body: JSON.stringify(await bazaar()) };
-			const response = answer(last.body);
-			context.waitUntil(caches.default.put(key, response.clone()));
-			return response;
-		} catch (error) {
-			console.error(error);
-			// not once per visitor while Hypixel is down
-			wait = Date.now() + 30_000;
-			return last ? answer(last.body) : answer("{}", 503);
+		if (!isFresh()) {
+			const kept = await caches.default.match(key);
+			const asked = Number(kept?.headers.get("X-Asked"));
+			if (asked > last.asked) last = { asked, body: await kept.text() };
 		}
+		if (isFresh()) return answer(last.body);
+		if (Date.now() >= wait) {
+			try {
+				last = { asked: Date.now(), body: JSON.stringify(await bazaar()) };
+				// kept for longer than it's fresh, for when Hypixel goes down
+				context.waitUntil(caches.default.put(key, new Response(last.body, { headers: { "Cache-Control": "max-age=86400", "X-Asked": last.asked } })));
+			} catch (error) {
+				console.error(error);
+				// not once per visitor while Hypixel is down
+				wait = Date.now() + 30_000;
+			}
+		}
+		return last.body ? answer(last.body) : answer("{}", 503);
 	},
 };
 

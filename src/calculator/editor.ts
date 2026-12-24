@@ -23,6 +23,8 @@ const wordOf = (key: string) => SLOTS.find((s) => s.id === key)?.word ?? key;
 export class Editor {
 	shown = SLOTS[0].id;
 	private stats: () => Record<string, number> = () => ({});
+	// new prices change what the numbers start from
+	refresh = () => {};
 
 	constructor(private readonly box: HTMLElement, private readonly s: Shared) {}
 
@@ -31,15 +33,11 @@ export class Editor {
 		const key = focus ?? (this.box.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset.k : undefined);
 		const done = el("button", { type: "button", class: "done sheet-only" }, "Done");
 		done.onclick = () => this.s.close();
+		this.refresh = () => {};
 		const body = slot ? this.item(slot.id, done) : this.list(this.shown, done);
 		this.box.replaceChildren(...body, el("div", { class: "foot" }), this.nav());
 		this.foot();
 		if (key) this.box.querySelector<HTMLElement>(`[data-k="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
-	}
-
-	// new prices change what the numbers start from, but never under someone's hands
-	refresh() {
-		if (this.shown === NUMBERS && !this.box.contains(document.activeElement)) this.draw();
 	}
 
 	private item(id: string, done: HTMLElement): HTMLElement[] {
@@ -189,16 +187,24 @@ export class Editor {
 			this.draw("fiesta");
 		};
 		// what the gear says, also for a number that's typed over
-		const own = calc.answer(asked(setup, this.s.state, this.s.sold, {})).numbers;
-		const rows = NUMS.map(({ key, name }) => {
-			const base = calc.show(key, own[key]);
+		const own = () => calc.answer(asked(setup, this.s.state, this.s.sold, {})).numbers;
+		const fields = NUMS.map(({ key, name }) => {
+			let base = "";
 			const input = el("input", { class: "field typed", type: "text", autocomplete: "off", "aria-label": name, "data-k": `num:${key}` });
-			const back = el("button", { type: "button", class: "link" }, `Back to ${base}`);
+			const back = el("button", { type: "button", class: "link" });
 			const show = () => {
 				back.hidden = setup.typed[key] === undefined;
 				input.setAttribute("aria-invalid", String(!back.hidden && calc.read(key, setup.typed[key]) === null));
 			};
-			input.value = setup.typed[key] ?? base;
+			const isOwn = () => setup.typed[key] === undefined;
+			const fill = (numbers: Record<string, number>) => {
+				base = calc.show(key, numbers[key]);
+				back.textContent = `Back to ${base}`;
+				// never under someone's hands
+				if (isOwn() && document.activeElement !== input) input.value = base;
+			};
+			input.value = setup.typed[key] ?? "";
+			input.onblur = () => { if (isOwn()) input.value = base; };
 			input.oninput = () => {
 				const text = input.value.trim();
 				if (text === base) delete setup.typed[key];
@@ -216,9 +222,14 @@ export class Editor {
 				input.focus();
 			};
 			show();
-			return el("div", { class: "row" }, el("span", { class: "name" }, name, back), input);
+			return { fill, row: el("div", { class: "row" }, el("span", { class: "name" }, name, back), input) };
 		});
-		return el("div", { class: "part" }, el("div", { class: "row" }, el("span", { class: "name" }, "Mining Fiesta"), fiesta), ...rows);
+		this.refresh = () => {
+			const now = own();
+			fields.forEach((f) => f.fill(now));
+		};
+		this.refresh();
+		return el("div", { class: "part" }, el("div", { class: "row" }, el("span", { class: "name" }, "Mining Fiesta"), fiesta), ...fields.map((f) => f.row));
 	}
 
 	private foot() {

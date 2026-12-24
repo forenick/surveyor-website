@@ -36,6 +36,7 @@ const day = new Date(calc.pricesOf).toLocaleDateString("en-GB", { day: "numeric"
 					<div class="sets" role="group" aria-labelledby="sets-l">
 						{[...calc.sets, { id: "yours", name: "Your gear" }].map((s) => <button type="button" data-set={s.id} aria-pressed={String(s === maxed)}>{s.name}</button>)}
 					</div>
+					<p class="fine undo" hidden>This took the place of your gear. <button type="button" class="link">Undo</button></p>
 					<div class="slots">
 						{SLOTS.map((s) => <button type="button" data-show={s.id}><Pic of={gear.optionAt(gear.get(s.id), setup.upgrades[s.id])?.icon} />{s.word}</button>)}
 					</div>

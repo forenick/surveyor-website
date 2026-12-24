@@ -10,15 +10,14 @@ const bazaar = (part = items) => `{"success":true,"lastUpdated":1798119386441,"p
 
 // a fresh copy of the Worker with its own clock, cache and Hypixel
 let copy = 0;
-async function worker(hypixel) {
+async function worker(hypixel, kept = new Map(), now = 1_800_000_000_000) {
 	const { default: site } = await import(`../worker/index.js?copy=${copy++}`);
-	const kept = new Map();
-	let asked = 0, now = 1_800_000_000_000;
+	let asked = 0;
 	globalThis.caches = { default: { match: async (k) => kept.get(k.url)?.clone(), put: async (k, r) => void kept.set(k.url, r) } };
 	globalThis.fetch = async () => (asked++, hypixel());
 	Date.now = () => now;
 	const get = (path = "/prices.json") => site.fetch(new Request(`https://example.test${path}`), { ASSETS: { fetch: async () => new Response("a page") } }, { waitUntil: () => {} });
-	return { get, asked: () => asked, later: (ms) => { now += ms; kept.clear(); }, sees: (h) => (hypixel = h) };
+	return { get, asked: () => asked, later: (ms) => { now += ms; }, sees: (h) => (hypixel = h) };
 }
 const up = () => new Response(bazaar()), down = () => new Response("", { status: 503 });
 console.error = () => {};
@@ -40,6 +39,14 @@ console.error = () => {};
 	w.later(31_000);
 	w.sees(up);
 	expect("Hypixel back", (await w.get()).status === 200 && w.asked() === 3, w.asked());
+}
+{
+	const shared = new Map(), start = 1_800_000_000_000;
+	await (await worker(up, shared)).get();
+	const other = await worker(down, shared, start + 60_000);
+	expect("another copy uses the same prices", (await other.get()).status === 200 && other.asked() === 0, other.asked());
+	const late = await worker(down, shared, start + 60 * 60_000);
+	expect("Hypixel down: a copy that never asked has the last prices too", (await late.get()).status === 200 && late.asked() === 1, late.asked());
 }
 for (const [what, hypixel] of [["Hypixel down from the start", down], ["no answer from Hypixel", () => Promise.reject(new Error("off"))], ["an answer that looks different", () => new Response(`{"lastUpdated":5,"products":[]}`)], ["most items missing", () => new Response(bazaar(items.slice(0, 5)))]]) {
 	const r = await (await worker(hypixel)).get();

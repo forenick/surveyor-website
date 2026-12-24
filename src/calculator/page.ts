@@ -31,8 +31,11 @@ function start(calc: Calculator, bazaar: Bazaar | undefined) {
 	const gear = new Gear(calc.data);
 	const sets = calc.sets.map((s) => ({ ...s, setup: () => gear.clean(s) }));
 	const setOf = (id: string) => sets.find((s) => s.id === id);
-	let from = saved && (setOf(saved.from) || saved.yours) ? saved.from : sets.at(-1)!.id;
+	// a set can be gone since the save
+	let from = saved && setOf(saved.from) ? saved.from : saved?.yours ? "yours" : sets.at(-1)!.id;
 	let yours = saved?.yours && gear.clean(saved.yours);
+	// your gear from before a changed set took its place
+	let replaced: Setup | undefined;
 	const s: Shared = {
 		calc, gear,
 		setup: setOf(from)?.setup() ?? yours!,
@@ -41,7 +44,10 @@ function start(calc: Calculator, bazaar: Bazaar | undefined) {
 		// every change of gear or a number makes it yours, the Fiesta isn't gear
 		changed() {
 			const set = setOf(from)?.setup();
-			if (set && !same(set, s.setup)) from = "yours";
+			if (set && !same(set, s.setup)) {
+				from = "yours";
+				if (yours && !same(yours, s.setup)) replaced = yours;
+			}
 			if (from === "yours") yours = s.setup;
 			work();
 			board();
@@ -62,12 +68,14 @@ function start(calc: Calculator, bazaar: Bazaar | undefined) {
 		before = now;
 		clearTimeout(later);
 		if (moved.length && !quiet) later = setTimeout(() => (status.textContent = moved.join(", ")), 500);
-		save({ from, yours, state: s.state });
+		// new prices don't save: another tab can have newer gear
+		if (!quiet) save({ from, yours: yours && gear.named(yours), state: s.state });
 	}
 
 	const narrow = matchMedia("(max-width: 59.9375em)"), two = matchMedia("(max-width: 74.9375em)"), calm = matchMedia("(prefers-reduced-motion: reduce)");
 	const buttons = [...tool.querySelectorAll<HTMLButtonElement>("[data-show]")];
 	function board() {
+		find(".undo").hidden = !replaced;
 		tool.querySelectorAll<HTMLButtonElement>("[data-set]").forEach((b) => {
 			b.setAttribute("aria-pressed", String(b.dataset.set === from));
 			if (b.dataset.set === "yours") b.disabled = !yours;
@@ -92,13 +100,27 @@ function start(calc: Calculator, bazaar: Bazaar | undefined) {
 		return `${ups.filter((u) => s.setup.upgrades[u.id] !== undefined).length} of ${ups.length}`;
 	}
 
-	tool.querySelectorAll<HTMLButtonElement>("[data-set]").forEach((b) => (b.onclick = () => {
-		from = b.dataset.set!;
+	function startFrom(id: string) {
+		from = id;
 		s.setup = setOf(from)?.setup() ?? yours!;
+		replaced = undefined;
 		work();
 		board();
 		editor.draw();
-	}));
+	}
+	tool.querySelectorAll<HTMLButtonElement>("[data-set]").forEach((b) => (b.onclick = () => startFrom(b.dataset.set!)));
+	find(".undo button").onclick = () => {
+		yours = replaced;
+		startFrom("yours");
+		find('[data-set="yours"]').focus();
+	};
+	// gear filled in in another tab
+	addEventListener("storage", (e) => {
+		if (e.key !== KEY || from === "yours") return;
+		const other = load()?.yours;
+		if (other) yours = gear.clean(other);
+		board();
+	});
 
 	// a phone gets the picked thing as a sheet over the gear, a window with two columns gets it under the gear
 	buttons.forEach((b) => (b.onclick = () => {
