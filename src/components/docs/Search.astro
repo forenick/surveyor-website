@@ -7,7 +7,7 @@ import site from "@/data/site.json";
 
 <Dialog>
 	<DialogTrigger class={button({ variant: "quiet", size: "sm", class: "w-full justify-start" })} data-search-open>
-		<Glass /> Search <kbd class="text-muted-foreground ml-auto font-sans text-sm whitespace-nowrap max-[62.5625em]:hidden">Ctrl K</kbd>
+		<Glass aria-hidden="true" /> Search <kbd class="text-muted-foreground ml-auto font-sans text-sm whitespace-nowrap max-[62.5625em]:hidden">Ctrl K</kbd>
 	</DialogTrigger>
 	<DialogContent>
 		<DialogTitle class="sr-only">Search the docs</DialogTitle>
