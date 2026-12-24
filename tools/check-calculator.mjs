@@ -8,6 +8,8 @@ const PAGE = "/calculator/";
 // a save has names, the maths wants places in the list
 const byId = Object.fromEntries(JSON.parse(upgrades).upgrades.map((u) => [u.id, u]));
 const placed = (picks) => Object.fromEntries(Object.entries(picks).map(([id, pick]) => {
+	// the Relic's other gems are the page's own switch, not in the mod's data
+	if (id === "relic_other_gems") return [id, 0];
 	const at = byId[id].tiers.findIndex((t) => t.name === pick);
 	return [id, typeof pick === "number" ? pick : at >= 0 ? at : (byId[id].replaces?.find((r) => r.name === pick)?.is ?? pick)];
 }));

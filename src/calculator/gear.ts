@@ -98,6 +98,9 @@ const NAMES: Record<string, string> = {
 	drill_lustrous: "Reforge", drill_blue_cheese: "Omelette", drill_jade_3: "Topaz",
 };
 
+// all 12 gems Perfect make the Relic a rarity higher. the mod's data only has the three that give mining stats
+const OTHER_GEMS: Upgrade = { id: "relic_other_gems", name: "Other 9 gems Perfect", group: "Power Accessory", on: { items: ["POWER_RELIC"] }, tiers: [{ name: "Other 9 gems Perfect" }] };
+
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
 export const GEM_TIER = /^(Rough|Flawed|Fine|Flawless|Perfect) (\w+)$/;
 const KINDS = ["Pick", "Gems", "Have", "Level"] as const;
@@ -119,10 +122,10 @@ export class Gear {
 	private readonly options = new Map<Upgrade, Option[]>();
 
 	constructor(data: GearData) {
-		this.upgrades = data.upgrades;
+		this.upgrades = [...data.upgrades, OTHER_GEMS];
 		this.perks = data.perks;
-		this.byId = new Map(data.upgrades.map((u) => [u.id, u]));
-		for (const u of data.upgrades) {
+		this.byId = new Map(this.upgrades.map((u) => [u.id, u]));
+		for (const u of this.upgrades) {
 			const tiers = u.tiers.map((t, i) => ({ t, i })).filter(({ t, i }) => offered(u, t, i));
 			const others = (u.replaces ?? []).filter((r) => OTHERS[u.id]?.includes(r.is));
 			this.options.set(u, [
