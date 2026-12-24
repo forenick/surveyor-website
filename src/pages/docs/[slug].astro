@@ -5,6 +5,7 @@ import Base from "@/layouts/Base.astro";
 import DocsNav from "@/components/docs/DocsNav.astro";
 import Search from "@/components/docs/Search.astro";
 import Shot from "@/components/docs/Shot.astro";
+import Heading from "@/components/docs/Heading.astro";
 import site from "@/data/site.json";
 
 export async function getStaticPaths() {
@@ -28,7 +29,7 @@ const parts = headings.filter((h) => h.depth === 2);
 		</div>
 		<main id="main" class="docs-text" data-pagefind-body>
 			<h1>{doc.data.title}</h1>
-			<Content components={{ Shot }} />
+			<Content components={{ Shot, h2: Heading }} />
 			<footer class="docs-end" data-pagefind-ignore>
 				{site.siteRepo && <p><a href={`${site.siteRepo}/edit/main/src/content/docs/${doc.id}.mdx`}>Edit this page</a></p>}
 				<nav aria-label="Next and previous page">

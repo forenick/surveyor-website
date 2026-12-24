@@ -1,6 +1,6 @@
 // checks the built site in headless Edge: links, sideways scroll, errors, the shaft to try, the HUD boxes, the menu, search and the docs menu
 // "outside" looks at what changes without us: the newest release, the Discord invite and, with SITE, the headers
-// run: npm run build && npm run check [-- <part> [folder for pictures]], parts: pages, picture, letters, gems, try, hud, calculator, search, docs, outside
+// run: npm run build && npm run check [-- <part> [folder for pictures]], parts: pages, picture, letters, gems, try, hud, calculator, search, docs, news, outside
 // SITE=https://... checks that address instead of the local build
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -313,8 +313,42 @@ async function docsMenu() {
 	await tab.close();
 }
 
+async function whatsNew() {
+	const { version } = JSON.parse(fs.readFileSync("src/data/site.json", "utf8"));
+	const shown = (tab) => tab.run(`[...document.querySelectorAll(".versions details[open]")].map((v) => v.querySelector("h2").textContent)`);
+	const older = await open("/changelog/#v0.29.0", 1440, 900);
+	expect("an address with a version opens it", (await shown(older)).includes("0.29.0"), (await shown(older)).join());
+	await older.run(`document.getElementById("v0.28.0").click()`);
+	expect("opening a version puts it in the address", (await older.run("location.hash")) === "#v0.28.0");
+	expect("What's new errors", !older.errors.length, older.errors.join());
+	await older.close();
+
+	const tab = await open("/changelog/?find=vanguard", 375, 812);
+	const lines = () => tab.run(`[...document.querySelectorAll(".versions li")].filter((l) => l.checkVisibility()).map((l) => l.textContent)`);
+	const count = () => tab.run(`document.querySelector("[data-find-count]").textContent`);
+	const type = async (words) => {
+		await tab.run(`document.querySelector("[data-find]").focus(); document.querySelector("[data-find]").select()`);
+		await tab.send("Input.insertText", { text: words });
+		await wait(50);
+	};
+	const found = await lines();
+	expect("find in What's new shows only the hits", found.length > 1 && found.every((l) => /vanguard/i.test(l)), found.length);
+	expect("find in What's new counts them", (await count()).startsWith(`${found.length} changes in `), await count());
+	expect("find in What's new leaves no empty headings", !(await tab.run(`[...document.querySelectorAll(".versions details")].some((v) => { const seen = [...v.children].slice(1).filter((e) => e.checkVisibility()).map((e) => e.tagName); return seen.some((tag, i) => tag !== "UL" && !(seen[i + 1] > tag)); })`)));
+	await type("zzzqx");
+	expect("find in What's new without hits says so", (await count()).startsWith("Nothing found") && !(await lines()).length);
+	await tab.run(`document.querySelector("[data-find]").select()`);
+	await tab.key("Delete", { windowsVirtualKeyCode: 46 });
+	expect("an empty box brings What's new back", (await shown(tab)).join() === version && (await tab.run("location.href")).endsWith("/changelog/"), (await shown(tab)).join());
+	expect("What's new errors", !tab.errors.length, tab.errors.join());
+	await tab.close();
+	return version;
+}
+
 async function outside() {
 	const site = JSON.parse(fs.readFileSync("src/data/site.json", "utf8"));
+	const short = fs.readFileSync("public/_redirects", "utf8");
+	for (const [name, link] of [["discord", site.discord], ["discord/", site.discord], ["github", site.code], ["github/", site.code]]) expect(`/${name} goes to the link in site.json`, short.includes(`/${name} ${link} 302`));
 	const feed = await fetch(`${site.code}/releases.atom`).then((r) => r.text());
 	const newest = feed.match(/releases\/tag\/v?([^"+%]+)/)?.[1];
 	expect("site.json has the newest release", newest === site.version, `newest is ${newest}, the site says ${site.version}`);
@@ -353,7 +387,7 @@ async function search() {
 	expect("Ctrl+K opens search", await shown());
 	expect("search darkens the header too", (await bright()) < before / 2);
 	expect("search field has focus", await tab.run(`document.activeElement === document.querySelector("[data-search]")`));
-	for (const [words, page] of [["owo", "/docs/install/"], ["hud", "/docs/hud/"], ["sacks", "/docs/trouble/"], ["ironman", "/docs/"]]) {
+	for (const [words, page] of [["owo", "/docs/install/"], ["hud", "/docs/hud/"], ["sacks", "/docs/trouble/"], ["ironman", "/docs/"], ["scatha", "/changelog/"]]) {
 		await tab.run(`document.querySelector("[data-search]").value = ""`);
 		await tab.send("Input.insertText", { text: words });
 		let hits = "";
@@ -390,7 +424,7 @@ try {
 		const lane = async () => { for (let v; (v = views.shift()); ) await v(); };
 		await Promise.all([lane(), lane(), lane(), lane()]);
 		return `${pages.length} pages at 5 widths`;
-	}, picture: overPicture, letters: bigLetters, gems: gemNames, try: async () => `${await tryShaft()} corpse clicks`, hud: hudAndMenu, calculator: () => calculatorPage(open, expect, base), search, docs: docsMenu, outside };
+	}, picture: overPicture, letters: bigLetters, gems: gemNames, try: async () => `${await tryShaft()} corpse clicks`, hud: hudAndMenu, calculator: () => calculatorPage(open, expect, base), search, docs: docsMenu, news: whatsNew, outside };
 	await Promise.all(Object.entries(parts).filter(([name]) => !only || only === name).map(async ([name, run]) => {
 		const start = Date.now();
 		try { console.log(name, (await run()) ?? "", `${((Date.now() - start) / 1000).toFixed(1)} s`); } catch (e) { problems.push(`${name} stopped, ${e.message}`); }

@@ -1,2 +1,9 @@
 /docs /docs/install/ 302
 /docs/ /docs/install/ 302
+# short addresses to say or type. the Discord one stays right when the invite changes: change it here and in site.json
+/discord https://discord.gg/5zt9YnW44d 302
+/discord/ https://discord.gg/5zt9YnW44d 302
+/github https://github.com/forenick/surveyor 302
+/github/ https://github.com/forenick/surveyor 302
+/download /#install 302
+/download/ /#install 302

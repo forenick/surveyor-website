@@ -17,6 +17,7 @@
 	.docs-text { min-height: 60vh; }
 	.docs-text h1 { font-size: clamp(2rem, 2.9vw, 2.5rem); line-height: 1.1; letter-spacing: -0.02em; }
 	.docs-text h2 { font-size: 1.75rem; line-height: 1.2; letter-spacing: -0.015em; margin: 56px 0 16px; }
+	.docs-text h2 > a:not(:hover) { text-decoration-color: transparent; }
 	.docs-text h3 { font-size: 1.25rem; line-height: 1.3; letter-spacing: -0.01em; margin: 32px 0 8px; }
 	.docs-text > p, .docs-text > ul, .docs-text > ol { max-width: var(--read); margin-top: 16px; text-wrap: pretty; }
 	.docs-text > h1 + p { color: var(--snow); font-size: 1.25rem; line-height: 1.45; max-width: 30em; margin-top: 16px; }
@@ -54,8 +55,9 @@
 	.versions h2 { margin: 0; font-size: 1.25rem; }
 	.versions time { color: var(--grey); font-size: 0.875rem; }
 	/* smaller than the version they're in */
-	.versions h3 { margin: 32px 0 0; font-size: 1.0625rem; }
-	.versions summary + h3 { margin-top: 8px; }
+	.versions h3 { margin: 8px 0 0; font-size: 1.0625rem; }
+	/* the find box hides lists, so the first heading you see isn't always the first one there is */
+	.versions ul:not([hidden]) ~ h3 { margin-top: 32px; }
 	.versions h4 { margin-top: 16px; color: var(--grey); font-size: 0.875rem; }
 	.versions h3 + h4 { margin-top: 8px; }
 	.versions li { text-wrap: pretty; }
@@ -71,10 +73,10 @@
 	.search-found { max-height: 56vh; overflow-y: auto; }
 	.search-found:not(:empty) { border-top: 1px solid var(--line); padding: 8px; }
 	.search-found p { padding: 14px 12px; overflow-wrap: anywhere; }
-	.search-found a { display: block; padding: 12px; border-radius: var(--r); text-decoration: none; }
-	.search-found a:is(:hover, :focus-visible) { background: var(--line); outline-offset: -2px; }
+	.search-found > a { display: block; padding: 12px; border-radius: var(--r); text-decoration: none; }
+	.search-found > a:is(:hover, :focus-visible) { background: var(--line); outline-offset: -2px; }
 	.search-found strong { display: block; color: var(--snow); font-weight: 600; }
-	.search-found span { display: block; font-size: 1rem; line-height: 1.45; }
+	.search-found > a span { display: block; font-size: 1rem; line-height: 1.45; }
 	.search-found mark { background: none; color: var(--close); }
 	/* Windows' high contrast colours: black on black without this */
 	@media (forced-colors: active) { .search-found mark { forced-color-adjust: none; color: Highlight; } }

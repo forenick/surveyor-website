@@ -2,17 +2,19 @@
 import Glass from "@tabler/icons/outline/search.svg";
 import { button } from "@/components/starwind/button/variants";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/starwind/dialog";
+import site from "@/data/site.json";
 ---
 
 <Dialog>
 	<DialogTrigger class={button({ variant: "quiet", size: "sm", class: "w-full justify-start" })} data-search-open>
-		<Glass /> Search <kbd class="text-muted-foreground ml-auto font-sans text-sm whitespace-nowrap max-[62.5625em]:hidden">Ctrl K</kbd>
+		<Glass aria-hidden="true" /> Search <kbd class="text-muted-foreground ml-auto font-sans text-sm whitespace-nowrap max-[62.5625em]:hidden">Ctrl K</kbd>
 	</DialogTrigger>
 	<DialogContent>
 		<DialogTitle class="sr-only">Search the docs</DialogTitle>
 		<input class="text-foreground placeholder:text-muted-foreground block h-15 w-full bg-transparent pr-14 pl-5 text-lg outline-none" type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false" autofocus data-search />
 		<p class="sr-only" role="status" data-search-count></p>
 		<div class="search-found" data-search-found></div>
+		<template data-search-none><p>Nothing found for <span></span>. Ask on the <a href={site.discord}>Discord</a>.</p></template>
 	</DialogContent>
 </Dialog>
 
@@ -50,6 +52,13 @@ import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/
 		found.replaceChildren(p);
 		count.textContent = text;
 	}
+	const none = document.querySelector<HTMLTemplateElement>("[data-search-none]")!;
+	function nothing(words: string) {
+		const p = none.content.cloneNode(true) as DocumentFragment;
+		p.querySelector("span")!.textContent = `"${words}"`;
+		found.replaceChildren(p);
+		count.textContent = found.textContent;
+	}
 	input.addEventListener("input", async () => {
 		const words = input.value.trim();
 		if (!words) return found.replaceChildren();
@@ -58,7 +67,7 @@ import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/
 			if (!answer) return;
 			const pages = await Promise.all(answer.results.slice(0, 6).map((r) => r.data()));
 			if (words !== input.value.trim()) return;
-			if (!pages.length) return say(`Nothing found for "${words}"`);
+			if (!pages.length) return nothing(words);
 			count.textContent = `${pages.length} ${pages.length === 1 ? "page" : "pages"} found`;
 			found.replaceChildren(...pages.map((page) => {
 				const part = page.sub_results[0] ?? { ...page, title: page.meta.title };
@@ -90,7 +99,7 @@ import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/
 		}
 		document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
 	});
-	const hits = () => [...found.querySelectorAll<HTMLAnchorElement>("a")];
+	const hits = () => [...found.querySelectorAll<HTMLAnchorElement>(":scope > a")];
 	input.addEventListener("keydown", (e) => {
 		if (e.key === "Enter") hits()[0]?.click();
 		if (e.key === "ArrowDown") { e.preventDefault(); hits()[0]?.focus(); }
