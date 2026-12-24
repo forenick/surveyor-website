@@ -31,7 +31,7 @@ import { day, versions } from "@/lib/changelog";
 	const versions = [...document.querySelectorAll<HTMLDetailsElement>(".versions details")];
 	const nameOf = (version: HTMLDetailsElement) => version.querySelector("h2")!.id;
 	const show = () => {
-		const version = versions.find((v) => nameOf(v) === decodeURIComponent(location.hash.slice(1)));
+		const version = versions.find((v) => nameOf(v) === location.hash.slice(1));
 		if (version) version.open = true;
 	};
 	addEventListener("hashchange", show);

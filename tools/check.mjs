@@ -316,7 +316,8 @@ async function whatsNew() {
 	expect("What's new errors", !older.errors.length, older.errors.join());
 	await older.close();
 
-	const tab = await open("/changelog/?find=vanguard", 375, 812);
+	// a broken end of the address may not stop the box
+	const tab = await open("/changelog/?find=vanguard#%", 375, 812);
 	const lines = () => tab.run(`[...document.querySelectorAll(".versions li")].filter((l) => l.checkVisibility()).map((l) => l.textContent)`);
 	const count = () => tab.run(`document.querySelector("[data-find-count]").textContent`);
 	const type = async (words) => {
