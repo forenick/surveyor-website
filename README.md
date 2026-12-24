@@ -32,8 +32,20 @@ It also says when the site is behind on the newest release or the Discord invite
 | Colours, font and sizes | top of `src/styles/starwind.css` |
 | Version, links and dates | `src/data/site.json` |
 | What's new and the names under Thanks to | `src/data/changelog.md`, fetched by `npm run changelog`. Don't edit it here |
-| The Calculator's numbers | `src/data/calculator.json`, written by `tools/pictures.mjs` from the mod's own table |
+| The Calculator's maths | `src/calculator/`. All but `index.ts` and `model.d.ts` is written by the mod's repo, see below |
+| The front page's shafts to try | `src/data/calculator.json`, written by `tools/pictures.mjs` from the mod's own table |
 | Pictures of the mod | cut by `tools/pictures.mjs`, all from one run so the numbers match |
+
+## The Calculator's maths
+
+The site doesn't have its own formulas: `src/calculator/model.js` is the mod's code, compiled to JavaScript. `cases.json` holds a few hundred setups with the mod's answers. Every build runs them and stops when one differs, `npm test` runs only that.
+
+Changed something in the mod's calculator, its upgrades or the sets? In the mod's repo:
+
+```
+./gradlew webCases --args="build/web/cases.json"
+./gradlew -p web site -Psite=<this folder>
+```
 
 ## Online
 
@@ -48,4 +60,5 @@ The page only loads things from the site itself, see `security` in `astro.config
 1. Change the version and the date in `src/data/site.json`. Run `npm run changelog`, then pick three lines from the new version for `news` in the same file: the front page shows them, and the build stops when they're from an older version. The download buttons follow the version. Both jars are in one GitHub release, so one button is enough.
 2. Other Minecraft, Fabric Loader, Fabric API or owo-lib version? Change `src/content/docs/install.mdx`, and the hero and the Install part of `src/pages/index.astro`.
 3. Read the docs pages of what changed. New pictures? The texts next to Progression and the session card on the front page name amounts from them.
-4. `npm run build` and `npm run check`.
+4. Build the Calculator's maths again, see above.
+5. `npm run build` and `npm run check`.
