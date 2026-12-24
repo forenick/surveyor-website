@@ -8,7 +8,8 @@ import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import sharp from "sharp";
-import { calculatorPage } from "./check-calculator.mjs";
+import { read } from "../worker/index.js";
+import { calculatorPage, samplePrices } from "./check-calculator.mjs";
 
 const EDGE = process.env.EDGE ?? "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".png": "image/png", ".woff2": "font/woff2", ".json": "application/json", ".wasm": "application/wasm", ".xml": "application/xml", ".mp4": "video/mp4" };
@@ -22,6 +23,7 @@ const fileOf = (url) => {
 	return at.endsWith(path.sep) || at.endsWith("/") ? path.join(at, "index.html") : at;
 };
 const server = http.createServer((req, res) => {
+	if (req.url === "/prices.json") return res.writeHead(200, { "Content-Type": "application/json" }).end(samplePrices());
 	const file = fileOf(req.url);
 	if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) return res.writeHead(404).end();
 	res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] ?? "application/octet-stream" }).end(fs.readFileSync(file));
@@ -326,6 +328,9 @@ async function outside() {
 			expect(`Discord invite in ${file}`, invite.code === code && !invite.expires_at, invite.expires_at ? `stops working on ${invite.expires_at.slice(0, 10)}` : invite.message);
 		}
 	}
+	// read stops when Hypixel's answer looks different
+	const { at, prices } = read(await (await fetch("https://api.hypixel.net/v2/skyblock/bazaar")).text());
+	expect("Hypixel's Bazaar prices", at > Date.now() - 20 * 60_000 && prices.FLAWLESS_JADE_GEM > 0, new Date(at).toISOString());
 	if (!process.env.SITE) return;
 	const page = await fetch(base + "/");
 	for (const name of ["x-content-type-options", "referrer-policy", "x-frame-options", "strict-transport-security", "permissions-policy"]) expect(`header ${name}`, page.headers.has(name));
@@ -385,7 +390,7 @@ try {
 		const lane = async () => { for (let v; (v = views.shift()); ) await v(); };
 		await Promise.all([lane(), lane(), lane(), lane()]);
 		return `${pages.length} pages at 5 widths`;
-	}, picture: overPicture, letters: bigLetters, gems: gemNames, try: async () => `${await tryShaft()} corpse clicks`, hud: hudAndMenu, calculator: () => calculatorPage(open, expect), search, docs: docsMenu, outside };
+	}, picture: overPicture, letters: bigLetters, gems: gemNames, try: async () => `${await tryShaft()} corpse clicks`, hud: hudAndMenu, calculator: () => calculatorPage(open, expect, base), search, docs: docsMenu, outside };
 	await Promise.all(Object.entries(parts).filter(([name]) => !only || only === name).map(async ([name, run]) => {
 		const start = Date.now();
 		try { console.log(name, (await run()) ?? "", `${((Date.now() - start) / 1000).toFixed(1)} s`); } catch (e) { problems.push(`${name} stopped, ${e.message}`); }

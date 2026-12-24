@@ -1,5 +1,6 @@
 import { calculator, type Calculator, type State } from "./index";
-import { AnswerView } from "./answer";
+import { ago, first, watch, type Bazaar } from "./prices";
+import { drawAnswer } from "./answer";
 import { setPic } from "./dom";
 import { Editor, type Shared } from "./editor";
 import { asked, FIESTA, Gear, LISTS, mainStats, NUMBERS, PERKS, SLOTS, statsIn, type Setup } from "./gear";
@@ -26,18 +27,17 @@ const saved = load();
 // the page comes with Maxed's numbers, don't show those as someone's own
 if (saved) tool.classList.add("is-waiting");
 
-function start(calc: Calculator) {
+function start(calc: Calculator, bazaar: Bazaar | undefined) {
 	const gear = new Gear(calc.data);
 	const sets = calc.sets.map((s) => ({ ...s, setup: () => gear.clean(s) }));
 	const setOf = (id: string) => sets.find((s) => s.id === id);
 	let from = saved && (setOf(saved.from) || saved.yours) ? saved.from : sets.at(-1)!.id;
 	let yours = saved?.yours && gear.clean(saved.yours);
-	const view = new AnswerView(answerBox);
 	const s: Shared = {
 		calc, gear,
 		setup: setOf(from)?.setup() ?? yours!,
 		state: FIESTA.find((f) => f.state === saved?.state)?.state ?? "NONE",
-		typed: {}, answer: undefined!,
+		sold: {}, typed: {}, answer: undefined!,
 		// every change of gear or a number makes it yours, the Fiesta isn't gear
 		changed() {
 			const set = setOf(from)?.setup();
@@ -51,18 +51,17 @@ function start(calc: Calculator) {
 	const editor = new Editor(editorBox, s);
 
 	let before: Record<string, string> = {}, later: ReturnType<typeof setTimeout> | undefined;
-	function work() {
+	function work(quiet = false) {
 		s.typed = Object.fromEntries(Object.entries(s.setup.typed).map(([key, text]) => [key, calc.read(key, text)]).filter(([, v]) => v !== null));
-		s.answer = calc.answer(asked(s.setup, s.state, s.typed));
-		view.draw(s.answer, s.state, from === "yours" ? "Your gear makes" : `A ${setOf(from)!.name}${/setup$/.test(setOf(from)!.name) ? "" : " setup"} makes`);
+		s.answer = calc.answer(asked(s.setup, s.state, s.sold, s.typed));
+		drawAnswer(answerBox, s.answer, s.state, from === "yours" ? "Your gear makes" : `A ${setOf(from)!.name}${/setup$/.test(setOf(from)!.name) ? "" : " setup"} makes`);
 		document.querySelectorAll(".gives dd").forEach((e, i) => (e.textContent = mainStats(s.answer.gives)[i].value));
 		// a screen reader hears what a change moved, once it's quiet
 		const now = Object.fromEntries([...statsIn("shaft", s.answer.gives).map((x) => [x.name, x.value]), ["Coins an hour", find("[data-coins]").textContent!]]);
 		const moved = Object.keys({ ...before, ...now }).filter((k) => before[k] !== now[k]).map((k) => `${k} ${now[k] ?? 0}`);
-		const first = !Object.keys(before).length;
 		before = now;
 		clearTimeout(later);
-		if (moved.length && !first) later = setTimeout(() => (status.textContent = moved.join(", ")), 500);
+		if (moved.length && !quiet) later = setTimeout(() => (status.textContent = moved.join(", ")), 500);
 		save({ from, yours, state: s.state });
 	}
 
@@ -131,8 +130,20 @@ function start(calc: Calculator) {
 	}
 	narrow.addEventListener("change", seat);
 
-	work();
+	function tell() {
+		if (bazaar) find("[data-prices]").textContent = ago(bazaar.at);
+	}
+	function use(got: Bazaar | undefined) {
+		bazaar = got;
+		if (got) s.sold = calc.sold(got.prices);
+		work(true);
+		tell();
+	}
+	use(bazaar);
 	seat();
+	// slower than the page waited for
+	if (!bazaar) first.then((got) => { if (got) { use(got); editor.refresh(); } });
+	watch((got) => { use(got); editor.refresh(); }, tell);
 	tool.classList.remove("is-waiting");
 }
 
@@ -151,7 +162,9 @@ new ResizeObserver(stick).observe(answerBox);
 const dock = find(".dock");
 new IntersectionObserver(([e]) => (dock.hidden = e.isIntersecting)).observe(answerBox);
 
-calculator().then(start).catch((error) => {
+// the first answer waits a moment for today's prices, so the numbers don't jump
+const soon = Promise.race([first, new Promise<undefined>((done) => setTimeout(done, 500))]);
+Promise.all([calculator(), soon]).then(([calc, bazaar]) => start(calc, bazaar)).catch((error) => {
 	console.error(error);
 	tool.classList.remove("is-waiting");
 	editorBox.replaceChildren("The Calculator didn't load. Reload the page to try again.");

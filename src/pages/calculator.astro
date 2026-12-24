@@ -8,14 +8,14 @@ import { Button } from "@/components/starwind/button";
 import hero from "@/assets/home/hero.webp";
 import site from "@/data/site.json";
 import { calculator } from "@/calculator";
-import { asked, Gear, GEMS, gemIcon, LISTS, mainStats, SLOTS } from "@/calculator/gear";
+import { asked, coins, Gear, GEMS, gemIcon, LISTS, mainStats, signed, SLOTS, worthFrom } from "@/calculator/gear";
 
 // the page as it opens, worked out at build. page.ts takes these same parts over
 const calc = await calculator();
 const gear = new Gear(calc.data);
 const maxed = calc.sets.at(-1)!;
 const setup = gear.clean(maxed);
-const answer = calc.answer(asked(setup, "NONE", {}));
+const answer = calc.answer(asked(setup, "NONE", {}, {}));
 const day = new Date(calc.pricesOf).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 ---
 
@@ -54,24 +54,23 @@ const day = new Date(calc.pricesOf).toLocaleDateString("en-GB", { day: "numeric"
 
 				<section class="answer panel" id="answer" aria-labelledby="answer-h" tabindex="-1">
 					<h2 id="answer-h">A {maxed.name} setup makes</h2>
-					<p class="big"><b data-coins>{(answer.green_only / 1e6).toFixed(1)}M</b> coins / h</p>
+					<p class="big"><b data-coins>{coins(answer.green_only)}</b> coins / h</p>
 					<p class="fine" data-when>when you mine only the green shafts</p>
-					<dl class="words"></dl>
-					<table role="grid" aria-describedby="table-d">
-						<caption class="sr-only" id="table-d">What mining a shaft makes over leaving it, by gem and by Lapis corpses looted.</caption>
+					<dl class="words">{worthFrom(answer).map((w) => <Fragment><dt class={w.never ? "is-skip" : "is-mine"}>{w.from}</dt><dd>{w.gems}</dd></Fragment>)}</dl>
+					<table>
+						<caption class="sr-only">What mining a shaft makes over leaving it, by gem and by Lapis corpses looted.</caption>
 						<colgroup><col class="gem" /><col span="5" /></colgroup>
 						<thead><tr><th scope="col"><span class="sr-only">Gem, by </span>Lapis corpses</th>{[0, 1, 2, 3, 4].map((n) => <th scope="col">{n}</th>)}</tr></thead>
 						<tbody>
 							{Object.keys(answer.rows).map((code) => (
 								<tr data-gem={code}>
 									<th scope="row"><span><Pic of={gemIcon(GEMS[code])} />{GEMS[code]}</span></th>
-									{[0, 1, 2, 3, 4].map(() => <td role="gridcell"><button type="button" tabindex="-1"></button></td>)}
+									{answer.rows[code].gains.map((gain, l) => <td class={answer.rows[code].answers[l]}>{signed(gain)}</td>)}
 								</tr>
 							))}
 						</tbody>
 					</table>
-					<p class="picked"></p>
-					<p class="fine">An estimate with the same maths as Surveyor's Calculator in the game. Bazaar prices of {day}.</p>
+					<p class="fine">An estimate with the same maths as Surveyor's Calculator in the game. Bazaar prices <span data-prices>of {day}</span>.</p>
 				</section>
 			</div>
 
@@ -82,7 +81,7 @@ const day = new Date(calc.pricesOf).toLocaleDateString("en-GB", { day: "numeric"
 		</div>
 
 		<dialog class="sheet" aria-labelledby="edit-h"></dialog>
-		<a class="dock" href="#answer"><span><b data-coins>{(answer.green_only / 1e6).toFixed(1)}M</b> coins / h</span><u>Which shafts</u></a>
+		<a class="dock" href="#answer"><span><b data-coins>{coins(answer.green_only)}</b> coins / h</span><u>Which shafts</u></a>
 		<p class="sr-only" role="status"></p>
 	</main>
 </Base>

@@ -1,5 +1,5 @@
 // what a player can pick, from the mod's upgrade data. nothing here knows about the page
-import type { Asked, State } from "./index";
+import type { Answer, Asked, State } from "./index";
 
 interface Tier {
 	name: string;
@@ -207,7 +207,7 @@ export class Gear {
 	}
 }
 
-export const asked = (setup: Setup, state: State, typed: Record<string, number>): Asked => ({ upgrades: setup.upgrades, perks: setup.perks, state, sold: {}, typed });
+export const asked = (setup: Setup, state: State, sold: Record<string, number>, typed: Record<string, number>): Asked => ({ upgrades: setup.upgrades, perks: setup.perks, state, sold, typed });
 
 // what a player reads as his stats. "in" = where they count: a shaft, or the tunnels only
 const STATS: [string, string][] = [
@@ -228,3 +228,14 @@ export const mainStats = (gives: Record<string, number>): Stat[] =>
 	STATS.slice(0, 5).map(([key, name]) => ({ name, value: written(key, (gives[key] ?? 0) + (gives[`shaft:${key}`] ?? 0)) }));
 
 export const coins = (v: number) => (Math.abs(v) >= 950_000 ? `${(Math.abs(v) / 1e6).toFixed(1)}M` : `${Math.round(Math.abs(v) / 1000)}k`);
+export const signed = (v: number) => (v < 0 ? "\u2212" : "") + coins(v);
+
+// the table in words: which gems are worth mining, by the number of Lapis corpses that takes
+export function worthFrom(answer: Answer): { from: string; never: boolean; gems: string }[] {
+	const groups = new Map<number, string[]>();
+	for (const [code, row] of Object.entries(answer.rows)) {
+		const k = row.mine_from ?? 9;
+		groups.set(k, [...(groups.get(k) ?? []), GEMS[code]]);
+	}
+	return [...groups].sort(([a], [b]) => a - b).map(([k, gems]) => ({ from: k === 9 ? "Never" : k ? `From ${k} Lapis` : "Always", never: k === 9, gems: gems.join(", ") }));
+}

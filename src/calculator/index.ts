@@ -40,6 +40,8 @@ export interface Calculator {
 	answer(asked: Asked): Answer;
 	// what these upgrades give in that gear, perks left out
 	gives(asked: Asked, ids: string[]): Record<string, number>;
+	// what a player gets for one of each, from the highest Bazaar buy orders
+	sold(bazaar: Record<string, number>): Record<string, number>;
 	// "1.5M" or "2:00" as the mod reads it, null when it can't
 	read(number: string, text: string): number | null;
 	show(number: string, value: number): string;
@@ -60,6 +62,7 @@ async function start(): Promise<Calculator> {
 		sets: list,
 		pricesOf: built,
 		gives: (asked, ids) => JSON.parse(model.gives(JSON.stringify(asked), ids)),
+		sold: (bazaar) => JSON.parse(model.sold(JSON.stringify(bazaar))),
 		answer: (asked) => JSON.parse(model.answer(JSON.stringify(asked))),
 		read: (number, text) => {
 			const value = model.read(number, text);

@@ -34,13 +34,14 @@ It also says when the site is behind on the newest release or the Discord invite
 | What's new and the names under Thanks to | `src/data/changelog.md`, fetched by `npm run changelog`. Don't edit it here |
 | The Calculator page | `src/pages/calculator.astro` is the page as it opens, `src/calculator/page.ts` and what it uses change it. `gear.ts` says which items it offers |
 | The Calculator's item pictures | `src/assets/items.webp` and `src/calculator/items.json`, written by `tools/items.mjs` |
+| The Calculator's prices | `worker/index.js` answers `/prices.json` with the Bazaar's, at most 5 minutes old. Without it the page uses the ones in `sets.json` |
 | The Calculator's maths | `src/calculator/`. `model.js`, `upgrades.json`, `sets.json` and `cases.json` are written by the mod's repo, see below |
 | The front page's shafts to try | `src/data/calculator.json`, written by `tools/pictures.mjs` from the mod's own table |
 | Pictures of the mod | cut by `tools/pictures.mjs`, all from one run so the numbers match |
 
 ## The Calculator's maths
 
-The site doesn't have its own formulas: `src/calculator/model.js` is the mod's code, compiled to JavaScript. `cases.json` holds a few hundred setups with the mod's answers. Every build runs them and stops when one differs, `npm test` runs only that.
+The site doesn't have its own formulas: `src/calculator/model.js` is the mod's code, compiled to JavaScript. `cases.json` holds a few hundred setups with the mod's answers. Every build runs them and stops when one differs. `npm test` does that and tries the prices.
 
 Changed something in the mod's calculator, its upgrades or the sets? In the mod's repo:
 

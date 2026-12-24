@@ -116,17 +116,11 @@
 	.calc tbody th { font-weight: 500; color: var(--snow); line-height: 1.2; text-align: left; }
 	.calc tbody th > span { display: flex; align-items: center; gap: 6px; }
 	.calc tbody .pic { --s: 16px; }
-	.calc td button { display: block; width: 100%; height: 30px; border-radius: var(--r); font-size: 0.875rem; font-weight: 500; text-align: center; }
+	.calc td { height: 30px; cursor: default; border-radius: var(--r); font-size: 0.875rem; font-weight: 500; text-align: center; }
 	.calc .MINE { background: rgb(95 227 116 / 0.16); color: var(--mine); }
 	.calc .CLOSE { box-shadow: inset 0 0 0 1px rgb(255 223 94 / 0.6); color: var(--close); }
 	.calc .SKIP { color: var(--skip); }
-	.calc td button:hover { outline: 1px solid rgb(242 246 248 / 0.5); outline-offset: -1px; }
-	.calc td button[aria-pressed="true"] { outline: 2px solid var(--snow); outline-offset: -2px; }
-	.calc td button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
-	.calc .picked { margin-top: 12px; min-height: 3.1em; max-width: var(--read); }
-	.calc .picked :is(b, span) { font-weight: 600; }
-	.calc .picked b { color: var(--snow); }
-	.calc .answer > .fine:last-child { margin-top: 8px; }
+	.calc .answer > .fine:last-child { margin-top: 12px; }
 
 	/* a low window: the answer gets shorter, so its number and its last line both stay in view */
 	@media (min-width: 60em) and (max-height: 1080px) {
@@ -135,8 +129,7 @@
 		.calc .big { line-height: 2.75rem; }
 		.calc .big b { font-size: 2.5rem; }
 		.calc .words { margin-top: 4px; font-size: 0.875rem; line-height: 1.25rem; }
-		.calc td button { height: 22px; }
-		.calc .picked { margin-top: 8px; }
+		.calc td { height: 22px; }
 	}
 
 	.calc .mod { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 40px; margin-top: var(--gap); }
@@ -185,7 +178,7 @@
 		.calc .answer { margin-inline: -12px; padding-inline: 12px; }
 		.calc col.gem { width: 112px; }
 		.calc tbody th { font-size: 0.875rem; }
-		.calc td button { height: 44px; }
+		.calc td { height: 36px; }
 	}
 	@media (max-width: 22.4375em) {
 		.calc { --field: 168px; }

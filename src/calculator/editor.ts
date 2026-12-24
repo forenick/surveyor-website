@@ -8,6 +8,8 @@ export interface Shared {
 	gear: Gear;
 	setup: Setup;
 	state: State;
+	// what a player gets for one of each today. empty = the prices of the day the site was built
+	sold: Record<string, number>;
 	answer: Answer;
 	// the setup's typed numbers the maths can read
 	typed: Record<string, number>;
@@ -33,6 +35,11 @@ export class Editor {
 		this.box.replaceChildren(...body, el("div", { class: "foot" }), this.nav());
 		this.foot();
 		if (key) this.box.querySelector<HTMLElement>(`[data-k="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
+	}
+
+	// new prices change what the numbers start from, but never under someone's hands
+	refresh() {
+		if (this.shown === NUMBERS && !this.box.contains(document.activeElement)) this.draw();
 	}
 
 	private item(id: string, done: HTMLElement): HTMLElement[] {
@@ -76,7 +83,7 @@ export class Editor {
 	}
 
 	private ask() {
-		return asked(this.s.setup, this.s.state, this.s.typed);
+		return asked(this.s.setup, this.s.state, this.s.sold, this.s.typed);
 	}
 
 	private set(u: Upgrade, pick: number | string | undefined, focus: string) {
@@ -182,7 +189,7 @@ export class Editor {
 			this.draw("fiesta");
 		};
 		// what the gear says, also for a number that's typed over
-		const own = calc.answer(asked(setup, this.s.state, {})).numbers;
+		const own = calc.answer(asked(setup, this.s.state, this.s.sold, {})).numbers;
 		const rows = NUMS.map(({ key, name }) => {
 			const base = calc.show(key, own[key]);
 			const input = el("input", { class: "field typed", type: "text", autocomplete: "off", "aria-label": name, "data-k": `num:${key}` });
