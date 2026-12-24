@@ -1,0 +1,9 @@
+---
+// a heading that links to itself, so a player can be sent to that part
+interface Props {
+	id: string;
+}
+const { id } = Astro.props;
+---
+
+<h2 {id}><a href={`#${id}`}><slot /></a></h2>
