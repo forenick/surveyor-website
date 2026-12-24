@@ -14,7 +14,7 @@ import { day, versions } from "@/lib/changelog";
 		<div class="versions">
 			{versions.map((v, i) => (
 				<details open={i === 0}>
-					<summary><h2>{v.name}</h2><time datetime={v.date}>{day(v.date)}</time><Plus class="sign" aria-hidden="true" /></summary>
+					<summary><h2 id={`v${v.name}`}>{v.name}</h2><time datetime={v.date}>{day(v.date)}</time><Plus class="sign" aria-hidden="true" /></summary>
 					{v.blocks.map(({ tag: Tag, text, lines }) => (Tag === "ul" ? <ul>{lines.map((l) => <li><ChangeLine text={l.what} />{l.who && <span class="who"><ChangeLine text={l.who} /></span>}</li>)}</ul> : <Tag>{text}</Tag>))}
 				</details>
 			))}
@@ -22,3 +22,21 @@ import { day, versions } from "@/lib/changelog";
 		<p class="fine">Older versions are in <a href={`${site.code}/blob/main/CHANGELOG.md`}>the full changelog</a>.</p>
 	</main>
 </Base>
+
+<script>
+	// every version has its own address, to send to someone: /changelog/#v0.30.0-beta.5
+	const versions = [...document.querySelectorAll<HTMLDetailsElement>(".versions details")];
+	const nameOf = (version: HTMLDetailsElement) => version.querySelector("h2")!.id;
+	const show = () => {
+		const version = versions.find((v) => nameOf(v) === decodeURIComponent(location.hash.slice(1)));
+		if (version) version.open = true;
+	};
+	addEventListener("hashchange", show);
+	show();
+	for (const version of versions) {
+		// the click comes before it opens
+		version.querySelector("summary")!.addEventListener("click", () => {
+			if (!version.open) history.replaceState(null, "", `#${nameOf(version)}`);
+		});
+	}
+</script>

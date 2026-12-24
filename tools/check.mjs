@@ -1,6 +1,6 @@
 // checks the built site in headless Edge: links, sideways scroll, errors, the shaft to try, the HUD boxes, the menu, search and the docs menu
 // "outside" looks at what changes without us: the newest release, the Discord invite and, with SITE, the headers
-// run: npm run build && npm run check [-- <part> [folder for pictures]], parts: pages, picture, letters, gems, try, hud, search, docs, outside
+// run: npm run build && npm run check [-- <part> [folder for pictures]], parts: pages, picture, letters, gems, try, hud, search, docs, news, outside
 // SITE=https://... checks that address instead of the local build
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -310,6 +310,18 @@ async function docsMenu() {
 	await tab.close();
 }
 
+async function whatsNew() {
+	const { version } = JSON.parse(fs.readFileSync("src/data/site.json", "utf8"));
+	const shown = (tab) => tab.run(`[...document.querySelectorAll(".versions details[open]")].map((v) => v.querySelector("h2").textContent)`);
+	const older = await open("/changelog/#v0.29.0", 1440, 900);
+	expect("an address with a version opens it", (await shown(older)).includes("0.29.0"), (await shown(older)).join());
+	await older.run(`document.getElementById("v0.28.0").click()`);
+	expect("opening a version puts it in the address", (await older.run("location.hash")) === "#v0.28.0");
+	expect("What's new errors", !older.errors.length, older.errors.join());
+	await older.close();
+	return version;
+}
+
 async function outside() {
 	const site = JSON.parse(fs.readFileSync("src/data/site.json", "utf8"));
 	const feed = await fetch(`${site.code}/releases.atom`).then((r) => r.text());
@@ -384,7 +396,7 @@ try {
 		const lane = async () => { for (let v; (v = views.shift()); ) await v(); };
 		await Promise.all([lane(), lane(), lane(), lane()]);
 		return `${pages.length} pages at 5 widths`;
-	}, picture: overPicture, letters: bigLetters, gems: gemNames, try: async () => `${await tryShaft()} corpse clicks`, hud: hudAndMenu, search, docs: docsMenu, outside };
+	}, picture: overPicture, letters: bigLetters, gems: gemNames, try: async () => `${await tryShaft()} corpse clicks`, hud: hudAndMenu, search, docs: docsMenu, news: whatsNew, outside };
 	await Promise.all(Object.entries(parts).filter(([name]) => !only || only === name).map(async ([name, run]) => {
 		const start = Date.now();
 		try { console.log(name, (await run()) ?? "", `${((Date.now() - start) / 1000).toFixed(1)} s`); } catch (e) { problems.push(`${name} stopped, ${e.message}`); }
