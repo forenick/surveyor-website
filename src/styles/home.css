@@ -16,9 +16,14 @@
 
 	/* the first shaft fills the window. it's rendered dark on the left and at the top, where the title and the menu are */
 	main > .hero { position: relative; isolation: isolate; display: grid; align-items: center; min-height: 100svh; padding-block: calc(var(--header) + 24px) 64px; }
-	.hero-scene, .hero-scene :is(.torches, picture, img) { position: absolute; inset: 0; width: 100%; height: 100%; }
-	.hero-scene { z-index: -1; overflow: hidden; }
-	.hero-scene img { object-fit: cover; object-position: 58% 40%; }
+	.hero-scene, .hero-frame :is(.torches, .torches > div, picture, img) { position: absolute; inset: 0; width: 100%; height: 100%; }
+	.hero-scene { z-index: -1; overflow: hidden; container-type: size; }
+	/* the whole picture, as large as it takes to fill the scene: the miner's video has to stay on its own spot in it */
+	.hero { --w: max(100vw, 100svh * 2560 / 1360); }
+	.hero-frame { --w: max(100cqw, 100cqh * 2560 / 1360); --h: calc(var(--w) * 1360 / 2560); position: absolute; left: calc((100cqw - var(--w)) * 0.58); top: calc((100cqh - var(--h)) * 0.4); width: var(--w); height: var(--h); }
+	/* starts on the same frame as the picture under it. the soft edge hides the small colour difference between a video and a picture */
+	.miner { position: absolute; left: 70.3125%; top: 36.0294%; width: 13.75%; height: 35.2941%; visibility: hidden; mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent) intersect, linear-gradient(transparent, #000 6%, #000 94%, transparent); }
+	.is-moving .miner { visibility: visible; }
 	.hero-copy { max-width: 620px; color: var(--soft); }
 	/* keeps the letters sharp where they cross ice or snow */
 	.hero-copy :is(h1, .lead, .beta, .other) { text-shadow: 0 0 2px color-mix(in srgb, var(--dark) 50%, transparent), 0 1px 10px color-mix(in srgb, var(--dark) 60%, transparent); }
@@ -30,12 +35,18 @@
 	.other { margin-top: 16px; color: var(--snow); font-size: 1rem; }
 	/* in the corner like in the game, but in line with the page */
 	.hero-hud { position: absolute; right: max(var(--pad), 50% - var(--page) / 2); bottom: 40px; }
+	/* a low window: the HUD would cover the miner's legs, so it stands left of him. he's between 72% and 82% of the picture */
+	@media (min-width: 1001px) and (max-height: 850px), (min-width: 1601px) and (max-height: 939px), (min-width: 1921px) and (max-height: 1100px) {
+		/* little room next to the buttons in a narrow one */
+		.hero { --room: clamp(4px, 100vw - 1090px, 16px); }
+		.hero-frame { left: clamp(100cqw - var(--w), 100cqw - var(--room) - var(--w) * 0.8215, 0px); }
+		.hero-hud { right: calc(100% + var(--room) - var(--w) * 0.7215 - clamp(100vw - var(--w), 100vw - var(--room) - var(--w) * 0.8215, 0px)); }
+	}
 	@media (prefers-reduced-motion: no-preference) {
 		/* the torches light up once and keep flickering. the picture with their light lies over the one without. two loops of
 		   different lengths, so you never see it start over, each on its own element or the processor stays busy */
-		.torches img { animation: light 1.5s 0.35s cubic-bezier(0.3, 0, 0.2, 1) backwards; }
 		.torches { animation: burn 6.1s 1.8s infinite; }
-		.torches picture { animation: flicker 2.3s 1.8s linear infinite; }
+		.torches > div { animation: light 1.5s 0.35s cubic-bezier(0.3, 0, 0.2, 1) backwards, flicker 2.3s 1.8s linear infinite; }
 		@keyframes light { 0% { opacity: 0; } 18% { opacity: 0.5; } 26% { opacity: 0.28; } 60% { opacity: 0.85; } 100% { opacity: 1; } }
 		@keyframes burn { 0%, 100% { opacity: 1; } 16% { opacity: 0.8; } 29% { opacity: 0.94; } 47% { opacity: 0.72; } 61% { opacity: 0.96; } 82% { opacity: 0.78; } }
 		@keyframes flicker { 0%, 100% { opacity: 1; } 7% { opacity: 0.86; } 13% { opacity: 0.97; } 24% { opacity: 0.8; } 31% { opacity: 0.93; } 45% { opacity: 1; } 52% { opacity: 0.84; } 60% { opacity: 0.95; } 71% { opacity: 0.78; } 79% { opacity: 0.98; } 90% { opacity: 0.88; } }
@@ -172,9 +183,10 @@
 		main > .hero { display: flex; flex-direction: column; align-items: stretch; padding-block: calc(var(--header) + 24px) 0; }
 		.hero-scene { position: relative; inset: auto; order: 1; z-index: auto; flex: 1 0 320px; margin-top: var(--head); }
 		.hero-hud { bottom: 24px; right: auto; left: var(--pad); z-index: 1; }
+		/* the miner stands right of the HUD */
+		.hero-frame { left: clamp(100cqw - var(--w), 100cqw - clamp(4px, 100cqw - 356px, 16px) - var(--w) * 0.8215, 0px); top: 0; }
 	}
 	@media (max-width: 47.5em) {
-		.hero-scene img { object-position: 47% 0; }
 		.try-stage { display: block; margin-inline: calc(-1 * var(--pad)); }
 		/* these two run from edge to edge here, and what touches the screen's sides has no corners */
 		.try-pics { height: 220px; border-radius: 0; }

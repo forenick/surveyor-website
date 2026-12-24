@@ -12,6 +12,8 @@ import hero from "@/assets/home/hero.webp";
 import heroDim from "@/assets/home/hero-dim.webp";
 import heroPhone from "@/assets/home/hero-phone.webp";
 import heroDimPhone from "@/assets/home/hero-dim-phone.webp";
+import miner from "@/assets/home/miner.mp4?url";
+import minerDim from "@/assets/home/miner-dim.mp4?url";
 import hudShaft from "@/assets/mod/hud-shaft.webp";
 import calculator from "@/assets/mod/calculator.webp";
 import calculatorSmall from "@/assets/docs/calculator.webp";
@@ -34,15 +36,21 @@ if (from("Jade") !== "2 Lapis" || from("Opal") !== "Skip") throw new Error("the 
 	<main id="main">
 		<section class="hero">
 			<div class="hero-scene" aria-hidden="true">
-				<picture>
-					<source srcset={heroDimPhone.src} media="(max-width: 480px)" />
-					<img src={heroDim.src} alt="" width="1600" height="850" fetchpriority="high" />
-				</picture>
-				<div class="torches">
+				<div class="hero-frame">
 					<picture>
-						<source srcset={heroPhone.src} media="(max-width: 480px)" />
-						<img src={hero.src} alt="" width="2560" height="1360" fetchpriority="high" />
+						<source srcset={heroDimPhone.src} media="(max-width: 480px)" />
+						<img src={heroDim.src} alt="" width="1600" height="850" fetchpriority="high" />
 					</picture>
+					<video class="miner" data-src={minerDim} width="176" height="240" muted playsinline preload="auto"></video>
+					<div class="torches">
+						<div>
+							<picture>
+								<source srcset={heroPhone.src} media="(max-width: 480px)" />
+								<img src={hero.src} alt="" width="2560" height="1360" fetchpriority="high" />
+							</picture>
+							<video class="miner" data-src={miner} width="352" height="480" muted playsinline preload="auto"></video>
+						</div>
+					</div>
 				</div>
 			</div>
 			<div class="wrap">
@@ -156,4 +164,5 @@ if (from("Jade") !== "2 Lapis" || from("Opal") !== "Skip") throw new Error("the 
 
 <script>
 	import "@/lib/swipe";
+	import "@/lib/miner";
 </script>

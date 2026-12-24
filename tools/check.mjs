@@ -10,7 +10,7 @@ import path from "node:path";
 import sharp from "sharp";
 
 const EDGE = process.env.EDGE ?? "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".png": "image/png", ".woff2": "font/woff2", ".json": "application/json", ".wasm": "application/wasm", ".xml": "application/xml" };
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".png": "image/png", ".woff2": "font/woff2", ".json": "application/json", ".wasm": "application/wasm", ".xml": "application/xml", ".mp4": "video/mp4" };
 const [only, shots] = process.argv.slice(2);
 const problems = [];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
