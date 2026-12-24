@@ -72,10 +72,10 @@
 	.search-found { max-height: 56vh; overflow-y: auto; }
 	.search-found:not(:empty) { border-top: 1px solid var(--line); padding: 8px; }
 	.search-found p { padding: 14px 12px; overflow-wrap: anywhere; }
-	.search-found a { display: block; padding: 12px; border-radius: var(--r); text-decoration: none; }
-	.search-found a:is(:hover, :focus-visible) { background: var(--line); outline-offset: -2px; }
+	.search-found > a { display: block; padding: 12px; border-radius: var(--r); text-decoration: none; }
+	.search-found > a:is(:hover, :focus-visible) { background: var(--line); outline-offset: -2px; }
 	.search-found strong { display: block; color: var(--snow); font-weight: 600; }
-	.search-found span { display: block; font-size: 1rem; line-height: 1.45; }
+	.search-found > a span { display: block; font-size: 1rem; line-height: 1.45; }
 	.search-found mark { background: none; color: var(--close); }
 	/* Windows' high contrast colours: black on black without this */
 	@media (forced-colors: active) { .search-found mark { forced-color-adjust: none; color: Highlight; } }
