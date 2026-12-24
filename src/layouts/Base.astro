@@ -48,3 +48,10 @@ const named = Astro.url.pathname === "/" && JSON.stringify({ "@context": "https:
 		<Footer />
 	</body>
 </html>
+
+<script>
+	// no ghost of a picture on the mouse. in script, Firefox has no css for it. a picture in a link drags the link
+	addEventListener("dragstart", (e) => {
+		if (e.target instanceof Element && (e.target.matches("img") || e.target.querySelector("img"))) e.preventDefault();
+	});
+</script>
