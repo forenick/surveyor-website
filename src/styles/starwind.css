@@ -57,9 +57,10 @@
 	--color-input: var(--input);
 	--color-outline: var(--outline);
 	--color-text: var(--text);
-	--radius-sm: calc(var(--radius) - 2px);
+	/* one corner size on the whole site, so Starwind's small and large are the same 8 */
+	--radius-sm: var(--radius);
 	--radius-md: var(--radius);
-	--radius-lg: calc(var(--radius) + 2px);
+	--radius-lg: var(--radius);
 }
 
 @layer base {

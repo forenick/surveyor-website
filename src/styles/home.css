@@ -43,8 +43,8 @@
 
 	/* the shaft to try: one block as wide as the mod's windows, the answer left and the shaft right. the pictures have their gem right of the middle */
 	.try-stage { position: relative; display: grid; grid-template-columns: 472px minmax(0, 1fr); margin-top: 24px; }
-	.try-panel { padding: 28px 32px; background: var(--menu); }
-	.try-pics { position: relative; overflow: hidden; order: 1; }
+	.try-panel { padding: 28px 32px; background: var(--menu); border-radius: var(--r) 0 0 var(--r); }
+	.try-pics { position: relative; overflow: hidden; order: 1; border-radius: 0 var(--r) var(--r) 0; }
 	.try-pics img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 85% 50%; opacity: 0; transition: opacity 0.35s var(--ease); }
 	.try-pics img.on { opacity: 1; }
 	/* the picture has an order, so without the z-index it lies over the badge */
@@ -96,7 +96,7 @@
 	.box::after { content: ""; position: absolute; inset: -5px; border: 1px solid rgb(255 255 255 / 0.6); }
 	.box:hover::after { border-color: #fff; }
 	/* until you moved one, every box says that you can */
-	.grip { position: absolute; left: -5px; bottom: calc(100% + 5px); display: flex; align-items: center; gap: 6px; padding: 3px 10px 3px 8px; background: var(--snow); color: var(--dark); font-size: 14px; font-weight: 600; border-radius: 4px 4px 0 0; transition: opacity 0.3s; }
+	.grip { position: absolute; left: -5px; bottom: calc(100% + 5px); display: flex; align-items: center; gap: 6px; padding: 3px 10px 3px 8px; background: var(--snow); color: var(--dark); font-size: 14px; font-weight: 600; border-radius: var(--r) var(--r) 0 0; transition: opacity 0.3s; }
 	.grip svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 	.known .grip { opacity: 0; }
 	@media (prefers-reduced-motion: no-preference) {
@@ -127,7 +127,7 @@
 	.rows p { grid-area: 1 / 2 / span 2; max-width: 600px; }
 
 	/* one block like the shaft to try: the download left, what to do with it right */
-	.install { display: grid; grid-template-columns: 472px minmax(0, 1fr); background: var(--menu); }
+	.install { display: grid; grid-template-columns: 472px minmax(0, 1fr); background: var(--menu); border-radius: var(--r); }
 	main section h2 + .install { margin-top: var(--head); }
 	.release { padding: 28px 32px; border-right: 1px solid var(--line); }
 	main .release .sub + p { margin-top: 0; }
@@ -174,9 +174,10 @@
 	@media (max-width: 760px) {
 		.hero-scene img { object-position: 47% 0; }
 		.try-stage { display: block; margin-inline: calc(-1 * var(--pad)); }
-		.try-pics { height: 220px; }
-		.try-panel { padding: 24px var(--pad); }
-		.install { margin-inline: calc(-1 * var(--pad)); }
+		/* these two run from edge to edge here, and what touches the screen's sides has no corners */
+		.try-pics { height: 220px; border-radius: 0; }
+		.try-panel { padding: 24px var(--pad); border-radius: 0; }
+		.install { margin-inline: calc(-1 * var(--pad)); border-radius: 0; }
 		.release { padding: 24px var(--pad); }
 		.release .get > * { width: 100%; }
 		.steps { padding-inline: var(--pad); }
