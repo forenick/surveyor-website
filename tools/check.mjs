@@ -344,6 +344,8 @@ async function whatsNew() {
 
 async function outside() {
 	const site = JSON.parse(fs.readFileSync("src/data/site.json", "utf8"));
+	const short = fs.readFileSync("public/_redirects", "utf8");
+	for (const [name, link] of [["discord", site.discord], ["discord/", site.discord], ["github", site.code], ["github/", site.code]]) expect(`/${name} goes to the link in site.json`, short.includes(`/${name} ${link} 302`));
 	const feed = await fetch(`${site.code}/releases.atom`).then((r) => r.text());
 	const newest = feed.match(/releases\/tag\/v?([^"+%]+)/)?.[1];
 	expect("site.json has the newest release", newest === site.version, `newest is ${newest}, the site says ${site.version}`);
