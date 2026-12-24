@@ -1,6 +1,6 @@
 // checks the built site in headless Edge: links, sideways scroll, errors, the shaft to try, the HUD boxes, the menu, search and the docs menu
 // "outside" looks at what changes without us: the newest release, the Discord invite and, with SITE, the headers
-// run: npm run build && npm run check [-- <part> [folder for pictures]], parts: pages, picture, try, hud, search, docs, outside
+// run: npm run build && npm run check [-- <part> [folder for pictures]], parts: pages, picture, letters, gems, try, hud, search, docs, outside
 // SITE=https://... checks that address instead of the local build
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -52,7 +52,7 @@ for (let i = 0; i < 60 && !port; i++) {
 	try { port = fs.readFileSync(path.join(profile, "DevToolsActivePort"), "utf8").split("\n")[0]; } catch {}
 }
 
-async function open(url, width, height) {
+async function open(url, width, height, letters = 16) {
 	const tab = await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: "PUT" }).then((r) => r.json());
 	const ws = new WebSocket(tab.webSocketDebuggerUrl);
 	await new Promise((r) => (ws.onopen = r));
@@ -80,6 +80,7 @@ async function open(url, width, height) {
 	await send("Log.enable");
 	await send("Emulation.setFocusEmulationEnabled", { enabled: true });
 	await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 600 });
+	if (letters !== 16) await send("Page.setFontSizes", { fontSizes: { standard: letters } });
 	const { errorText } = await send("Page.navigate", { url: base + url });
 	if (errorText) throw new Error(`${base + url} doesn't load, ${errorText}`);
 	for (let i = 0; i < 50 && !(await run("document.readyState === 'complete' && location.href !== 'about:blank'")); i++) await wait(100);
@@ -118,6 +119,8 @@ async function look(page, width) {
 		return [...new Set(texts.filter(([e, c]) => c?.startsWith("rgb") && contrast(light(c), behind(e)) < 4.5).map(([e]) => e.textContent.trim().slice(0, 30)))];
 	})()`);
 	expect(`${page} at ${width} has text that's hard to read`, !faint.length, faint.slice(0, 3).join(", "));
+	const long = await tab.run(`[...document.querySelectorAll("main :is(p, li), body > footer p")].filter((e) => { const c = getComputedStyle(e), size = parseFloat(c.fontSize); return e.checkVisibility() && e.offsetHeight - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom) > 1.9 * parseFloat(c.lineHeight) && !e.querySelector("p, ul, [data-slot=button]") && e.offsetWidth > 36 * size; }).map((e) => e.textContent.trim().slice(0, 30))`);
+	expect(`${page} at ${width} has lines that are too long to read`, !long.length, long.slice(0, 3).join(", "));
 	if (width < 600) {
 		const small = await tab.run(`[...document.querySelectorAll("a, button, summary")].filter((e) => e.checkVisibility() && e.getBoundingClientRect().height < 24).map((e) => e.textContent.trim().slice(0, 30))`);
 		expect(`${page} has links too small to tap`, !small.length, small.join(", "));
@@ -179,6 +182,55 @@ async function overPicture() {
 	for (const [text, { contrast, width, height }] of Object.entries(lowest)) expect(`"${text}" on the first picture at ${width} by ${height}`, contrast >= 4.5, `has a contrast of ${contrast.toFixed(1)}`);
 	const worst = Object.entries(lowest).sort((a, b) => a[1].contrast - b[1].contrast)[0];
 	return `lowest contrast ${worst[1].contrast.toFixed(1)}, "${worst[0]}" at ${worst[1].width} by ${worst[1].height}`;
+}
+
+// someone with big letters set in their browser: the text grows along, and nothing leaves the screen or lies over something else
+async function bigLetters() {
+	const views = ["/", "/changelog/", "/docs/commands/"].flatMap((page) => [20, 24].flatMap((letters) => [375, 761, 820, 1001, 1200, 1440, 1920].map((width) => ({ page, letters, width }))));
+	const one = async ({ page, letters, width }) => {
+		const tab = await open(page, width, 900, letters);
+		const { size, off, over } = await tab.run(`(() => {
+			const range = document.createRange(), box = (node) => { range.selectNodeContents(node); return range.getBoundingClientRect(); };
+			const off = [], walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+			for (let node; (node = walk.nextNode()); ) {
+				const at = node.parentElement;
+				if (!node.data.trim() || !at.checkVisibility() || at.closest(".sr-only, .swipe, script, style, [href='#main']")) continue;
+				// on a phone the row of gems scrolls
+				if (at.closest(".gem-row") && getComputedStyle(at.closest(".gem-row")).overflowX === "auto") continue;
+				const b = box(node);
+				if (b.right > innerWidth + 1 || b.left < -1) off.push(node.data.trim().slice(0, 30));
+			}
+			const rows = [[...document.querySelectorAll("header nav a, header summary")], [...document.querySelectorAll(".gem-row span")], [...document.querySelectorAll(".corpse [data-gain]")], [...document.querySelectorAll(".names li")]];
+			const over = rows.flatMap((row) => row.filter((e) => e.checkVisibility()).map((e) => [e.textContent.trim() || e.ariaLabel, box(e)]).flatMap(([name, b], i, all) => all.slice(i + 1).filter(([, c]) => b.right > c.left - 3 && c.right > b.left - 3 && b.bottom > c.top + 1 && c.bottom > b.top + 1).map(([other]) => name + " and " + other)));
+			for (const button of document.querySelectorAll("[data-slot=button]")) if (button.checkVisibility() && box(button).width > button.clientWidth) off.push(button.textContent.trim() + " in its button");
+			return { size: parseFloat(getComputedStyle(document.querySelector("main p:not(.lead)")).fontSize), off, over };
+		})()`);
+		const where = `${page} at ${width} with letters of ${letters}`;
+		expect(`${where} doesn't grow its text`, size > letters, size);
+		expect(`${where} has text off the screen`, !off.length, off.slice(0, 3).join(", "));
+		expect(`${where} has texts over each other`, !over.length, over.slice(0, 3).join(", "));
+		await tab.close();
+	};
+	const lane = async () => { for (let v; (v = views.shift()); ) await one(v); };
+	const amount = views.length;
+	await Promise.all([lane(), lane(), lane(), lane()]);
+	return `${amount} views`;
+}
+
+async function gemNames() {
+	const tab = await open("/", 1001, 900);
+	let least = Infinity;
+	for (let width = 761; width <= 1441; width += 20) {
+		await tab.send("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: false });
+		const [gap, names] = await tab.run(`(() => {
+			const all = [...document.querySelectorAll(".gem-row span")].map((e) => { const range = document.createRange(); range.selectNodeContents(e.lastChild); return [range.getBoundingClientRect(), e.textContent]; });
+			return all.slice(1).map(([b, name], i) => [b.left - all[i][0].right, all[i][1] + " and " + name]).filter(([gap]) => gap > -200).sort((a, b) => a[0] - b[0])[0];
+		})()`);
+		least = Math.min(least, gap);
+		expect(`gem names at ${width}`, gap >= 10, `${names} are ${Math.round(gap)} px apart`);
+	}
+	await tab.close();
+	return `at least ${Math.round(least)} px apart`;
 }
 
 async function tryShaft() {
@@ -332,7 +384,7 @@ try {
 		const lane = async () => { for (let v; (v = views.shift()); ) await v(); };
 		await Promise.all([lane(), lane(), lane(), lane()]);
 		return `${pages.length} pages at 5 widths`;
-	}, picture: overPicture, try: async () => `${await tryShaft()} corpse clicks`, hud: hudAndMenu, search, docs: docsMenu, outside };
+	}, picture: overPicture, letters: bigLetters, gems: gemNames, try: async () => `${await tryShaft()} corpse clicks`, hud: hudAndMenu, search, docs: docsMenu, outside };
 	await Promise.all(Object.entries(parts).filter(([name]) => !only || only === name).map(async ([name, run]) => {
 		const start = Date.now();
 		try { console.log(name, (await run()) ?? "", `${((Date.now() - start) / 1000).toFixed(1)} s`); } catch (e) { problems.push(`${name} stopped, ${e.message}`); }

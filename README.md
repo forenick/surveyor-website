@@ -20,7 +20,7 @@ npm run build
 npm run preview
 ```
 
-`npm run check` opens the built site in Edge and checks the links, the texts that run off the side, the shaft to try, the HUD boxes and search.
+`npm run check` opens the built site in Edge and checks the links, the texts that run off the side, big letters set in the browser, the shaft to try, the HUD boxes and search.
 It also says when the site is behind on the newest release or the Discord invite stops working. `SITE=https://... npm run check` does the same for an address that's online.
 
 ## Where things are

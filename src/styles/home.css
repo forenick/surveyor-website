@@ -7,12 +7,12 @@
 	main > :is(section, .pair, .split) { padding-top: var(--gap); }
 	/* belongs to the section above it */
 	main > .part { padding-top: 64px; }
-	.part h3 { font-size: 28px; }
+	.part h3 { font-size: 1.75rem; }
 	.part h3 + p { margin-top: 12px; }
 	/* a title has its text right under it, never beside it */
 	main section p { text-wrap: pretty; }
 	main section h2 + *, section header p + p { margin-top: 16px; }
-	section header :is(p, div) { max-width: 600px; }
+	section header :is(p, div) { max-width: var(--read); }
 
 	/* the first shaft fills the window. it's rendered dark on the left and at the top, where the title and the menu are */
 	main > .hero { position: relative; isolation: isolate; display: grid; align-items: center; min-height: 100svh; padding-block: calc(var(--header) + 24px) 64px; }
@@ -27,7 +27,7 @@
 	.beta { margin-top: 24px; color: var(--snow); }
 	.badge { display: inline-block; padding: 1px 9px; border-radius: var(--r); background: var(--snow); color: var(--dark); font-weight: 600; text-shadow: none; }
 	.beta .badge { margin-right: 10px; background: var(--close); }
-	.other { margin-top: 16px; color: var(--snow); font-size: 16px; }
+	.other { margin-top: 16px; color: var(--snow); font-size: 1rem; }
 	/* in the corner like in the game, but in line with the page */
 	.hero-hud { position: absolute; right: max(var(--pad), 50% - var(--page) / 2); bottom: 40px; }
 	@media (prefers-reduced-motion: no-preference) {
@@ -50,7 +50,8 @@
 	/* the picture has an order, so without the z-index it lies over the badge */
 	.try-stage .badge { position: absolute; z-index: 1; top: 16px; right: 16px; display: flex; align-items: center; gap: 7px; padding-block: 3px; }
 	.badge svg { width: 18px; height: 18px; stroke-width: 2.25; }
-	.try-ask { color: var(--snow); font-size: 20px; font-weight: 500; letter-spacing: -0.01em; line-height: 1.3; }
+	.try-ask { color: var(--snow); font-size: 1.25rem; font-weight: 500; letter-spacing: -0.01em; line-height: 1.3; }
+	/* in pixels, or the longest answer doesn't fit the panel with big letters */
 	.try-verdict { font-size: 88px; font-weight: 600; letter-spacing: -0.035em; line-height: 1; margin: 4px 0 12px -0.04em; white-space: nowrap; }
 	/* two lines, so nothing moves when an answer is longer */
 	.try-why { min-height: 3.1em; text-wrap: pretty; }
@@ -58,8 +59,8 @@
 	.corpses legend { color: var(--snow); font-weight: 500; }
 	/* the pictures have empty room on their sides */
 	.corpses div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-	.corpse { position: relative; text-align: center; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
-	.corpse small { display: block; color: var(--grey); font-size: 14px; font-weight: 400; line-height: 1.3; }
+	.corpse { position: relative; text-align: center; font-size: 1rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+	.corpse small { display: block; color: var(--grey); font-size: 0.875rem; font-weight: 400; line-height: 1.3; }
 	.corpse img { display: block; width: 100%; height: auto; margin-bottom: 8px; transition: opacity 0.18s; }
 	.corpse img.on { position: absolute; left: 0; top: 0; opacity: 0; }
 	/* the amounts of corpses you leave are dimmer */
@@ -69,9 +70,12 @@
 	.corpse:hover .off { filter: brightness(1.7); }
 	.gems { margin-top: var(--head); }
 	.gem-row { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px 8px; }
+	/* two rows as soon as Aquamarine would touch the name next to it */
+	#try { container-type: inline-size; }
+	@container (width < 71rem) { .gem-row { grid-template-columns: repeat(6, 1fr); } }
 	.gem-row label { position: relative; cursor: pointer; min-width: 0; }
 	.gem-row input { position: absolute; inset: 0; opacity: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; }
-	.gem-row span { display: block; font-size: 14px; font-weight: 500; color: var(--gem); }
+	.gem-row span { display: block; font-size: 0.875rem; font-weight: 500; color: var(--gem); }
 	.gem-row img { border-radius: var(--r); width: 100%; height: 72px; object-fit: cover; margin-bottom: 6px; transition: filter 0.15s; }
 	.gem-row label:hover img { filter: brightness(1.25); }
 	.gem-row input:checked + span { font-weight: 700; }
@@ -96,7 +100,7 @@
 	.box::after { content: ""; position: absolute; inset: -5px; border: 1px solid rgb(255 255 255 / 0.6); }
 	.box:hover::after { border-color: #fff; }
 	/* until you moved one, every box says that you can */
-	.grip { position: absolute; left: -5px; bottom: calc(100% + 5px); display: flex; align-items: center; gap: 6px; padding: 3px 10px 3px 8px; background: var(--snow); color: var(--dark); font-size: 14px; font-weight: 600; border-radius: var(--r) var(--r) 0 0; transition: opacity 0.3s; }
+	.grip { position: absolute; left: -5px; bottom: calc(100% + 5px); display: flex; align-items: center; gap: 6px; padding: 3px 10px 3px 8px; background: var(--snow); color: var(--dark); font-size: 0.875rem; font-weight: 600; border-radius: var(--r) var(--r) 0 0; transition: opacity 0.3s; }
 	.grip svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 	.known .grip { opacity: 0; }
 	@media (prefers-reduced-motion: no-preference) {
@@ -114,7 +118,7 @@
 	/* the last sections share a second edge: the panel of the shaft to try plus its padding, where the steps in the Install block start */
 	.split { display: grid; grid-template-columns: 472px minmax(0, 1fr); gap: 0 32px; }
 	/* a heading inside a section, or above small print. same line as .lead, so the two stand level next to each other */
-	.sub { font-size: 20px; letter-spacing: -0.01em; line-height: 1.45; }
+	.sub { font-size: 1.25rem; letter-spacing: -0.01em; line-height: 1.45; }
 	main .sub + p { margin-top: 8px; }
 
 	/* a table under its heading: what it is and when it's on, then from the second edge on what it does */
@@ -123,8 +127,8 @@
 	/* the label stays right under its title when the text next to it is longer */
 	.rows li { display: grid; grid-template: auto 1fr / 472px minmax(0, 1fr); column-gap: 32px; padding-block: 16px; border-top: 1px solid var(--line); }
 	.rows h4 { color: var(--snow); font-weight: 600; }
-	.rows li > span { grid-area: 2 / 1; color: var(--grey); font-size: 14px; }
-	.rows p { grid-area: 1 / 2 / span 2; max-width: 600px; }
+	.rows li > span { grid-area: 2 / 1; color: var(--grey); font-size: 0.875rem; }
+	.rows p { grid-area: 1 / 2 / span 2; max-width: var(--read); }
 
 	/* one block like the shaft to try: the download left, what to do with it right */
 	.install { display: grid; grid-template-columns: 472px minmax(0, 1fr); background: var(--menu); border-radius: var(--r); }
@@ -137,21 +141,20 @@
 	.steps { display: grid; grid-auto-rows: 1fr; padding-inline: 32px; counter-reset: n; }
 	.steps li { display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: center; padding-block: 16px; counter-increment: n; }
 	.steps li + li { border-top: 1px solid var(--line); }
-	.steps li::before { content: counter(n); color: var(--snow); font-size: 20px; font-weight: 600; }
+	.steps li::before { content: counter(n); color: var(--snow); font-size: 1.25rem; font-weight: 600; }
 
 	/* small print: both lists start on one line, also when one text needs a second line */
 	main > .split { grid-template-rows: auto auto; }
 	main > .split section { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
 	.split .lines, .names { margin-top: 24px; }
 	/* names run down, who helped most first. three columns, two where the longest name wouldn't fit */
-	.names { columns: 150px 3; column-gap: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+	.names { columns: 9.375rem 3; column-gap: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
 	.names li { break-inside: avoid; padding-block: 4px; }
 	.names :is(li, a) { display: flex; align-items: center; gap: 8px; }
-	.names a { padding-block: 0; text-decoration-color: transparent; }
-	.names a:hover { color: var(--snow); text-decoration-color: currentColor; }
+	.names a { padding-block: 0; }
 	.names svg { color: var(--grey); }
 
-	@media (max-width: 1000px) {
+	@media (max-width: 62.5em) {
 		.pair { grid-template-columns: minmax(0, 1fr); gap: var(--gap); }
 		.split { grid-template-columns: minmax(0, 1fr); row-gap: 48px; }
 		/* the text goes under its title, when it's on stays beside it */
@@ -162,8 +165,7 @@
 		.install { grid-template-columns: minmax(0, 1fr); }
 		.release { border-right: 0; border-bottom: 1px solid var(--line); }
 		.release .get > * { width: auto; }
-		.gem-row { grid-template-columns: repeat(6, 1fr); }
-		.try-stage { grid-template-columns: 420px minmax(0, 1fr); }
+		.try-stage { grid-template-columns: 26.25rem minmax(0, 1fr); }
 		/* a long gem name takes a second line here */
 		.try-ask { min-height: 2.6em; }
 		/* the text is as wide as the screen here, so the shaft goes under it */
@@ -171,7 +173,7 @@
 		.hero-scene { position: relative; inset: auto; order: 1; z-index: auto; flex: 1 0 320px; margin-top: var(--head); }
 		.hero-hud { bottom: 24px; right: auto; left: var(--pad); z-index: 1; }
 	}
-	@media (max-width: 760px) {
+	@media (max-width: 47.5em) {
 		.hero-scene img { object-position: 47% 0; }
 		.try-stage { display: block; margin-inline: calc(-1 * var(--pad)); }
 		/* these two run from edge to edge here, and what touches the screen's sides has no corners */
@@ -183,7 +185,7 @@
 		.steps { padding-inline: var(--pad); }
 		.try-verdict { font-size: 72px; }
 		.gem-row { display: flex; gap: 8px; overflow-x: auto; margin-inline: calc(-1 * var(--pad)); padding: 4px var(--pad) 8px; scrollbar-width: none; }
-		.gem-row label { flex: 0 0 112px; }
+		.gem-row label { flex: 0 0 7rem; }
 		.wide { display: none; }
 		.small { display: block; }
 		.stage { height: 440px; }
@@ -191,7 +193,9 @@
 		/* a finger that goes up or down scrolls the page */
 		.box { touch-action: pan-y; }
 	}
-	@media (max-width: 360px) { .try-why { min-height: 4.65em; } .corpses div { gap: 8px; } }
+	@media (max-width: 22.5em) { .try-why { min-height: 4.65em; } .corpses div { gap: 8px; } }
+	/* a phone with very big letters: the amounts don't fit next to each other */
+	@media (max-width: 18em) { .corpses div { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 	/* nothing here works without a script, so don't show dead buttons */
 	@media (scripting: none) { .box, .corpses, .gems { display: none; } }
 }
