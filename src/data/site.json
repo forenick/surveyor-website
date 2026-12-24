@@ -1,10 +1,10 @@
 {
-	"version": "0.30.0-beta.5",
-	"released": "23 December 2026",
+	"version": "0.30.0-beta.6",
+	"released": "24 December 2026",
 	"news": [
-		"Vanguard shafts show what you sold them for, in the journal and on the card",
-		"A shaft's efficiency shows red when it's 15% or more under your usual",
-		"Click a column on Progression to sort by it"
+		"Changelog button in the journal: what's new in every version",
+		"The button turns green and says Update when a new version is out",
+		"Both Christmas looks redrawn in cleaner pixel art"
 	],
 	"download": "https://github.com/forenick/surveyor/releases",
 	"code": "https://github.com/forenick/surveyor",
