@@ -1,5 +1,6 @@
 ---
 import type { ImageMetadata } from "astro";
+import Warning from "@tabler/icons/outline/alert-triangle.svg";
 import { GEM_COLOR, START, VERDICT, VERDICT_CLASS, article, corpses, rows, why } from "@/lib/shafts";
 
 const files = import.meta.glob<{ default: ImageMetadata }>("/src/assets/shaft/*.webp", { eager: true });
@@ -12,7 +13,7 @@ if (cell.state !== "MINE") throw new Error("the page opens on a shaft to mine, p
 <section class="wrap" id="try" data-try>
 	<header>
 		<h2>Pick a shaft</h2>
-		<p>Pick a gem and loot some Lapis corpses. When you enter a shaft in the game you get the same answer as a title, worked out from your own mining.</p>
+		<p>Pick a gem and loot some Lapis corpses. When you enter a shaft in the game you get an answer like this as a title, worked out from your own mining.</p>
 	</header>
 	<fieldset class="gems">
 		<legend class="sr-only">Gem</legend>
@@ -32,6 +33,7 @@ if (cell.state !== "MINE") throw new Error("the page opens on a shaft to mine, p
 				return i === START.gem ? <img class="on" src={src} alt="" loading="lazy" /> : <img data-src={src} alt="" />;
 			})}
 		</div>
+		<span class="badge"><Warning aria-hidden="true" />Demo, not real numbers</span>
 		<div class="try-panel">
 			<div aria-live="polite">
 				<p class="try-ask"><span data-article>{article(gem.name)}</span> <span data-gem>{gem.name}</span> shaft with <span data-lapis>{corpses(START.lapis)}</span>.</p>

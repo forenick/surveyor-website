@@ -3,7 +3,7 @@
 
 /* the front page only. sizes and colours are in starwind.css */
 @layer components {
-	/* one --gap above every heading, one --head below its text. a picture is sharp on all sides and never has a layer over it */
+	/* one --gap above every heading, one --head below its text. a picture is sharp on all sides and never has a layer over it, only the badge on the shaft to try */
 	main > :is(section, .pair) { padding-top: var(--gap); }
 	/* belongs to the section above it */
 	main > .part { padding-top: 64px; }
@@ -25,7 +25,8 @@
 	.hero-copy .lead { margin-top: 24px; }
 	.hero-copy .get { margin-top: 24px; }
 	.beta { margin-top: 24px; color: var(--snow); }
-	.beta span { text-shadow: none; display: inline-block; margin-right: 10px; padding: 1px 9px; border-radius: var(--r); background: var(--close); color: var(--dark); font-weight: 600; }
+	.badge { display: inline-block; padding: 1px 9px; border-radius: var(--r); background: var(--snow); color: var(--dark); font-weight: 600; text-shadow: none; }
+	.beta .badge { margin-right: 10px; background: var(--close); }
 	.other { margin-top: 16px; color: var(--snow); font-size: 16px; }
 	/* in the corner like in the game, but in line with the page */
 	.hero-hud { position: absolute; right: max(var(--pad), 50% - var(--page) / 2); bottom: 40px; }
@@ -41,11 +42,14 @@
 	}
 
 	/* the shaft to try: one block as wide as the mod's windows, the answer left and the shaft right. the pictures have their gem right of the middle */
-	.try-stage { display: grid; grid-template-columns: 472px minmax(0, 1fr); margin-top: 24px; }
+	.try-stage { position: relative; display: grid; grid-template-columns: 472px minmax(0, 1fr); margin-top: 24px; }
 	.try-panel { padding: 28px 32px; background: var(--menu); }
 	.try-pics { position: relative; overflow: hidden; order: 1; }
 	.try-pics img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 85% 50%; opacity: 0; transition: opacity 0.35s var(--ease); }
 	.try-pics img.on { opacity: 1; }
+	/* the picture has an order, so without the z-index it lies over the badge */
+	.try-stage .badge { position: absolute; z-index: 1; top: 16px; right: 16px; display: flex; align-items: center; gap: 7px; padding-block: 3px; }
+	.badge svg { width: 18px; height: 18px; stroke-width: 2.25; }
 	.try-ask { color: var(--snow); font-size: 20px; font-weight: 500; letter-spacing: -0.01em; line-height: 1.3; }
 	.try-verdict { font-size: 88px; font-weight: 600; letter-spacing: -0.035em; line-height: 1; margin: 4px 0 12px -0.04em; white-space: nowrap; }
 	/* two lines, so nothing moves when an answer is longer */
