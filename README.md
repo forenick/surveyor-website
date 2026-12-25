@@ -31,6 +31,7 @@ It also says when the site is behind on the newest release or the Discord invite
 | Front page | `src/pages/index.astro` and `src/components/home/` |
 | Colours, font and sizes | top of `src/styles/starwind.css` |
 | Version, links and dates | `src/data/site.json` |
+| The member count on the Discord button | `src/lib/members.ts` asks Discord at every build |
 | What's new and the names under Thanks to | `src/data/changelog.md`, fetched by `npm run changelog`. Don't edit it here |
 | The Calculator page | `src/pages/calculator.astro` is the page as it opens, `src/calculator/page.ts` and what it uses change it. `gear.ts` says which items it offers |
 | The Calculator's item pictures | `src/assets/items.webp` and `src/calculator/items.json`, written by `tools/items.mjs` |

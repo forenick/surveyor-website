@@ -359,6 +359,7 @@ async function outside() {
 			expect(`Discord invite in ${file}`, invite.code === code && !invite.expires_at, invite.expires_at ? `stops working on ${invite.expires_at.slice(0, 10)}` : invite.message);
 		}
 	}
+	expect("the Discord button has the member count", /\d\+<span class="sr-only"> members</.test(fs.readFileSync("dist/index.html", "utf8")));
 	// read throws when Hypixel's answer looks different
 	const { at, prices } = read(await (await fetch("https://api.hypixel.net/v2/skyblock/bazaar")).text());
 	expect("Hypixel's Bazaar prices", at > Date.now() - 20 * 60_000 && prices.FLAWLESS_JADE_GEM > 0, new Date(at).toISOString());

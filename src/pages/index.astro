@@ -7,7 +7,9 @@ import Try from "@/components/home/Try.astro";
 import Hud from "@/components/home/Hud.astro";
 import News from "@/components/home/News.astro";
 import site from "@/data/site.json";
+import { members } from "@/lib/members";
 import { pricesDay, rows } from "@/lib/shafts";
+import Users from "@tabler/icons/outline/users.svg";
 import Fabric from "@/assets/home/fabric.svg";
 import hero from "@/assets/home/hero.webp";
 import heroDim from "@/assets/home/hero-dim.webp";
@@ -60,7 +62,7 @@ if (from("Jade") !== "2 Lapis" || from("Opal") !== "Skip") throw new Error("the 
 					<p class="lead">Go into a Glacite Mineshaft and Surveyor tells you if it's worth mining. It keeps a journal of every shaft you enter, and gets its numbers from them.</p>
 					<p class="get">
 						<Button href={release}><Logo of="github" /> Download for 26.2 or 26.3</Button>
-						<Button href={site.discord} variant="second"><Logo of="discord" /> Join the Discord</Button>
+						<Button href={site.discord} variant="second"><Logo of="discord" /> Join the Discord{members && <>{" "}<span class="text-text inline-flex items-center gap-1.5 font-normal"><Users aria-hidden="true" />{members}<span class="sr-only"> members</span></span></>}</Button>
 					</p>
 					<p class="other"><Fabric width="28" height="28" aria-hidden="true" />Made for Fabric</p>
 				</div>
