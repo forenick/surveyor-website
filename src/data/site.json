@@ -1,10 +1,10 @@
 {
-	"version": "0.30.0-beta.6",
-	"released": "24 December 2026",
+	"version": "0.30.0-beta.7",
+	"released": "25 December 2026",
 	"news": [
-		"Changelog button in the journal: what's new in every version",
-		"The button turns green and says Update when a new version is out",
-		"Both Christmas looks redrawn in cleaner pixel art"
+		"New look for the whole mod: pages in a sidebar, one list, and what it comes down to on the right",
+		"Point at a session to see what you mined, its corpse loot and its numbers",
+		"The Calculator shows a picture of the shaft you picked"
 	],
 	"download": "https://github.com/forenick/surveyor/releases",
 	"code": "https://github.com/forenick/surveyor",

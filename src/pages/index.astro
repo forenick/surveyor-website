@@ -21,14 +21,15 @@ import hudShaft from "@/assets/mod/hud-shaft.webp";
 import calculator from "@/assets/mod/calculator.webp";
 import calculatorSmall from "@/assets/docs/calculator.webp";
 import journal from "@/assets/mod/journal.webp";
-import session from "@/assets/mod/session.webp";
-import progression from "@/assets/mod/progression.webp";
+import sessionsSmall from "@/assets/docs/sessions.webp";
+import upgrades from "@/assets/mod/upgrades.webp";
+import upgradesSmall from "@/assets/docs/upgrades.webp";
 import card from "@/assets/docs/card.webp";
 
 const release = `${site.code}/releases/tag/v${site.version}`;
 
 const from = (gem: string) => rows.find((r) => r.name === gem)!.mineFrom;
-if (from("Jade") !== "2 Lapis" || from("Opal") !== "Skip") throw new Error("the Calculator text names Jade from 2 Lapis and Opal never");
+if (from("Jade") !== "1 Lapis" || from("Opal") !== "Skip") throw new Error("the Calculator text names Jade from 1 Lapis and Opal never");
 ---
 
 <Base
@@ -73,10 +74,10 @@ if (from("Jade") !== "2 Lapis" || from("Opal") !== "Skip") throw new Error("the 
 		<section class="wrap" id="journal">
 			<header>
 				<h2>A journal of every shaft</h2>
-				<p>Type <code>/sv</code> to open it. Click a session to see its shafts, and a shaft to see what was in it and what it made. A session starts when you start mining, and ends when you haven't mined for 15&nbsp;minutes.</p>
+				<p>Type <code>/sv</code> to open it. Point at a session to see what it made, or click it for every shaft in it. A session starts when you start mining, and ends when you haven't mined for 15&nbsp;minutes.</p>
 			</header>
-			<img class="shot wide" src={journal.src} width={journal.width} height={journal.height} loading="lazy" alt="The journal's overview: sessions by day with length, shafts, average spawn, powder, Lapis, coins and coins per hour" />
-			<img class="shot small" src={session.src} width={session.width} height={session.height} loading="lazy" alt="A session in the journal: length, shafts, shafts per hour, average spawn, corpses, powder, coins and coins per hour" />
+			<img class="shot wide" src={journal.src} width={journal.width} height={journal.height} loading="lazy" alt="Sessions: a row per session with its gems, length, shafts, coins and coins per hour, and the loot of the one picked on top" />
+			<div class="shot small swipe"><img src={sessionsSmall.src} width={sessionsSmall.width} height={sessionsSmall.height} loading="lazy" alt="Sessions: a row per session with its gems, coins and coins per hour" /></div>
 		</section>
 
 		<Try />
@@ -84,22 +85,23 @@ if (from("Jade") !== "2 Lapis" || from("Opal") !== "Skip") throw new Error("the 
 		<section class="wrap part" id="calculator">
 			<header>
 				<h3>The whole table</h3>
-				<p>Those answers come from the Calculator. Each number is how much more you make by mining that shaft than by leaving for the next one. Here Jade is worth it from 2&nbsp;Lapis corpses, and Opal isn't, even with&nbsp;4. It starts with standard values, and uses your own spawn time after 5 spawns and your own corpse odds after 10 shafts.</p>
+				<p>Those answers come from the Calculator. Each number is how much more you make by mining that shaft than by leaving for the next one. Here Jade is worth it from 1&nbsp;Lapis corpse, and Opal isn't, even with&nbsp;4. It starts with standard values, and uses your own spawn time after 5 spawns and your own corpse odds after 10 shafts.</p>
 			</header>
-			<img class="shot wide" src={calculator.src} width={calculator.width} height={calculator.height} loading="lazy" alt="The Calculator: a row per gem, a column per number of Lapis corpses, each cell green, yellow or red with its gain over leaving" />
+			<img class="shot wide" src={calculator.src} width={calculator.width} height={calculator.height} loading="lazy" alt="The Calculator: a row per gem, a column per number of Lapis corpses, each cell with its gain over leaving, green to mine and yellow for your call. Jade with 2 Lapis is picked" />
 			<div class="shot small swipe"><img src={calculatorSmall.src} width={calculatorSmall.width} height={calculatorSmall.height} loading="lazy" alt="The Calculator: a row per gem, a column per number of Lapis corpses, each cell with its gain over leaving" /></div>
 			<p class="fine">Example from the last 5 sessions of the journal above, at Bazaar prices of {pricesDay}.</p>
 		</section>
 
-		<section class="wrap" id="progression">
+		<section class="wrap" id="upgrades">
 			<header>
 				<h2>What to upgrade next</h2>
 				<div>
-					<p>The Progression tab has the mining upgrades you don't own yet, in the order to buy them. Each one is counted on top of the ones above it. It reads your gear from menus like Pets and HOTM, so open those once.</p>
-					<p>Prismatic V costs 25.9M here and adds 7.1M an hour. That's 3h&nbsp;40m of mining to earn it back.</p>
+					<p>Upgrades has the mining upgrades you don't own yet, in the order to buy them. Each one is counted on top of the ones above it. It reads your gear from menus like Pets and HOTM, so open those once.</p>
+					<p>Prismatic V costs 25.4M here and adds 7.2M an hour. That's 3h&nbsp;30m of mining to earn it back.</p>
 				</div>
 			</header>
-			<div class="shot swipe"><img src={progression.src} width={progression.width} height={progression.height} loading="lazy" alt="Progression: upgrades in the order to buy them, with price, coins added per hour and payback time, and Prismatic V opened on the right" /></div>
+			<div class="shot wide"><img src={upgrades.src} width={upgrades.width} height={upgrades.height} loading="lazy" alt="Upgrades: what to buy, in order, with price, coins added per hour and payback time. Prismatic V is picked" /></div>
+			<div class="shot small swipe"><img src={upgradesSmall.src} width={upgradesSmall.width} height={upgradesSmall.height} loading="lazy" alt="Upgrades: what to buy, in order, with price, coins added per hour and payback time. Prismatic V is picked" /></div>
 		</section>
 
 		<Hud />
@@ -134,7 +136,7 @@ if (from("Jade") !== "2 Lapis" || from("Opal") !== "Skip") throw new Error("the 
 			</header>
 			<h3 class="sub">Three parts do more than read</h3>
 			<ul class="rows">
-				<li><h4>Menu buttons</h4><p>A button on the Progression tab opens a game menu for you, like <code>/pets</code>. One click sends that one command.</p><span>Only when you click</span></li>
+				<li><h4>Menu buttons</h4><p>A button on the Upgrades page opens a game menu for you, like <code>/pets</code>. One click sends that one command.</p><span>Only when you click</span></li>
 				<li><h4>Boxes through walls</h4><p>Around fossils and corpses. It's not ESP or x&#8209;ray: the spots come from Surveyor's own shaft layouts, or a corpse you already saw.</p><span>On by default</span></li>
 				<li><h4>Block early entry</h4><p>Stops your click on Enter Mineshaft while the shaft cooldown runs. That click would waste your portal.</p><span>Off by default</span></li>
 			</ul>

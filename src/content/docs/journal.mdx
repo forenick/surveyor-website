@@ -5,26 +5,37 @@ group: In the mod
 order: 3
 ---
 
-Type `/sv` to open the Journal. It has every session you did. Click **By day** to group them.
+Type `/sv` to open the Journal. **Sessions** has every session you did. Point at one to see what you mined, its corpse loot and its numbers.
 
 ## Sessions
 
-Click a session to open it. You see how long it took, how many shafts you got, your average spawn time and what you made.
+Click a session to open it and see every shaft in it.
 
-<Shot of="mod/session" alt="A session: length, shafts, shafts per hour, average spawn, corpses, powder, coins and coins per hour" />
+<Shot of="docs/session" alt="A session of 14 shafts: three mined ones with time inside, corpses, gems and coins, the 11 not mined in one row, and what was mined outside shafts" />
 
 - `/sv session new` starts a new session and `/sv session end` ends the one you're in.
 - `/sv session pause` pauses your session time. It also pauses while you stand on the Base Camp spawn.
 - Right-drag over sessions to add them up. You can put them in a group with a name, colour and note.
 - Archive old sessions to get them out of the list.
+- **Layout** picks the columns, and puts sessions under a row per day.
+
+## Was it a good session?
+
+An open session also says how far you were from your usual coins an hour, and why. In a small window that's behind **Details**. It needs 3 hours of sessions with 10 mined shafts before it knows your usual.
+
+<Shot of="docs/review" alt="A session 7.2M an hour above the usual, split into luck, your play and unexplained, with what was mined and looted" />
+
+- **Luck** is what you got, like your shaft types.
+- **Your play** is what you did with it.
+- **Unexplained** is what's left.
 
 ## Shafts
 
 Click a shaft in a session to see everything about it. Shafts you didn't mine are folded into one row at the bottom.
 
-<Shot of="docs/shaft" alt="A Jasper crystal shaft: when you entered, spawn time, time inside, Mayhem buff, powder, corpse loot, gems and coins" />
+<Shot of="docs/shaft" alt="A Jasper crystal shaft: gems, corpse loot, where its coins came from, spawn time and Mayhem buff" />
 
-If something went wrong in a shaft, click **Exclude from money**. It no longer counts for your coins then.
+If something went wrong in a shaft, click **Leave out**. It no longer counts for your coins then.
 
 ## How coins are counted
 
@@ -42,4 +53,10 @@ Prices come from the Bazaar, the lowest BIN or an NPC. Each shaft keeps the pric
 
 ## Stats
 
-The Stats tab adds everything up: where your coins came from, drop chances per corpse type, average coins and efficiency per shaft type, and your personal bests.
+**Stats** adds everything up on three pages:
+
+- **Coins**: your coins an hour per session, and where your coins came from.
+- **Shafts**: your spawn time per session, how often you get each shaft type, and what they make.
+- **Personal bests**: point at one to see the session or shaft you did it in.
+
+<Shot of="docs/stats" alt="Stats, Coins: a bar per session with its coins an hour, and a bar per thing the coins came from" />

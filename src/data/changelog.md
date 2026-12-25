@@ -4,6 +4,41 @@
 
 ## Unreleased
 
+## 0.30.0-beta.7 (2026-12-25)
+
+### Features
+
+#### New look
+- New look for the whole mod: pages in a sidebar, one list, and what it comes down to on the right.
+- Overview is now called Sessions and Progression is Upgrades. Changelog has its own page.
+- Looks settings for how dark the menus and HUD boxes are, and the highlight colour.
+- The sidebar stays folded and an open session keeps its Details open if you left them that way.
+
+#### Sessions and Stats
+- Session review: an open session and the summary in chat say how far you were from your usual Coins / h, as luck and your play.
+- Point at a session to see what you mined, its corpse loot and its numbers.
+- Stats has pages for Coins, Shafts and Personal bests, also for just the sessions you picked.
+- Point at a personal best to see its session or shaft.
+
+#### Edit HUD
+- One panel instead of a toolbar and a panel, with all your boxes in a list. It moves to the other side when the box you picked is under it.
+- A slider for the size of alerts, the entry title and the shaft toast.
+
+### Changes
+- The session list shows fewer columns by default. Columns you picked yourself stay.
+- The Calculator opens with your expected coins / h, no shaft picked. Click a picked cell again to go back to it.
+- The Calculator shows a picture of the shaft you picked.
+- Upgrades shows the picked upgrade's gain, price and payback on the right.
+- Owned upgrades are listed per item.
+- Ready-made boxes are under `+ New box` in Edit HUD.
+- Settings has one line per setting, with its controls and preview on the right.
+
+### Fixes
+- Fixed Upgrades counting a Relic of Power with all 12 gems Perfect too low (reported by notwil on Discord).
+- Fixed the Setup cost chart showing cheap setups too high.
+- Fixed Recombobulator gains leaving out a Glacial or other reforge.
+- Fixed too low gains for a gem or reforge you marked as not owned on a recombobulated piece.
+
 ## 0.30.0-beta.6 (2026-12-24)
 
 ### Features

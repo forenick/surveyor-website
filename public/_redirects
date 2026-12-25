@@ -1,5 +1,7 @@
 /docs /docs/install/ 302
 /docs/ /docs/install/ 302
+/docs/progression /docs/upgrades/ 301
+/docs/progression/ /docs/upgrades/ 301
 # the Discord invite is in site.json too, change both
 /discord https://discord.gg/5zt9YnW44d 302
 /discord/ https://discord.gg/5zt9YnW44d 302
